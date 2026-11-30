@@ -777,6 +777,16 @@ button.mq-opt:nth-of-type(4) .ltr{background:rgba(250,126,30,.2); color:#C25E0E;
 .shm-chips{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 0 30px;}
 .shm-chip{border:1.5px solid var(--border); background:var(--surface); color:var(--ink-dim); border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:700; font-family:inherit; cursor:pointer;}
 .shm-chip.on{background:color-mix(in srgb,var(--primary) 14%,var(--surface)); border-color:var(--primary); color:var(--primary);} .shm-chip small{font-weight:600; opacity:.8;}
+
+/* ---- v-44: સાદું શેર ટેબલ અને એકસરખા કાર્ડ ---- */
+.shm-box{background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden;}
+.shm-head,.shm-row{display:grid; align-items:center; column-gap:4px; padding:0 10px;}
+.shm-head{background:var(--surface2); padding-top:8px; padding-bottom:8px; font-size:11.5px; font-weight:800; text-align:center; line-height:1.25;} .shm-head small{font-weight:600; color:var(--ink-dim);}
+.shm-row{min-height:50px; border-top:1px solid var(--border);}
+.shm-n{display:flex; align-items:center; gap:4px; min-width:0;} .shm-x{width:22px; text-align:center; cursor:pointer; flex:none; color:var(--ink-dim);}
+.shm-t{flex:1; min-width:0; font-weight:700; font-size:14.5px; line-height:1.3; cursor:pointer; overflow-wrap:anywhere;}
+.shm-c{justify-self:center; width:28px; height:28px; border-radius:50%; border:2px solid var(--border); background:var(--surface); color:#fff; font-size:15px; font-weight:800; line-height:1; padding:0; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+.shm-c.on{background:var(--primary); border-color:var(--primary);}
 </style>
 </head>
 <body>
@@ -824,8 +834,8 @@ function normalizeData(parsed){
   merged.settings = Object.assign(defaultData().settings, (parsed&&parsed.settings)||{});
   return merged;
 }
-const APP_VERSION = '2026.11.30-43';
-const APP_BUILT = '2026-11-30T16:25:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.11.30-44';
+const APP_BUILT = '2026-11-30T16:36:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -1905,15 +1915,13 @@ function secMarkBadge(id){ const v = secMarkGet(id); return v!=='' ? ` <span cla
 function secMarkField(id){ return `<div class="field"><label>ગુણભાર (આ પરીક્ષામાં) — ખાલી પણ ચાલે</label><input type="number" inputmode="decimal" id="f_secMarks" value="${id?secMarkGet(id):''}" placeholder="દા.ત. 20"></div>`; }
 function sectionSlideCard(sec){
   const subs = sectionSubjects(sec.id);
-  let totalTopics=0, completedTopics=0;
-  subs.forEach(s=>{ const topics=subjectTopics(s.id); totalTopics+=topics.length; completedTopics+=topics.filter(t=>t.status==='completed').length; });
-  const pct = totalTopics ? Math.round(completedTopics/totalTopics*100) : 0;
+  const allT = subs.reduce((a,x)=>a.concat(subjectTopics(x.id)),[]);
+  const done = allT.filter(t=>t.status==='completed').length;
+  const pct = allT.length ? Math.round(done/allT.length*100) : 0;
   const title = `📂 ${esc(sec.name)}${shBadge('section', sec.id)}${secMarkBadge(sec.id)}`;
-  return `<div class="card cursor-pointer" data-search="${esc(sec.name.toLowerCase())}" onclick="sectionDetailId='${sec.id}'; subjFolderId=null; renderMain();">
-      ${progressCardHeader(pct, title, `openSectionForm('${sec.id}','${sec.examId}')`)}
-      ${tpStatHTML(subs.reduce((a,x)=>a.concat(subjectTopics(x.id)),[]))}
-      <div class="ink-dim" style="text-align:center; margin-top:8px; font-size:12px;">${subs.length} વિષય — વિગત જોવા ટેપ કરો →</div>
-  </div>`;
+  const det = miniRow([[subs.length,'વિષય'],[done,'પૂર્ણ ચેપ્ટર'],[allT.length-done,'બાકી ચેપ્ટર']],0) + tpStatHTML(allT, 8);
+  return folderCardHTML(pct, title, `${subs.length} વિષય — ખોલવા ટેપ કરો →`, `openSectionForm('${sec.id}','${sec.examId}')`, `sectionDetailId='${sec.id}'; subjFolderId=null; renderMain();`, det)
+    .replace('<div class="card cursor-pointer"', `<div class="card cursor-pointer" data-search="${esc(sec.name.toLowerCase())}"`);
 }
 /* ---- ટોપિક અને ટેસ્ટ સ્ટેટ્સ (v-43) ---- */
 function tpStat(topics){
@@ -1921,14 +1929,13 @@ function tpStat(topics){
   (DB.qtests||[]).forEach(q=>{ const hit = (q.topicIds||[]).filter(x=>set.has(x)); if(hit.length){ tests++; hit.forEach(x=>withT.add(x)); } });
   return {tot:topics.length, done:topics.filter(t=>t.status==='completed').length, tests, withT:withT.size, noT:topics.length-withT.size};
 }
+/* બધા કાર્ડમાં એક જ પ્રકારના બોક્સ */
+function miniRow(items, mt){ const n = items.length; return `<div style="display:grid; grid-template-columns:repeat(${n},1fr); gap:${n>3?6:8}px; margin-top:${mt==null?8:mt}px;">${items.map(x=>`<div class="subject-mini-stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`; }
+function detBox(html){ return `<details class="fc-det" onclick="event.stopPropagation()" style="margin-top:8px;"><summary class="ink-dim" style="text-align:center; cursor:pointer; font-size:12.5px; font-weight:700; list-style:none; padding:4px;">▾ વિગત જુઓ</summary><div style="margin-top:8px;">${html}</div></details>`; }
 function tpStatHTML(topics, mt){
   const a = tpStat(topics);
-  return `<div class="tp-strip" style="margin-top:${mt==null?10:mt}px;">
-    <div class="tp-c"><b>${a.tot}</b><span>📚 કુલ ટોપિક</span></div>
-    <div class="tp-c tp-ok"><b>${a.done}</b><span>✅ પૂર્ણ</span></div>
-    <div class="tp-c tp-t"><b>${a.tests}</b><span>🧠 જોડાયેલી ટેસ્ટ</span></div>
-    <div class="tp-c ${a.noT?'tp-warn':''}"><b>${a.noT}</b><span>⚠ ટેસ્ટ વગરના</span></div></div>
-    ${a.tot?`<div class="tp-line"><i style="width:${Math.round(a.withT/a.tot*100)}%"></i></div><div class="ink-dim" style="font-size:11.5px; text-align:center; margin-top:3px;">${a.withT}/${a.tot} ટોપિકમાં ટેસ્ટ જોડાયેલી છે</div>`:''}`;
+  return miniRow([[a.tot,'કુલ ટોપિક'],[a.tests,'જોડાયેલી ટેસ્ટ'],[a.withT,'ટેસ્ટ વાળા ટોપિક'],[a.noT,'ટેસ્ટ વગરના']], mt)
+    + (a.tot?`<div class="tp-line"><i style="width:${Math.round(a.withT/a.tot*100)}%"></i></div><div class="ink-dim" style="font-size:11.5px; text-align:center; margin-top:3px;">${a.withT}/${a.tot} ટોપિકમાં ટેસ્ટ જોડાયેલી છે</div>`:'');
 }
 function mqLinkStat(tests){
   const linked = tests.filter(t=>(t.topicIds||[]).length); const tp = new Set(); linked.forEach(t=>t.topicIds.forEach(x=>tp.add(x)));
@@ -1936,10 +1943,7 @@ function mqLinkStat(tests){
 }
 function mqLinkHTML(tests, mt){
   const a = mqLinkStat(tests);
-  return `<div class="tp-strip tp3" style="margin-top:${mt==null?10:mt}px;">
-    <div class="tp-c tp-t"><b>${a.linked}</b><span>🔗 ટોપિક સાથે જોડાયેલી</span></div>
-    <div class="tp-c ${a.unl?'tp-warn':''}"><b>${a.unl}</b><span>⚠ ટોપિક વગરની</span></div>
-    <div class="tp-c"><b>${a.topics}</b><span>📚 કવર થયેલા ટોપિક</span></div></div>`;
+  return miniRow([[a.linked,'ટોપિક સાથે જોડાયેલી'],[a.unl,'ટોપિક વગરની'],[a.topics,'કવર થયેલા ટોપિક']], mt);
 }
 function sfAll(){ return DB.sfolders = DB.sfolders || []; }
 function sfChildren(sectionId, parentId){ return sfAll().filter(f=>f.sectionId===sectionId && (f.parentId||null)===(parentId||null)).sort((a,b)=>a.name.localeCompare(b.name,'gu',{numeric:true})); }
@@ -2044,29 +2048,16 @@ function subjectSlideCard(s){
   const rb = revBase([s.id]);
   const revDone = revs.filter(r=>r.status==='completed').length + rb;
   const revTot = revs.length + rb;
-  const revPct = revTot ? Math.round(revDone/revTot*100) : 0;
   const nav = `if(bookClickOK()){ topicDetailId='${s.id}'; renderMain(); }`;
   const edit = `openSubjectForm('${s.id}','${(getActiveExam()||{}).id||s.examId}')`;
-  const front = `<div class="card cursor-pointer" onclick="${nav}">
+  const det = miniRow([[topics.length,'કુલ ચેપ્ટર'],[completed,'પૂર્ણ ચેપ્ટર'],[topics.length-completed,'બાકી ચેપ્ટર']],0)
+    + miniRow([[revTot,'કુલ રિવિઝન'],[revDone,'પૂર્ણ રિવિઝન'],[revTot-revDone,'બાકી રિવિઝન']],8)
+    + (()=>{ const a = tpStat(topics); return miniRow([[a.tests,'જોડાયેલી ટેસ્ટ'],[a.withT,'ટેસ્ટ વાળા ટોપિક'],[a.noT,'ટેસ્ટ વગરના ટોપિક']],8); })();
+  return `<div class="sub-book-wrap" data-search="${esc(s.name.toLowerCase())}"><div class="card cursor-pointer" onclick="${nav}">
       ${progressCardHeader(pct, esc(s.name), edit)}
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px;">
-        <div class="subject-mini-stat"><b>${topics.length}</b><span>કુલ ચેપ્ટર</span></div>
-        <div class="subject-mini-stat"><b>${completed}</b><span>પૂર્ણ ચેપ્ટર</span></div>
-        <div class="subject-mini-stat"><b>${topics.length-completed}</b><span>બાકી ચેપ્ટર</span></div>
-      </div>
-      ${(()=>{ const a = tpStat(topics); return `<div class="tp-strip tp3" style="margin-top:8px;"><div class="tp-c tp-t"><b>${a.tests}</b><span>🧠 જોડાયેલી ટેસ્ટ</span></div><div class="tp-c"><b>${a.withT}</b><span>ટેસ્ટ વાળા ટોપિક</span></div><div class="tp-c ${a.noT?'tp-warn':''}"><b>${a.noT}</b><span>⚠ ટેસ્ટ વગરના</span></div></div>`; })()}
-      <div class="ink-dim" style="text-align:center; margin-top:10px; font-size:12px;">વિગત જોવા ટેપ કરો → · રિવિઝન માટે સ્વાઇપ કરો</div>
-  </div>`;
-  const back = `<div class="card cursor-pointer" onclick="${nav}">
-      ${progressCardHeader(revPct, esc(s.name), edit)}
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px;">
-        <div class="subject-mini-stat"><b>${revTot}</b><span>કુલ રિવિઝન</span></div>
-        <div class="subject-mini-stat"><b>${revDone}</b><span>પૂર્ણ રિવિઝન</span></div>
-        <div class="subject-mini-stat"><b>${revTot-revDone}</b><span>બાકી રિવિઝન</span></div>
-      </div>
-      <div class="ink-dim" style="text-align:center; margin-top:10px; font-size:12px;">વિગત જોવા ટેપ કરો → · ટોપિક માટે સ્વાઇપ કરો</div>
-  </div>`;
-  return `<div class="sub-book-wrap" data-search="${esc(s.name.toLowerCase())}">${bookHTML('sub_'+s.id, [front, back], 'book-card')}</div>`;
+      <div class="ink-dim" style="text-align:center; margin-top:8px; font-size:12px;">${topics.length} ચેપ્ટર — ખોલવા ટેપ કરો →</div>
+      ${detBox(det)}
+  </div></div>`;
 }
 function pctColor(pct){
   if(pct>=70) return getVar('--success');
@@ -4490,20 +4481,18 @@ function shMgrToggle(kind, id, on){
   if(on && kind==='qfolder') shMgrOpen.add(id);
   save(); renderMain();
 }
-/* શેર મેનેજમેન્ટ (v-43): દરેક વસ્તુ સામે બધી પરીક્ષાના ટોગલ — કોઈ પણ બાજુથી ઉમેરો/કાઢો, ડેટા એક જ રહે */
+/* શેર મેનેજમેન્ટ (v-44): સાદી ટેબલ — દરેક હરોળમાં પરીક્ષા પ્રમાણે એક ગોળ ટોગલ */
 function shMgrAllKids(pid){ const L = DB.qfolders; return L.filter(f=> pid ? f.parentId===pid : (!f.parentId || !L.some(x=>x.id===f.parentId))); }
-function shMgrChips(kind, id){
-  const hold = shHolders(kind, id), own = shOwner(kind, id);
-  return DB.exams.map(e=>{ const on = hold.includes(e.id);
-    return `<button class="shm-chip ${on?'on':''}" onclick="shMgrTog('${kind}','${id}','${e.id}',${on?0:1})">${on?'✓ ':'＋ '}${esc(e.name)}${on&&e.id===own&&hold.length>1?' <small>· મૂળ</small>':''}</button>`; }).join('');
-}
+function shMgrCols(){ return `grid-template-columns:minmax(0,1fr) repeat(${DB.exams.length}, 62px);`; }
 function shMgrRow2(kind, o, depth, ico, hasKids){
-  const open = shMgrOpen.has(o.id);
-  return `<div class="shm-row" style="margin-left:${depth*14}px;">
-    <div class="shm-top"><span class="shm-x" onclick="shMgrExp('${o.id}')" style="opacity:${hasKids?1:.25};">${hasKids?(open?'▾':'▸'):'·'}</span><span class="shm-n" onclick="shMgrExp('${o.id}')">${ico} ${esc(o.name)}</span></div>
-    <div class="shm-chips">${shMgrChips(kind, o.id)}</div></div>`;
+  const open = shMgrOpen.has(o.id); const hold = shHolders(kind, o.id);
+  return `<div class="shm-row" style="${shMgrCols()}">
+    <div class="shm-n" style="padding-left:${depth*16}px;"><span class="shm-x" onclick="shMgrExp('${o.id}')" style="visibility:${hasKids?'visible':'hidden'};">${open?'▾':'▸'}</span><span class="shm-t" onclick="shMgrExp('${o.id}')">${ico} ${esc(o.name)}</span></div>
+    ${DB.exams.map(e=>{ const on = hold.includes(e.id); return `<button class="shm-c ${on?'on':''}" onclick="shMgrTog('${kind}','${o.id}','${e.id}',${on?0:1})" aria-label="${esc(e.name)}">${on?'✓':''}</button>`; }).join('')}
+  </div>`;
 }
 function shMgrQ2(pid, depth){ let h=''; shMgrAllKids(pid).forEach(f=>{ const kids = shMgrAllKids(f.id).length>0; h += shMgrRow2('qfolder', f, depth, mqIsSubj(f)?'📘':(f.parentId?'📁':'📂'), kids); if(kids && shMgrOpen.has(f.id)) h += shMgrQ2(f.id, depth+1); }); return h; }
+function shMgrShort(n){ const m = String(n).match(/^\s*([^\s]+)/); return m ? m[1] : n; }
 function shMgrTog(kind, id, eid, on){
   const o = shObj(kind,id); if(!o) return;
   const ids = (kind==='qfolder') ? mqCollectFolderIds(id) : [id];
@@ -4534,13 +4523,14 @@ function shMgrPageHTML(){
   if(DB.exams.length<2) return card('🔗 શેર', `<div class="ink-dim">શેર કરવા માટે ઓછામાં ઓછી બે પરીક્ષા જોઈએ.</div>`);
   const secs = DB.sections.slice();
   const body = shMgrTab==='exam'
-    ? (secs.length ? secs.map(sc=>shMgrRow2('section', sc, 0, '📂', false)).join('') : '<div class="ink-dim" style="padding:8px;">કોઈ વિભાગ નથી</div>')
-    : (DB.qfolders.length ? shMgrQ2(null,0) : '<div class="ink-dim" style="padding:8px;">કોઈ વિભાગ નથી</div>');
-  return `<div class="card">
-    <div class="seg" style="margin:0 0 8px;"><button class="${shMgrTab==='mcq'?'on':''}" onclick="shMgrTab='mcq'; renderMain();">🧠 MCQ</button><button class="${shMgrTab==='exam'?'on':''}" onclick="shMgrTab='exam'; renderMain();">🎓 પરીક્ષા</button></div>
-    <div class="ink-dim fs-12 mb-6">દરેક વસ્તુ સામે પરીક્ષાના બટન છે. <b>✓ ભરેલું</b> = તે પરીક્ષામાં છે, <b>＋</b> = ઉમેરવા દબાવો. ચાલુ બટન દબાવો તો ફક્ત તે પરીક્ષામાંથી નીકળે, ડેટા બીજી પરીક્ષામાં રહે. ▸ થી અંદરનું ખુલે.</div>
-    <div class="shm-list">${body}</div>
-  </div>`;
+    ? (secs.length ? secs.map(sc=>shMgrRow2('section', sc, 0, '📂', false)).join('') : '<div class="ink-dim" style="padding:12px;">કોઈ વિભાગ નથી</div>')
+    : (DB.qfolders.length ? shMgrQ2(null,0) : '<div class="ink-dim" style="padding:12px;">કોઈ વિભાગ નથી</div>');
+  return `<div class="seg" style="margin:0 0 10px;"><button class="${shMgrTab==='mcq'?'on':''}" onclick="shMgrTab='mcq'; renderMain();">🧠 MCQ</button><button class="${shMgrTab==='exam'?'on':''}" onclick="shMgrTab='exam'; renderMain();">🎓 પરીક્ષા</button></div>
+    <div class="shm-box">
+      <div class="shm-head" style="${shMgrCols()}"><span></span>${DB.exams.map(e=>`<span>${esc(shMgrShort(e.name))}<br><small>${esc((String(e.name).replace(/^\s*\S+\s*/,'')||'').slice(0,6))}</small></span>`).join('')}</div>
+      ${body}
+    </div>
+    <div class="ink-dim fs-12" style="margin:10px 4px;">ગોળ ભરેલો ✓ = તે પરીક્ષામાં છે. ખાલી ગોળ દબાવો તો ઉમેરાય, ભરેલો દબાવો તો ફક્ત ત્યાંથી નીકળે (ડેટા બીજી પરીક્ષામાં રહે). ▸ થી અંદરનું ખુલે.</div>`;
 }
 function mqPickGo(id, mode){
   closeSheet();
@@ -5506,11 +5496,9 @@ function mqFolderBookHTML(f){
   const shb = mqIsPathOnly(f.id) ? ' <span class="badge" style="font-weight:700;">🔗 શેર</span>' : shBadge('qfolder', f.id);
   if(!f.parentId){ /* મુખ્ય વિભાગ — પરીક્ષાના વિભાગ કાર્ડ જેવું જ */
     const pc = nT ? Math.round(attempted/nT*100) : 0;
-    return `<div class="card cursor-pointer" data-search="${esc(f.name.toLowerCase())}" onclick="mqOpenFolder('${f.id}')">
-      ${progressCardHeader(pc, `📂 ${esc(f.name)}${shb}${secMarkBadge(f.id)}`, editCode)}
-      <div class="ink-dim" style="text-align:center; margin-top:10px; font-size:12px;">${nF} ફોલ્ડર · ${nT} ટેસ્ટ — વિગત જોવા ટેપ કરો →</div>
-      ${mqLinkHTML(tests, 8)}
-    </div>`;
+    const det0 = miniRow([[nF,'ફોલ્ડર'],[nT,'કુલ ટેસ્ટ'],[attempted,'આપેલી ટેસ્ટ'],[nT-attempted,'બાકી ટેસ્ટ']],0) + mqLinkHTML(tests, 8);
+    return folderCardHTML(pc, `📂 ${esc(f.name)}${shb}${secMarkBadge(f.id)}`, `${nF} ફોલ્ડર · ${nT} ટેસ્ટ — ખોલવા ટેપ કરો →`, editCode, `mqOpenFolder('${f.id}')`, det0)
+      .replace('<div class="card cursor-pointer"', `<div class="card cursor-pointer" data-search="${esc(f.name.toLowerCase())}"`);
   }
   const pct = nT ? Math.round(attempted/nT*100) : 0;
   const ids = new Set(tests.map(t=>t.id));
@@ -5523,26 +5511,13 @@ function mqFolderBookHTML(f){
   const warn = loose ? '<br><span style="color:var(--warning,#e0a020);">⚠ ટેસ્ટ સીધી છે — ✎ માં "વિષય" બનાવો</span>' : '';
   if(subj){
     const nav = `if(bookClickOK()){ mqOpenFolder('${f.id}'); }`;
-    const front = `<div class="card cursor-pointer" onclick="${nav}">
+    const det1 = miniRow([[nT,'કુલ ટેસ્ટ'],[attempted,'આપેલી ટેસ્ટ'],[nT-attempted,'બાકી ટેસ્ટ']],0)
+      + miniRow([[rTot,'કુલ રિવિઝન'],[rDone,'પૂર્ણ રિવિઝન'],[rTot-rDone,'બાકી રિવિઝન']],8) + mqLinkHTML(tests, 8);
+    return `<div class="sub-book-wrap" data-search="${esc(f.name.toLowerCase())}"><div class="card cursor-pointer" onclick="${nav}">
       ${progressCardHeader(pct, esc(f.name)+shb, editCode)}
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px;">
-        <div class="subject-mini-stat"><b>${nT}</b><span>કુલ ટેસ્ટ</span></div>
-        <div class="subject-mini-stat"><b>${attempted}</b><span>આપેલી ટેસ્ટ</span></div>
-        <div class="subject-mini-stat"><b>${nT-attempted}</b><span>બાકી ટેસ્ટ</span></div>
-      </div>
-      ${mqLinkHTML(tests, 8)}
-      <div class="ink-dim" style="text-align:center; margin-top:10px; font-size:12px;">વિગત જોવા ટેપ કરો → · રિવિઝન માટે સ્વાઇપ કરો</div>
-    </div>`;
-    const back = `<div class="card cursor-pointer" onclick="${nav}">
-      ${progressCardHeader(revPct, esc(f.name)+shb, editCode)}
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px;">
-        <div class="subject-mini-stat"><b>${rTot}</b><span>કુલ રિવિઝન</span></div>
-        <div class="subject-mini-stat"><b>${rDone}</b><span>પૂર્ણ રિવિઝન</span></div>
-        <div class="subject-mini-stat"><b>${rTot-rDone}</b><span>બાકી રિવિઝન</span></div>
-      </div>
-      <div class="ink-dim" style="text-align:center; margin-top:10px; font-size:12px;">વિગત જોવા ટેપ કરો → · ટેસ્ટ માટે સ્વાઇપ કરો</div>
-    </div>`;
-    return `<div class="sub-book-wrap" data-search="${esc(f.name.toLowerCase())}">${bookHTML('qsub_'+f.id, [front, back], 'book-card')}</div>`;
+      <div class="ink-dim" style="text-align:center; margin-top:8px; font-size:12px;">${nT} ટેસ્ટ — ખોલવા ટેપ કરો →${warn}</div>
+      ${detBox(det1)}
+    </div></div>`;
   }
   const nSub = mqCollectFolderIds(f.id).filter(id=>id!==f.id && mqIsSubj(id)).length;
   const det = `<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;">
