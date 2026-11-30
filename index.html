@@ -762,6 +762,21 @@ button.mq-opt:nth-of-type(4) .ltr{background:rgba(250,126,30,.2); color:#C25E0E;
 .mc-icgrid{display:grid; grid-template-columns:repeat(8,1fr); gap:6px; margin-top:8px;} .mc-icgrid button{border:none; background:var(--surface2); border-radius:10px; font-size:22px; padding:6px 0; cursor:pointer;} .mc-icgrid button:active{background:color-mix(in srgb,var(--primary) 20%,var(--surface2));}
 .fc-l{font-size:12px; font-weight:700; color:var(--ink-dim); margin:4px 0 6px;} .fc-wrap{flex-wrap:wrap; overflow:visible;}
 .mc-h .mp-pc-e,.mc-k .mp-pc-e,.mc-mv .mp-pc-e{margin-left:4px;}
+
+/* ---- v-43: ટોપિક/ટેસ્ટ સ્ટેટ્સ ---- */
+.tp-strip{display:grid; grid-template-columns:repeat(4,1fr); gap:6px;} .tp-strip.tp3{grid-template-columns:repeat(3,1fr);}
+.tp-c{background:var(--surface2); border-radius:12px; padding:8px 4px; text-align:center; display:flex; flex-direction:column; gap:2px; min-width:0;}
+.tp-c b{font-size:18px; font-weight:800; line-height:1.1;} .tp-c span{font-size:10.5px; color:var(--ink-dim); font-weight:700; line-height:1.25;}
+.tp-ok b{color:var(--success);} .tp-t b{color:#962FBF;} .tp-warn{background:color-mix(in srgb,var(--warning,#e0a020) 16%,var(--surface2));} .tp-warn b{color:var(--warning,#c98a00);}
+.tp-line{height:5px; border-radius:5px; background:color-mix(in srgb,var(--ink) 10%,transparent); overflow:hidden; margin-top:8px;} .tp-line i{display:block; height:100%; border-radius:5px; background:linear-gradient(90deg,#FA7E1E,#D62976,#962FBF);}
+
+/* ---- v-43: શેર ટોગલ ---- */
+.shm-list{border:1px solid var(--border); border-radius:14px; padding:2px 10px;}
+.shm-row{padding:10px 0; border-bottom:1px solid var(--border);} .shm-list>.shm-row:last-child{border-bottom:none;}
+.shm-top{display:flex; align-items:center; gap:8px;} .shm-x{width:22px; text-align:center; cursor:pointer; flex:none;} .shm-n{flex:1; min-width:0; font-weight:800; font-size:15px; cursor:pointer;}
+.shm-chips{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 0 30px;}
+.shm-chip{border:1.5px solid var(--border); background:var(--surface); color:var(--ink-dim); border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:700; font-family:inherit; cursor:pointer;}
+.shm-chip.on{background:color-mix(in srgb,var(--primary) 14%,var(--surface)); border-color:var(--primary); color:var(--primary);} .shm-chip small{font-weight:600; opacity:.8;}
 </style>
 </head>
 <body>
@@ -809,8 +824,8 @@ function normalizeData(parsed){
   merged.settings = Object.assign(defaultData().settings, (parsed&&parsed.settings)||{});
   return merged;
 }
-const APP_VERSION = '2026.11.28-42';
-const APP_BUILT = '2026-11-28T09:15:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.11.30-43';
+const APP_BUILT = '2026-11-30T16:25:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -1896,8 +1911,35 @@ function sectionSlideCard(sec){
   const title = `📂 ${esc(sec.name)}${shBadge('section', sec.id)}${secMarkBadge(sec.id)}`;
   return `<div class="card cursor-pointer" data-search="${esc(sec.name.toLowerCase())}" onclick="sectionDetailId='${sec.id}'; subjFolderId=null; renderMain();">
       ${progressCardHeader(pct, title, `openSectionForm('${sec.id}','${sec.examId}')`)}
-      <div class="ink-dim" style="text-align:center; margin-top:10px; font-size:12px;">${subs.length} વિષય — વિગત જોવા ટેપ કરો →</div>
+      ${tpStatHTML(subs.reduce((a,x)=>a.concat(subjectTopics(x.id)),[]))}
+      <div class="ink-dim" style="text-align:center; margin-top:8px; font-size:12px;">${subs.length} વિષય — વિગત જોવા ટેપ કરો →</div>
   </div>`;
+}
+/* ---- ટોપિક અને ટેસ્ટ સ્ટેટ્સ (v-43) ---- */
+function tpStat(topics){
+  const set = new Set(topics.map(t=>t.id)); const withT = new Set(); let tests = 0;
+  (DB.qtests||[]).forEach(q=>{ const hit = (q.topicIds||[]).filter(x=>set.has(x)); if(hit.length){ tests++; hit.forEach(x=>withT.add(x)); } });
+  return {tot:topics.length, done:topics.filter(t=>t.status==='completed').length, tests, withT:withT.size, noT:topics.length-withT.size};
+}
+function tpStatHTML(topics, mt){
+  const a = tpStat(topics);
+  return `<div class="tp-strip" style="margin-top:${mt==null?10:mt}px;">
+    <div class="tp-c"><b>${a.tot}</b><span>📚 કુલ ટોપિક</span></div>
+    <div class="tp-c tp-ok"><b>${a.done}</b><span>✅ પૂર્ણ</span></div>
+    <div class="tp-c tp-t"><b>${a.tests}</b><span>🧠 જોડાયેલી ટેસ્ટ</span></div>
+    <div class="tp-c ${a.noT?'tp-warn':''}"><b>${a.noT}</b><span>⚠ ટેસ્ટ વગરના</span></div></div>
+    ${a.tot?`<div class="tp-line"><i style="width:${Math.round(a.withT/a.tot*100)}%"></i></div><div class="ink-dim" style="font-size:11.5px; text-align:center; margin-top:3px;">${a.withT}/${a.tot} ટોપિકમાં ટેસ્ટ જોડાયેલી છે</div>`:''}`;
+}
+function mqLinkStat(tests){
+  const linked = tests.filter(t=>(t.topicIds||[]).length); const tp = new Set(); linked.forEach(t=>t.topicIds.forEach(x=>tp.add(x)));
+  return {linked:linked.length, unl:tests.length-linked.length, topics:tp.size};
+}
+function mqLinkHTML(tests, mt){
+  const a = mqLinkStat(tests);
+  return `<div class="tp-strip tp3" style="margin-top:${mt==null?10:mt}px;">
+    <div class="tp-c tp-t"><b>${a.linked}</b><span>🔗 ટોપિક સાથે જોડાયેલી</span></div>
+    <div class="tp-c ${a.unl?'tp-warn':''}"><b>${a.unl}</b><span>⚠ ટોપિક વગરની</span></div>
+    <div class="tp-c"><b>${a.topics}</b><span>📚 કવર થયેલા ટોપિક</span></div></div>`;
 }
 function sfAll(){ return DB.sfolders = DB.sfolders || []; }
 function sfChildren(sectionId, parentId){ return sfAll().filter(f=>f.sectionId===sectionId && (f.parentId||null)===(parentId||null)).sort((a,b)=>a.name.localeCompare(b.name,'gu',{numeric:true})); }
@@ -1930,7 +1972,8 @@ function sfFolderCard(f){
     <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px;">
       <div class="subject-mini-stat"><b>${rTotal}</b><span>કુલ રિવિઝન</span></div>
       <div class="subject-mini-stat"><b>${rDone}</b><span>પૂર્ણ રિવિઝન</span></div>
-      <div class="subject-mini-stat"><b>${rTotal-rDone}</b><span>બાકી રિવિઝન</span></div></div>`;
+      <div class="subject-mini-stat"><b>${rTotal-rDone}</b><span>બાકી રિવિઝન</span></div></div>`
+    + tpStatHTML(subs.reduce((a,x)=>a.concat(subjectTopics(x.id)),[]), 8);
   return folderCardHTML(pct, '📁 '+esc(f.name), `${nF?nF+' ફોલ્ડર · ':''}${subs.length} વિષય — ખોલવા ટેપ કરો →`, `openSFolderForm('${f.id}')`, `sfOpen('${f.id}')`, det).replace('<div class="card cursor-pointer"','<div class="card cursor-pointer" style="margin-bottom:12px;"');
 }
 function renderSectionDetail(sectionId){
@@ -2011,6 +2054,7 @@ function subjectSlideCard(s){
         <div class="subject-mini-stat"><b>${completed}</b><span>પૂર્ણ ચેપ્ટર</span></div>
         <div class="subject-mini-stat"><b>${topics.length-completed}</b><span>બાકી ચેપ્ટર</span></div>
       </div>
+      ${(()=>{ const a = tpStat(topics); return `<div class="tp-strip tp3" style="margin-top:8px;"><div class="tp-c tp-t"><b>${a.tests}</b><span>🧠 જોડાયેલી ટેસ્ટ</span></div><div class="tp-c"><b>${a.withT}</b><span>ટેસ્ટ વાળા ટોપિક</span></div><div class="tp-c ${a.noT?'tp-warn':''}"><b>${a.noT}</b><span>⚠ ટેસ્ટ વગરના</span></div></div>`; })()}
       <div class="ink-dim" style="text-align:center; margin-top:10px; font-size:12px;">વિગત જોવા ટેપ કરો → · રિવિઝન માટે સ્વાઇપ કરો</div>
   </div>`;
   const back = `<div class="card cursor-pointer" onclick="${nav}">
@@ -4446,20 +4490,56 @@ function shMgrToggle(kind, id, on){
   if(on && kind==='qfolder') shMgrOpen.add(id);
   save(); renderMain();
 }
+/* શેર મેનેજમેન્ટ (v-43): દરેક વસ્તુ સામે બધી પરીક્ષાના ટોગલ — કોઈ પણ બાજુથી ઉમેરો/કાઢો, ડેટા એક જ રહે */
+function shMgrAllKids(pid){ const L = DB.qfolders; return L.filter(f=> pid ? f.parentId===pid : (!f.parentId || !L.some(x=>x.id===f.parentId))); }
+function shMgrChips(kind, id){
+  const hold = shHolders(kind, id), own = shOwner(kind, id);
+  return DB.exams.map(e=>{ const on = hold.includes(e.id);
+    return `<button class="shm-chip ${on?'on':''}" onclick="shMgrTog('${kind}','${id}','${e.id}',${on?0:1})">${on?'✓ ':'＋ '}${esc(e.name)}${on&&e.id===own&&hold.length>1?' <small>· મૂળ</small>':''}</button>`; }).join('');
+}
+function shMgrRow2(kind, o, depth, ico, hasKids){
+  const open = shMgrOpen.has(o.id);
+  return `<div class="shm-row" style="margin-left:${depth*14}px;">
+    <div class="shm-top"><span class="shm-x" onclick="shMgrExp('${o.id}')" style="opacity:${hasKids?1:.25};">${hasKids?(open?'▾':'▸'):'·'}</span><span class="shm-n" onclick="shMgrExp('${o.id}')">${ico} ${esc(o.name)}</span></div>
+    <div class="shm-chips">${shMgrChips(kind, o.id)}</div></div>`;
+}
+function shMgrQ2(pid, depth){ let h=''; shMgrAllKids(pid).forEach(f=>{ const kids = shMgrAllKids(f.id).length>0; h += shMgrRow2('qfolder', f, depth, mqIsSubj(f)?'📘':(f.parentId?'📁':'📂'), kids); if(kids && shMgrOpen.has(f.id)) h += shMgrQ2(f.id, depth+1); }); return h; }
+function shMgrTog(kind, id, eid, on){
+  const o = shObj(kind,id); if(!o) return;
+  const ids = (kind==='qfolder') ? mqCollectFolderIds(id) : [id];
+  if(on){
+    ids.forEach(x=>{ const cur = new Set(shTargets(kind,x)); cur.add(eid); shSet(kind,x,[...cur]); });
+    shMgrOpen.add(id);
+  } else {
+    const holders = shHolders(kind,id);
+    if(holders.length<2){ toast('ઓછામાં ઓછી એક પરીક્ષામાં રહેવું જરૂરી છે. સાવ કાઢવું હોય તો ડિલીટ કરો','error'); return; }
+    const others = holders.filter(x=>x!==eid);
+    const info = kind==='qfolder' ? `${ids.length-1} ફોલ્ડર · ${DB.qtests.filter(t=>ids.includes(t.folderId)).length} ટેસ્ટ` : `${DB.subjects.filter(x=>x.sectionId===id).length} વિષય`;
+    if(!confirm(`"${o.name}" (${info}) ${shExamName(eid)} માંથી કાઢવું?\n\n${others.map(shExamName).join(', ')} માં રહેશે — ડેટા ડિલીટ નહીં થાય.`)) return;
+    if(kind==='section'){
+      if(shOwner(kind,id)===eid) shTransferOwner(kind,id,others[0]);
+      const cur = new Set(shTargets(kind,id)); cur.delete(eid); shSet(kind,id,[...cur]);
+      if(sectionDetailId===id && eid===(getActiveExam()||{}).id) sectionDetailId = null;
+    } else {
+      const mine = ids.filter(x=>shOwner('qfolder',x)===eid); const mineSet = new Set(mine);
+      mine.forEach(x=>{ const f = DB.qfolders.find(y=>y.id===x); const hx = shHolders('qfolder',x).filter(h=>h!==eid); const nx = hx[0] || others[0]; if(f) f.examId = nx; });
+      DB.qtests.forEach(t=>{ if(mineSet.has(t.folderId)){ const f = DB.qfolders.find(y=>y.id===t.folderId); if(f) t.examId = f.examId; } });
+      ids.forEach(x=>{ const cur = new Set(shTargets('qfolder',x)); cur.delete(eid); const own = shOwner('qfolder',x); cur.delete(own); shSet('qfolder',x,[...cur]); });
+      if(eid===(getActiveExam()||{}).id && ids.includes(mqFolderId)) mqFolderId = null;
+    }
+  }
+  _mqSetsCache = null; save(); renderMain();
+}
 function shMgrPageHTML(){
-  shMgrInit();
   if(DB.exams.length<2) return card('🔗 શેર', `<div class="ink-dim">શેર કરવા માટે ઓછામાં ઓછી બે પરીક્ષા જોઈએ.</div>`);
-  const sel = (fn, cur, list)=>`<select onchange="${fn}=this.value; renderMain();" style="flex:1; min-width:0; padding:8px 6px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--ink); font-size:13px; font-family:inherit;">${list.map(e=>`<option value="${e.id}" ${e.id===cur?'selected':''}>${esc(e.name)}</option>`).join('')}</select>`;
-  const secs = DB.sections.filter(x=>x.examId===shMgrSrc);
+  const secs = DB.sections.slice();
   const body = shMgrTab==='exam'
-    ? (secs.length ? secs.map(sc=>shMgrRow('section', sc, 0, '📂')).join('') : '<div class="ink-dim" style="padding:8px;">કોઈ વિભાગ નથી</div>')
-    : (DB.qfolders.some(f=>f.examId===shMgrSrc) ? shMgrQ(null,0) : '<div class="ink-dim" style="padding:8px;">કોઈ વિભાગ નથી</div>');
+    ? (secs.length ? secs.map(sc=>shMgrRow2('section', sc, 0, '📂', false)).join('') : '<div class="ink-dim" style="padding:8px;">કોઈ વિભાગ નથી</div>')
+    : (DB.qfolders.length ? shMgrQ2(null,0) : '<div class="ink-dim" style="padding:8px;">કોઈ વિભાગ નથી</div>');
   return `<div class="card">
-    <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;"><span class="ink-dim fs-12" style="width:34px;">માંથી</span>${sel('shMgrSrc', shMgrSrc, DB.exams)}</div>
-    <div style="display:flex; gap:6px; align-items:center;"><span class="ink-dim fs-12" style="width:34px;">માં</span>${sel('shMgrDst', shMgrDst, DB.exams.filter(e=>e.id!==shMgrSrc))}</div>
-    <div class="seg" style="margin:10px 0 8px;"><button class="${shMgrTab==='mcq'?'on':''}" onclick="shMgrTab='mcq'; renderMain();">🧠 MCQ</button><button class="${shMgrTab==='exam'?'on':''}" onclick="shMgrTab='exam'; renderMain();">🎓 પરીક્ષા</button></div>
-    <div class="ink-dim fs-12 mb-6">ટિક કરો → બીજી પરીક્ષામાં શેર, અને અંદરનું ખુલે. ▸ દબાવી ખોલ-બંધ કરો. ટિક કાઢો → શેર બંધ.</div>
-    <div style="border:1px solid var(--border); border-radius:12px; padding:2px 8px;">${body}</div>
+    <div class="seg" style="margin:0 0 8px;"><button class="${shMgrTab==='mcq'?'on':''}" onclick="shMgrTab='mcq'; renderMain();">🧠 MCQ</button><button class="${shMgrTab==='exam'?'on':''}" onclick="shMgrTab='exam'; renderMain();">🎓 પરીક્ષા</button></div>
+    <div class="ink-dim fs-12 mb-6">દરેક વસ્તુ સામે પરીક્ષાના બટન છે. <b>✓ ભરેલું</b> = તે પરીક્ષામાં છે, <b>＋</b> = ઉમેરવા દબાવો. ચાલુ બટન દબાવો તો ફક્ત તે પરીક્ષામાંથી નીકળે, ડેટા બીજી પરીક્ષામાં રહે. ▸ થી અંદરનું ખુલે.</div>
+    <div class="shm-list">${body}</div>
   </div>`;
 }
 function mqPickGo(id, mode){
@@ -5429,6 +5509,7 @@ function mqFolderBookHTML(f){
     return `<div class="card cursor-pointer" data-search="${esc(f.name.toLowerCase())}" onclick="mqOpenFolder('${f.id}')">
       ${progressCardHeader(pc, `📂 ${esc(f.name)}${shb}${secMarkBadge(f.id)}`, editCode)}
       <div class="ink-dim" style="text-align:center; margin-top:10px; font-size:12px;">${nF} ફોલ્ડર · ${nT} ટેસ્ટ — વિગત જોવા ટેપ કરો →</div>
+      ${mqLinkHTML(tests, 8)}
     </div>`;
   }
   const pct = nT ? Math.round(attempted/nT*100) : 0;
@@ -5449,6 +5530,7 @@ function mqFolderBookHTML(f){
         <div class="subject-mini-stat"><b>${attempted}</b><span>આપેલી ટેસ્ટ</span></div>
         <div class="subject-mini-stat"><b>${nT-attempted}</b><span>બાકી ટેસ્ટ</span></div>
       </div>
+      ${mqLinkHTML(tests, 8)}
       <div class="ink-dim" style="text-align:center; margin-top:10px; font-size:12px;">વિગત જોવા ટેપ કરો → · રિવિઝન માટે સ્વાઇપ કરો</div>
     </div>`;
     const back = `<div class="card cursor-pointer" onclick="${nav}">
@@ -5471,7 +5553,8 @@ function mqFolderBookHTML(f){
     <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px;">
       <div class="subject-mini-stat"><b>${rTot}</b><span>કુલ રિવિઝન</span></div>
       <div class="subject-mini-stat"><b>${rDone}</b><span>પૂર્ણ રિવિઝન</span></div>
-      <div class="subject-mini-stat"><b>${rTot-rDone}</b><span>બાકી રિવિઝન</span></div></div>`;
+      <div class="subject-mini-stat"><b>${rTot-rDone}</b><span>બાકી રિવિઝન</span></div></div>`
+    + mqLinkHTML(tests, 8);
   return folderCardHTML(pct, '📁 '+esc(f.name)+shb, `${nF?nF+' ફોલ્ડર · ':''}${nSub} વિષય — ખોલવા ટેપ કરો →${warn}`, editCode, `mqOpenFolder('${f.id}')`, det).replace('<div class="card cursor-pointer"','<div class="card cursor-pointer" style="margin-bottom:12px;"');
 }
 function dashboardQuizPages(exam){
