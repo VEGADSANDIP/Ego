@@ -834,8 +834,8 @@ function normalizeData(parsed){
   merged.settings = Object.assign(defaultData().settings, (parsed&&parsed.settings)||{});
   return merged;
 }
-const APP_VERSION = '2026.11.30-44';
-const APP_BUILT = '2026-11-30T16:36:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.11.30-45';
+const APP_BUILT = '2026-11-30T16:58:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -2092,7 +2092,7 @@ function renderTopicDetail(subjectId){
   return `
    <div class="hs-sticky hs-mid">
      ${pageTopHTML("topicDetailId=null; renderMain();",
-       `${topics.length>1?`<button class="btn btn-sm btn-secondary" onclick="openTopicReorder('${s.id}')">ક્રમ બદલો</button>`:''}<button class="btn btn-sm btn-secondary" onclick="openBulkTopicForm('${s.id}')">+ ઘણા ટોપિક</button><button class="btn btn-sm btn-primary" onclick="openTopicEditForm(null,'${s.id}')">+ ટોપિક</button>`,
+       `${topics.length>1?`<button class="btn btn-sm btn-secondary" onclick="openTopicReorder('${s.id}')">ક્રમ બદલો</button>`:''}<button class="btn btn-sm btn-secondary" onclick="exPickTopics('${s.id}')">✅ પસંદ કરો</button><button class="btn btn-sm btn-secondary" onclick="openBulkTopicForm('${s.id}')">+ ઘણા ટોપિક</button><button class="btn btn-sm btn-primary" onclick="openTopicEditForm(null,'${s.id}')">+ ટોપિક</button>`,
        `<div class="mq-crumb">📁 ${crumbParts.join(' › ')} <span class="ink-dim">· ${completed}/${topics.length} પૂર્ણ</span></div>`)}
      ${topics.length ? filterSortToolbarHTML('topics','topicSearchInput','filterTopicsList', s.id) + topicTabSegHTML() : ''}
    </div>
@@ -4322,6 +4322,14 @@ function exPickOpen(keep){
       <button class="btn btn-secondary" ${dis} data-tip="ડિલીટ" onclick="exPickDelete()">🗑</button>
     </div>`);
   const l = document.getElementById('exPickList'); if(l) l.scrollTop = sc;
+}
+/* ચેપ્ટર (ટોપિક) યાદીમાંથી સીધું પસંદ કરી ખસેડો/ડિલીટ */
+function exPickTopics(sid){
+  const sj = DB.subjects.find(x=>x.id===sid); if(!sj) return;
+  if(sectionDetailId!==sj.sectionId) sectionDetailId = sj.sectionId;
+  if((subjFolderId||null)!==(sj.folderId||null)) subjFolderId = sj.folderId||null;
+  exPickSel = new Set(); exPickOpenSet = new Set(['s:'+sid]);
+  exPickOpen(true);
 }
 function exMoveOpen(){
   const sec = DB.sections.find(x=>x.id===sectionDetailId); if(!sec) return;
