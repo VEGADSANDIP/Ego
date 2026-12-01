@@ -847,8 +847,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION = '2026.12.01-47';
-const APP_BUILT = '2026-12-01T12:30:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.12.01-48';
+const APP_BUILT = '2026-12-01T13:30:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -916,6 +916,7 @@ function dataCorruptAlert(){
 
 let _saveTimer = null, _savePending = false, _lastSaveStr = '';
 function save(){
+  try{ if(DB.mqMir && DB.mqMir.done) mqSync(); }catch(e){ console.error('mqSync', e); }
   _mqSetsCache = null;
   if(_dataLocked) return;
   try{ if(DB.settings && DB.settings.compactOn) compactHistory(); }catch(e){ console.error('compact failed', e); }
@@ -3978,9 +3979,10 @@ function shOnExamDelete(examId){
 /* MCQ: પરીક્ષામાં દેખાતા ફોલ્ડર (પૂરા) અને ફક્ત રસ્તા તરીકે દેખાતા ઉપરના ફોલ્ડર */
 function mqSets(examId){
   if(_mqSetsCache && _mqSetsCache.ex===examId) return _mqSetsCache;
-  const roots = DB.qfolders.filter(f=>f.examId===examId).map(f=>f.id).concat(shAll().filter(x=>x.kind==='qfolder' && x.examId===examId).map(x=>x.srcId));
+  const roots = DB.qfolders.filter(f=>!f.src && f.examId===examId).map(f=>f.id).concat(shAll().filter(x=>x.kind==='qfolder' && x.examId===examId).map(x=>x.srcId));
   const full = new Set(roots); let ch = true;
-  while(ch){ ch = false; DB.qfolders.forEach(f=>{ if(f.parentId && full.has(f.parentId) && !full.has(f.id)){ full.add(f.id); ch = true; } }); }
+  while(ch){ ch = false; DB.qfolders.forEach(f=>{ if(!f.src && f.parentId && full.has(f.parentId) && !full.has(f.id)){ full.add(f.id); ch = true; } }); }
+  if(DB.qfolders.some(f=>f.src)){ const vis = mqMirVis(examId); DB.qfolders.forEach(f=>{ if(f.src && vis(f)) full.add(f.id); }); }
   const path = new Set();
   shAll().filter(x=>x.kind==='qfolder' && x.examId===examId).forEach(x=>{ let f = DB.qfolders.find(y=>y.id===x.srcId), g = 0; while(f && f.parentId && g++<30){ if(!full.has(f.parentId)) path.add(f.parentId); f = DB.qfolders.find(y=>y.id===f.parentId); } });
   return _mqSetsCache = {ex:examId, full, path};
@@ -4819,7 +4821,7 @@ function saveQTest(id){
   } else {
     const _fo = val('f_qtfolder') ? DB.qfolders.find(x=>x.id===val('f_qtfolder')) : null;
     const _nt = {id:uid(), examId:(_fo?_fo.examId:mqExamId()), folderId:(val('f_qtfolder')||null), name, questions:r.questions, attempts:[], created:todayStr()};
-    if(qtPresetTopic){ _nt.topicIds=[qtPresetTopic]; _nt.topicId=qtPresetTopic; _nt.auto=true; }
+    if(qtPresetTopic){ _nt.topicIds=[qtPresetTopic]; _nt.topicId=qtPresetTopic; _nt.auto=true; if(DB.mqMir&&DB.mqMir.done) _nt.mir=true; }
     DB.qtests.push(_nt); if(qtPresetTopic){ tlAutoNames(qtPresetTopic); qtPresetTopic=null; }
   }
   save(); closeSheet(); renderMain(); toast('સેવ થયું ✅');
@@ -4848,7 +4850,71 @@ function tlAutoNames(topicId){
   });
   return n;
 }
+
+/* ===== MCQ ફોલ્ડર = અભ્યાસના માળખાની નકલ (v-48) ===== */
+function mqMirVis(examId){
+  const secs = new Set(examSections(examId).map(x=>x.id));
+  const subs = new Set(examSubjects(examId).map(x=>x.id));
+  const fols = new Set((DB.sfolders||[]).filter(f=>secs.has(f.sectionId) && !stHiddenFolder(examId,f)).map(f=>f.id));
+  return f=> f.src==='s' ? secs.has(f.srcId) : (f.src==='f' ? fols.has(f.srcId) : subs.has(f.srcId));
+}
+function mqSync(){
+  let ch = 0; const by = {};
+  DB.qfolders.forEach(f=>{ if(f.src) by[f.src+f.srcId] = f; });
+  const secBy = {}; DB.sections.forEach(x=>{ secBy[x.id] = x; });
+  const get = (src,id,name,parentId,examId,kind)=>{
+    let f = by[src+id];
+    if(!f){ f = {id:uid(), examId, parentId, name, src, srcId:id}; if(kind) f.kind = kind; DB.qfolders.push(f); by[src+id] = f; ch++; }
+    else if(f.name!==name || f.parentId!==parentId || f.examId!==examId){ f.name = name; f.parentId = parentId; f.examId = examId; ch++; }
+    return f;
+  };
+  DB.sections.forEach(sc=>get('s',sc.id,sc.name,null,sc.examId));
+  const folBy = {}; (DB.sfolders||[]).forEach(f=>{ folBy[f.id] = f; });
+  const doF = (sf, d)=>{ if(by['f'+sf.id]) return by['f'+sf.id]; const sc = secBy[sf.sectionId]; if(!sc || d>20) return null;
+    let par = by['s'+sc.id]; if(sf.parentId){ const pf = folBy[sf.parentId]; par = pf ? doF(pf, d+1) : null; if(!par) par = by['s'+sc.id]; }
+    return get('f', sf.id, sf.name, par.id, sc.examId); };
+  (DB.sfolders||[]).forEach(sf=>{ const f = doF(sf,0); if(f){ const sc = secBy[sf.sectionId]; get('f', sf.id, sf.name, f.parentId, sc.examId); } });
+  DB.subjects.forEach(sj=>{ const sc = secBy[sj.sectionId]; if(!sc) return;
+    let par = sj.folderId && by['f'+sj.folderId] ? by['f'+sj.folderId] : by['s'+sc.id];
+    get('j', sj.id, sj.name, par.id, sc.examId, 'subject'); });
+  const live = {s:new Set(DB.sections.map(x=>x.id)), f:new Set((DB.sfolders||[]).map(x=>x.id)), j:new Set(DB.subjects.map(x=>x.id))};
+  DB.qfolders.forEach(f=>{ if(f.src && !live[f.src].has(f.srcId)){ delete f.src; delete f.srcId; ch++; } });
+  const tpBy = {}; DB.topics.forEach(x=>{ tpBy[x.id] = x; });
+  DB.qtests.forEach(t=>{ if(t.mir && t.topicId && tpBy[t.topicId]){ const m = by['j'+tpBy[t.topicId].subjectId]; if(m && t.folderId!==m.id){ t.folderId = m.id; t.examId = m.examId; ch++; } } });
+  if(ch) _mqSetsCache = null;
+  return ch;
+}
+function mqMigrate(){
+  DB.mqBackup = {folders: JSON.parse(JSON.stringify(DB.qfolders)), tests: DB.qtests.map(t=>({id:t.id, folderId:t.folderId||null, examId:t.examId, mir:t.mir})), shares: JSON.parse(JSON.stringify(DB.shares||[]))};
+  const tb = DB.qtests.length, qb = DB.qtests.reduce((a,t)=>a+(t.questions||[]).length,0);
+  DB.mqMir = {done:true};
+  mqSync();
+  let moved = 0, stay = 0;
+  DB.qtests.forEach(t=>{ if(!t.topicId){ const k = (t.topicIds||[]).find(id=>DB.topics.some(x=>x.id===id)); if(k){ t.topicId = k; t.auto = true; } }
+    const tp = t.topicId && DB.topics.find(x=>x.id===t.topicId);
+    const m = tp && DB.qfolders.find(f=>f.src==='j' && f.srcId===tp.subjectId);
+    if(m){ t.mir = true; if(t.folderId!==m.id){ t.folderId = m.id; t.examId = m.examId; moved++; } } else stay++; });
+  const hasT = new Set(); DB.qtests.forEach(t=>{ let f = DB.qfolders.find(x=>x.id===t.folderId), g=0; while(f && g++<30){ hasT.add(f.id); f = DB.qfolders.find(x=>x.id===f.parentId); } });
+  const kidOf = new Set(DB.qfolders.filter(f=>f.parentId).map(f=>f.parentId));
+  let removed = 0, changed = true;
+  while(changed){ changed = false; DB.qfolders = DB.qfolders.filter(f=>{ if(f.src || hasT.has(f.id)) return true; if(DB.qfolders.some(x=>x.parentId===f.id)) return true; removed++; changed = true; return false; }); }
+  const gone = new Set(DB.qfolders.map(f=>f.id)); DB.shares = (DB.shares||[]).filter(x=>x.kind!=='qfolder' || gone.has(x.srcId));
+  const ta = DB.qtests.length, qa = DB.qtests.reduce((a,t)=>a+(t.questions||[]).length,0);
+  if(tb!==ta || qb!==qa){ mqMigUndo(true); alert('ગણતરી મેળ ન ખાધી — બધું જેમ હતું તેમ પાછું મૂક્યું.'); return; }
+  const left = DB.qfolders.filter(f=>!f.src).length;
+  DB.mqMir = {done:true, moved, stay, removed, left}; _mqSetsCache = null; save(); renderMain();
+  openSheet(`<h3>✅ MCQ ફોલ્ડર ગોઠવાયા</h3><div class="ink-dim" style="line-height:1.8;">કુલ ટેસ્ટ: <b>${ta}</b> (પ્રશ્નો ${qa}) — કંઈ ડિલીટ નથી<br>અભ્યાસ મુજબના ફોલ્ડરમાં ખસેડાઈ: <b>${moved}</b><br>ટોપિક વગરની (જૂની જગ્યાએ): <b>${stay}</b><br>ખાલી જૂના ફોલ્ડર દૂર: <b>${removed}</b><br>જૂના ફોલ્ડર (ટેસ્ટ સાથે) બાકી: <b>${left}</b></div>
+    <div class="sheet-actions"><button class="btn btn-secondary" onclick="mqMigUndo()">↩ પાછું લાવો</button><button class="btn btn-primary btn-block" onclick="closeSheet()">બરાબર</button></div>`);
+}
+function mqMigUndo(silent){
+  const b = DB.mqBackup; if(!b) return;
+  DB.qfolders = b.folders; DB.shares = b.shares;
+  b.tests.forEach(x=>{ const t = DB.qtests.find(y=>y.id===x.id); if(!t) return; t.folderId = x.folderId; t.examId = x.examId; if(x.mir===undefined) delete t.mir; else t.mir = x.mir; });
+  DB.mqMir = null; _mqSetsCache = null; save(); if(!silent){ closeSheet(); renderMain(); toast('જૂનું પાછું આવ્યું'); }
+}
+setTimeout(function(){ try{ if(!(DB.mqMir&&DB.mqMir.done) && (DB.qtests||[]).length) appBanner('mqmig', '<span>📁 MCQ ફોલ્ડર અભ્યાસના ફોલ્ડર મુજબ ગોઠવીએ? (બેકઅપ સાથે, કંઈ ડિલીટ નહીં)</span><button class="btn btn-sm btn-primary" onclick="bannerClose(\'mqmig\');mqMigrate()">ગોઠવો</button><button class="btn btn-sm btn-secondary" onclick="bannerClose(\'mqmig\')">પછી</button>'); }catch(e){} }, 5000);
 function tlFolderForTopic(tp){
+  { const m = DB.qfolders.find(f=>f.src==='j' && f.srcId===tp.subjectId); if(m) return m.id; }
   const sib = DB.qtests.find(t=>(t.topicIds||[]).includes(tp.id) && t.folderId && DB.qfolders.some(f=>f.id===t.folderId));
   if(sib) return sib.folderId;
   const sj = DB.subjects.find(x=>x.id===tp.subjectId);
