@@ -847,8 +847,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION = '2026.12.01-48';
-const APP_BUILT = '2026-12-01T13:30:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.12.01-49';
+const APP_BUILT = '2026-12-01T14:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -3254,14 +3254,15 @@ function setOpen(p){ setPage = p; renderMain(); }
 function pfHeadHTML(){
   let st = {streak:0};
   try{ const ex = getActiveExam(); if(ex) st = calcStudyStreak(ex); }catch(e){}
-  const done = DB.topics.filter(t=>t.status==='completed').length;
+  let done = DB.topics.filter(t=>t.status==='completed').length, nTests = (DB.qtests||[]).length;
+  try{ const ex0 = getActiveExam(); if(ex0){ const ss = new Set(examSubjects(ex0.id).map(x=>x.id)); done = DB.topics.filter(t=>ss.has(t.subjectId) && t.status==='completed').length; nTests = mqExamTests(ex0.id).length; } }catch(e){}
   const nm = (DB.settings.brandName||'ExamPath');
   return `<div class="pf-head">
     <div class="pf-av"><div class="pf-in">${DB.settings.photoData?`<img src="${DB.settings.photoData}" alt="">`:'📚'}</div></div>
     <div class="pf-stats">
       <div><b>${DB.exams.length}</b><span>પરીક્ષા</span></div>
       <div><b>${done}</b><span>ટોપિક પૂર્ણ</span></div>
-      <div><b>${(DB.qtests||[]).length}</b><span>ટેસ્ટ</span></div>
+      <div><b>${nTests}</b><span>ટેસ્ટ</span></div>
       <div><b>${st.streak||0}</b><span>સ્ટ્રીક</span></div>
     </div>
   </div>
@@ -4717,6 +4718,7 @@ function mqFolderOptions(selId, excludeId, mode){
 }
 function openQFolderForm(id, kind){
   const f = id ? DB.qfolders.find(x=>x.id===id) : null;
+  if(f && f.src){ toast('આ ફોલ્ડર અભ્યાસ મુજબ આપોઆપ છે — નામ/ફેરફાર અભ્યાસ બાજુથી કરો'); return; }
   const isTop = f ? !f.parentId : (kind==='section' || (!kind && !mqFolderId));
   const curKind = f ? (f.kind==='subject'?'subject':'folder') : (kind==='subject'?'subject':'folder');
   const word = isTop ? 'વિભાગ' : (curKind==='subject' ? 'વિષય' : 'ફોલ્ડર');
@@ -4756,7 +4758,7 @@ function saveQFolder(id){
   save(); closeSheet(); renderMain();
 }
 function mqCollectFolderIds(id){ let ids=[id]; DB.qfolders.filter(f=>f.parentId===id).forEach(f=>{ ids = ids.concat(mqCollectFolderIds(f.id)); }); return ids; }
-function deleteQFolder(id){ shGuard('qfolder', id, ()=>deleteQFolderReal(id)); }
+function deleteQFolder(id){ { const _f = DB.qfolders.find(x=>x.id===id); if(_f && _f.src){ toast('આ ફોલ્ડર અભ્યાસ મુજબ આપોઆપ છે — અભ્યાસ બાજુથી કાઢો'); return; } } shGuard('qfolder', id, ()=>deleteQFolderReal(id)); }
 function deleteQFolderReal(id){
   const ids = mqCollectFolderIds(id);
   const nT = DB.qtests.filter(t=>ids.includes(t.folderId)).length;
