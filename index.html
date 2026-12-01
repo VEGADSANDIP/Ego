@@ -847,8 +847,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION = '2026.11.30-46';
-const APP_BUILT = '2026-11-30T17:10:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.12.01-47';
+const APP_BUILT = '2026-12-01T12:30:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -2264,6 +2264,7 @@ function topicRow(t){
       ${A('📑'+(nSub?`<small>${nSub}</small>`:''), `openTopicSubtopicManageForm('${t.id}')`)}
       ${A('🔁', `openTopicRevisionForm('${t.id}')`)}
       ${A('🧠'+(nTest?`<small>${nTest}</small>`:'<small>＋</small>'), `openTopicTests('${t.id}')`)}
+      ${A('＋📝', `tlNewTest('${t.id}')`)}
       ${A(statusDot, `openTopicStatusSheet('${t.id}')`)}
     </div>
   </div>`;
@@ -2717,7 +2718,7 @@ function openTopicEditForm(id, subjectId){
 function saveTopic(id, subjectId){
   const name=val('f_name');
   if(!name){ toast('નામ ભરો','error'); return; }
-  if(id){ const t=DB.topics.find(x=>x.id===id); t.name=name; }
+  if(id){ const t=DB.topics.find(x=>x.id===id); t.name=name; tlAutoNames(id); }
   else DB.topics.push({id:uid(),subjectId,name,status:'not_started'});
   save(); closeSheet(); renderMain(); toast('સેવ થયું');
 }
@@ -4767,10 +4768,11 @@ function deleteQFolderReal(id){
 
 /* ---- ટેસ્ટ ઉમેરો / એડિટ ---- */
 function openQTestForm(id){
+  if(id) qtPresetTopic = null;
   const t = id ? DB.qtests.find(x=>x.id===id) : null;
   openSheet(`
     <h3>${t?'ટેસ્ટ એડિટ':'નવી MCQ ટેસ્ટ'} 🧠</h3>
-    <div class="field"><label>ટેસ્ટનું નામ</label><input type="text" id="f_qtname" value="${t?esc(t.name):''}" placeholder="જેમ કે: Test 65"></div>
+    <div class="field"><label>ટેસ્ટનું નામ</label><input type="text" id="f_qtname" value="${t?esc(t.name):(qtPresetTopic?esc((DB.topics.find(x=>x.id===qtPresetTopic)||{}).name||''):'')}" placeholder="જેમ કે: Test 65">${qtPresetTopic&&!t?'<div class="ink-dim fs-12">નામ ટોપિક મુજબ આપોઆપ થશે (એક કરતાં વધારે હોય તો પાર્ટ 1, 2…)</div>':''}</div>
     <input type="hidden" id="f_qtfolder" value="${t ? (t.folderId||'') : (mqFolderId||'')}">
     <div class="field"><label>પ્રશ્નો (PDF માંથી કોપી કરીને પેસ્ટ કરો)</label>
       <textarea class="mq-ta" id="f_qttext" oninput="mqPreview()" placeholder="1) પ્રશ્ન...&#10;(A) ... (B) ...&#10;(C) ... (D) ...">${t?esc(mqQuestionsText(t.questions)):''}</textarea></div>
@@ -4809,23 +4811,84 @@ function saveQTest(id){
   r.questions.forEach((q,i)=>{ q.ans = key[i]; });
   if(id){
     const t = DB.qtests.find(x=>x.id===id);
+    if(t.auto!==false && t.topicId && name!==t.name) t.auto = false;
     const old = t.questions;
     r.questions.forEach((q,i)=>{ if(old[i] && old[i].star) q.star = true; });
     t.name = name; t.questions = r.questions; t.folderId = val('f_qtfolder') || null;
     { const fo = t.folderId ? DB.qfolders.find(x=>x.id===t.folderId) : null; t.examId = fo ? fo.examId : mqExamId(); }
   } else {
     const _fo = val('f_qtfolder') ? DB.qfolders.find(x=>x.id===val('f_qtfolder')) : null;
-    DB.qtests.push({id:uid(), examId:(_fo?_fo.examId:mqExamId()), folderId:(val('f_qtfolder')||null), name, questions:r.questions, attempts:[], created:todayStr()});
+    const _nt = {id:uid(), examId:(_fo?_fo.examId:mqExamId()), folderId:(val('f_qtfolder')||null), name, questions:r.questions, attempts:[], created:todayStr()};
+    if(qtPresetTopic){ _nt.topicIds=[qtPresetTopic]; _nt.topicId=qtPresetTopic; _nt.auto=true; }
+    DB.qtests.push(_nt); if(qtPresetTopic){ tlAutoNames(qtPresetTopic); qtPresetTopic=null; }
   }
   save(); closeSheet(); renderMain(); toast('સેવ થયું ✅');
 }
 function deleteQTest(id){
   if(!confirm('આ ટેસ્ટ ડિલીટ કરવી છે?')) return;
-  DB.qtests = DB.qtests.filter(t=>t.id!==id); DB.qrevs = (DB.qrevs||[]).filter(r=>r.testId!==id); save(); closeSheet(); renderMain(); toast('ડિલીટ થયું');
+  { const _t = DB.qtests.find(t=>t.id===id); const _tp = _t && _t.topicId; DB.qtests = DB.qtests.filter(t=>t.id!==id); DB.qrevs = (DB.qrevs||[]).filter(r=>r.testId!==id); if(_tp) tlAutoNames(_tp); } save(); closeSheet(); renderMain(); toast('ડિલીટ થયું');
 }
 
 /* ===== ટેસ્ટ ↔ ટોપિક લિંક (એક ટેસ્ટ સાથે ઘણા ટોપિક, એક ટોપિક સાથે ઘણી ટેસ્ટ) ===== */
 let tlSel = new Set(), tlTests = [], tlBase = new Set(), tlQ = '', tlTopicSel = new Set(), tlTopicId = null;
+
+/* ===== ટેસ્ટ ↔ ટોપિક આપોઆપ નામ (v-47) ===== */
+function tlPrimaryTests(topicId){ return DB.qtests.filter(t=>t.topicId===topicId && t.auto!==false); }
+function tlAutoNames(topicId){
+  const ids = topicId ? [topicId] : [...new Set(DB.qtests.filter(t=>t.topicId && t.auto!==false).map(t=>t.topicId))];
+  let n = 0;
+  ids.forEach(tid=>{
+    const tp = DB.topics.find(x=>x.id===tid); if(!tp) return;
+    const list = tlPrimaryTests(tid); if(!list.length) return;
+    list.sort((a,b)=> DB.qtests.indexOf(a)-DB.qtests.indexOf(b));
+    list.forEach((t,i)=>{
+      const nm = list.length===1 ? tp.name : tp.name+' – પાર્ટ '+(i+1);
+      if(t.name!==nm){ if(t.oldName==null) t.oldName = t.name; t.name = nm; n++; }
+    });
+  });
+  return n;
+}
+function tlFolderForTopic(tp){
+  const sib = DB.qtests.find(t=>(t.topicIds||[]).includes(tp.id) && t.folderId && DB.qfolders.some(f=>f.id===t.folderId));
+  if(sib) return sib.folderId;
+  const sj = DB.subjects.find(x=>x.id===tp.subjectId);
+  const f = sj && DB.qfolders.find(x=>x.kind==='subject' && x.name===sj.name);
+  return f ? f.id : null;
+}
+let qtPresetTopic = null;
+function tlNewTest(topicId){
+  const tp = DB.topics.find(x=>x.id===topicId); if(!tp) return;
+  const fid = tlFolderForTopic(tp);
+  if(!fid){ toast('આ વિષય માટે MCQ વિષય-ફોલ્ડર મળ્યો નથી — પહેલાં MCQ માં વિષય બનાવો', 'error'); return; }
+  qtPresetTopic = topicId; mqFolderId = fid; openQTestForm(null);
+}
+function tlMigrate(){
+  const ex = getActiveExam();
+  DB.tlBackup = DB.qtests.map(t=>({id:t.id, name:t.name, topicId:t.topicId||null, auto:t.auto, oldName:t.oldName}));
+  const before = DB.qtests.length, qBefore = DB.qtests.reduce((a,t)=>a+(t.questions||[]).length,0);
+  let single=0, multi=0, none=0;
+  DB.qtests.forEach(t=>{
+    const ids = (t.topicIds||[]).filter(id=>DB.topics.some(x=>x.id===id));
+    if(!ids.length){ none++; return; }
+    if(ids.length>1) multi++; else single++;
+    if(!t.topicId){ t.topicId = ids[0]; t.auto = true; }
+  });
+  const renamed = tlAutoNames();
+  const after = DB.qtests.length, qAfter = DB.qtests.reduce((a,t)=>a+(t.questions||[]).length,0);
+  if(before!==after || qBefore!==qAfter){ tlMigUndo(true); alert('ગણતરી મેળ ન ખાધી — બધું જેમ હતું તેમ પાછું મૂક્યું.'); return; }
+  DB.tlMig = {done:true, at:todayStr(), single, multi, none, renamed, total:before};
+  save(); renderMain();
+  openSheet(`<h3>✅ ટેસ્ટ ગોઠવાઈ</h3>
+    <div class="ink-dim" style="line-height:1.8;">કુલ ટેસ્ટ: <b>${before}</b> (પ્રશ્નો ${qAfter}) — કંઈ ડિલીટ થયું નથી<br>
+    એક ટોપિક સાથે: <b>${single}</b><br>ઘણા ટોપિક સાથે (પહેલા ટોપિક મુજબ નામ): <b>${multi}</b><br>
+    ટોપિક વગરની (નામ જેમનું તેમ): <b>${none}</b><br>નામ બદલાયા: <b>${renamed}</b></div>
+    <div class="sheet-actions"><button class="btn btn-secondary" onclick="tlMigUndo()">↩ પાછું લાવો</button><button class="btn btn-primary btn-block" onclick="closeSheet()">બરાબર</button></div>`);
+}
+function tlMigUndo(silent){
+  (DB.tlBackup||[]).forEach(b=>{ const t = DB.qtests.find(x=>x.id===b.id); if(!t) return; t.name = b.name; if(b.topicId) t.topicId = b.topicId; else delete t.topicId; if(b.auto===undefined) delete t.auto; else t.auto = b.auto; if(b.oldName===undefined) delete t.oldName; else t.oldName = b.oldName; });
+  DB.tlMig = null; save(); if(!silent){ closeSheet(); renderMain(); toast('જૂનું પાછું આવ્યું'); }
+}
+setTimeout(function(){ try{ if(!(DB.tlMig&&DB.tlMig.done) && (DB.qtests||[]).some(t=>(t.topicIds||[]).length)) appBanner('tlmig', '<span>🧠 ટેસ્ટના નામ ટોપિક મુજબ ગોઠવીએ? (બેકઅપ સાથે, કંઈ ડિલીટ નહીં)</span><button class="btn btn-sm btn-primary" onclick="bannerClose(\'tlmig\');tlMigrate()">ગોઠવો</button><button class="btn btn-sm btn-secondary" onclick="bannerClose(\'tlmig\')">પછી</button>'); }catch(e){} }, 3500);
 function tlTestsOfTopic(topicId){ return DB.qtests.filter(t=>(t.topicIds||[]).includes(topicId)); }
 function tlTopicChips(t){
   const ids = (t.topicIds||[]).filter(id=>DB.topics.some(x=>x.id===id));
