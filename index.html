@@ -828,14 +828,27 @@ function defaultData(){
     settings:{theme:'light', brandName:'ExamPath', sortPrefs:{sections:'default', subjects:{}, topics:{}}}
   };
 }
+/* ડેટા ક્રોસ-ચકાસણી અને સુધારો: વિષય/ફોલ્ડરની પરીક્ષા = તેના વિભાગના માલિકની પરીક્ષા; ખોટી કડીઓ સાફ */
+function dataVerify(d){
+  d = d || DB; let n = 0;
+  const secBy = {}; (d.sections||[]).forEach(x=>{ secBy[x.id] = x; });
+  const fol = {}; (d.sfolders||[]).forEach(f=>{ fol[f.id] = f; });
+  (d.sfolders||[]).forEach(f=>{ const sc = secBy[f.sectionId]; if(sc && f.examId!==sc.examId){ f.examId = sc.examId; n++; } if(f.parentId && (!fol[f.parentId] || fol[f.parentId].sectionId!==f.sectionId)){ f.parentId = null; n++; } });
+  (d.subjects||[]).forEach(x=>{ const sc = secBy[x.sectionId]; if(sc && x.examId!==sc.examId){ x.examId = sc.examId; n++; }
+    if(x.folderId && (!fol[x.folderId] || fol[x.folderId].sectionId!==x.sectionId)){ x.folderId = null; n++; } });
+  if(d.stHide){ const ids = new Set((d.sfolders||[]).map(f=>'f:'+f.id).concat((d.subjects||[]).map(x=>'s:'+x.id)));
+    Object.keys(d.stHide).forEach(e=>{ const a = (d.stHide[e]||[]).filter(k=>ids.has(k)); if(a.length!==(d.stHide[e]||[]).length) n++; d.stHide[e] = a; }); }
+  return n;
+}
 function normalizeData(parsed){
   const merged = Object.assign(defaultData(), parsed);
   delete merged.timetable; delete merged.chapterTimetable; delete merged.mockTests; /* હવે વપરાતા નથી */
   merged.settings = Object.assign(defaultData().settings, (parsed&&parsed.settings)||{});
+  try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION = '2026.11.30-45';
-const APP_BUILT = '2026-11-30T16:58:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.11.30-46';
+const APP_BUILT = '2026-11-30T17:10:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -1205,11 +1218,17 @@ function dashHeadHTML(streakInfo, exam){
 function getVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 
 function getActiveExam(){ return DB.exams.find(e=>e.active); }
-function examSubjects(examId){ const sec = new Set(examSections(examId).map(x=>x.id)); return DB.subjects.filter(s=>s.examId===examId || (s.sectionId && sec.has(s.sectionId))); }
+/* અભ્યાસ: પરીક્ષા પ્રમાણે છુપાવેલા ફોલ્ડર/વિષય (DB.stHide[examId] = ['f:id','s:id']) — ડેટા એક જ, પરીક્ષામાં દેખાય કે ન દેખાય */
+function stHideOf(examId){ return (DB.stHide && DB.stHide[examId]) || []; }
+function stFolderChain(fid){ const out=[]; let f=sfAll().find(x=>x.id===fid), g=0; while(f && g++<30){ out.push(f.id); f=sfAll().find(x=>x.id===f.parentId); } return out; }
+function stHiddenSubj(examId, sj){ const H = stHideOf(examId); if(!H.length) return false; if(H.includes('s:'+sj.id)) return true; return stFolderChain(sj.folderId).some(id=>H.includes('f:'+id)); }
+function stHiddenFolder(examId, f){ const H = stHideOf(examId); if(!H.length) return false; return stFolderChain(f.id).some(id=>H.includes('f:'+id)); }
+function examSubjects(examId){ const sec = new Set(examSections(examId).map(x=>x.id)); return DB.subjects.filter(s=> ((s.sectionId && DB.sections.some(x=>x.id===s.sectionId)) ? sec.has(s.sectionId) : s.examId===examId) && !stHiddenSubj(examId, s)); }
 function subjectTopics(subjectId){ return DB.topics.filter(t=>t.subjectId===subjectId); }
 function subtopicsForTopic(topicId){ return DB.subtopics.filter(s=>s.topicId===topicId); }
 function examSections(examId){ const own = DB.sections.filter(x=>x.examId===examId); const ids = new Set(shAll().filter(x=>x.kind==='section' && x.examId===examId).map(x=>x.srcId)); return own.concat(DB.sections.filter(x=>ids.has(x.id) && x.examId!==examId)); }
-function sectionSubjects(sectionId){ return DB.subjects.filter(s=>s.sectionId===sectionId); }
+function sectionSubjectsRaw(sectionId){ return DB.subjects.filter(s=>s.sectionId===sectionId); }
+function sectionSubjects(sectionId){ const ex = getActiveExam(); return DB.subjects.filter(s=>s.sectionId===sectionId && !(ex && stHiddenSubj(ex.id, s))); }
 function activeExamSubjectIds(){ const exam=getActiveExam(); if(!exam) return []; return examSubjects(exam.id).map(s=>s.id); }
 function studyLogsForActiveExam(){ const ids=activeExamSubjectIds(); return DB.studyLogs.filter(l=>ids.includes(l.subjectId)); }
 function revisionsForActiveExam(){ const ids=activeExamSubjectIds(); return DB.revisions.filter(r=>ids.includes(r.subjectId)); }
@@ -1946,10 +1965,11 @@ function mqLinkHTML(tests, mt){
   return miniRow([[a.linked,'ટોપિક સાથે જોડાયેલી'],[a.unl,'ટોપિક વગરની'],[a.topics,'કવર થયેલા ટોપિક']], mt);
 }
 function sfAll(){ return DB.sfolders = DB.sfolders || []; }
-function sfChildren(sectionId, parentId){ return sfAll().filter(f=>f.sectionId===sectionId && (f.parentId||null)===(parentId||null)).sort((a,b)=>a.name.localeCompare(b.name,'gu',{numeric:true})); }
+function sfChildrenRaw(sectionId, parentId){ return sfAll().filter(f=>f.sectionId===sectionId && (f.parentId||null)===(parentId||null)); }
+function sfChildren(sectionId, parentId){ const ex = getActiveExam(); return sfAll().filter(f=>f.sectionId===sectionId && (f.parentId||null)===(parentId||null) && !(ex && stHiddenFolder(ex.id, f))).sort((a,b)=>a.name.localeCompare(b.name,'gu',{numeric:true})); }
 function sfPath(id){ const out=[]; let f=sfAll().find(x=>x.id===id), g=0; while(f && g++<30){ out.unshift(f); f=sfAll().find(x=>x.id===f.parentId); } return out; }
 function sfDescIds(id){ let ids=[id]; sfAll().filter(f=>f.parentId===id).forEach(f=>{ ids=ids.concat(sfDescIds(f.id)); }); return ids; }
-function sfSubjectsDeep(f){ const ids=new Set(sfDescIds(f.id)); return DB.subjects.filter(x=>x.sectionId===f.sectionId && ids.has(x.folderId)); }
+function sfSubjectsDeep(f){ const ids=new Set(sfDescIds(f.id)); const ex = getActiveExam(); return DB.subjects.filter(x=>x.sectionId===f.sectionId && ids.has(x.folderId) && !(ex && stHiddenSubj(ex.id, x))); }
 function sfOpen(id){ subjFolderId = id||null; renderMain(); mqScrollTop(); }
 function folderCardHTML(pct, titleHTML, subLine, editCode, navCode, detailsHTML){
   return `<div class="card cursor-pointer" onclick="${navCode}">
@@ -4369,7 +4389,7 @@ function exMoveDo(secId, fid){
     const ids = new Set(sfDescIds(id));
     f.parentId = fid; sfAll().forEach(y=>{ if(ids.has(y.id)) y.sectionId = secId; });
     DB.subjects.forEach(x=>{ if(ids.has(x.folderId)) x.sectionId = secId; }); n++; });
-  exPickSel = new Set(); mvNav = null; save(); closeSheet(); renderMain(); toast(`${n} ખસેડાયું ✅`);
+  dataVerify(); exPickSel = new Set(); mvNav = null; save(); closeSheet(); renderMain(); toast(`${n} ખસેડાયું ✅`);
 }
 function exDelTopicQuiet(id){
   const subIds = DB.subtopics.filter(x=>x.topicId===id).map(x=>x.id);
@@ -4527,11 +4547,65 @@ function shMgrTog(kind, id, eid, on){
   }
   _mqSetsCache = null; save(); renderMain();
 }
+/* અભ્યાસ (પરીક્ષા ટૅબ): વિભાગ → ફોલ્ડર → વિષય સ્તરે પણ પરીક્ષા પ્રમાણે ચાલુ/બંધ */
+function shSecHeld(eid, secId){ return examSections(eid).some(x=>x.id===secId); }
+function shHeldS(eid, type, o){ const secId = o.sectionId; if(!shSecHeld(eid, secId)) return false; return type==='s' ? !stHiddenSubj(eid,o) : !stHiddenFolder(eid,o); }
+function shMgrRowS(type, o, depth, ico, hasKids, extra){
+  const open = shMgrOpen.has(o.id);
+  return `<div class="shm-row" style="${shMgrCols()}">
+    <div class="shm-n" style="padding-left:${depth*16}px;"><span class="shm-x" onclick="shMgrExp('${o.id}')" style="visibility:${hasKids?'visible':'hidden'};">${open?'▾':'▸'}</span><span class="shm-t" onclick="shMgrExp('${o.id}')">${ico} ${esc(o.name)}${extra?` <small class="ink-dim">${extra}</small>`:''}</span></div>
+    ${DB.exams.map(e=>{ const on = shHeldS(e.id, type, o); return `<button class="shm-c ${on?'on':''}" onclick="shMgrTogS('${type}','${o.id}','${e.id}',${on?0:1})" aria-label="${esc(e.name)}">${on?'✓':''}</button>`; }).join('')}
+  </div>`;
+}
+function shMgrS(secId, pid, depth){
+  let h=''; 
+  sfChildrenRaw(secId, pid).sort((a,b)=>mapByName(a.name,b.name)).forEach(f=>{ const kids = sfChildrenRaw(secId,f.id).length>0 || DB.subjects.some(x=>x.folderId===f.id);
+    h += shMgrRowS('f', f, depth, '📁', kids); if(kids && shMgrOpen.has(f.id)) h += shMgrS(secId, f.id, depth+1); });
+  DB.subjects.filter(x=>x.sectionId===secId && (x.folderId||null)===(pid||null)).forEach(x=>{ h += shMgrRowS('s', x, depth, '📘', false, DB.topics.filter(t=>t.subjectId===x.id).length+' ચેપ્ટર'); });
+  return h;
+}
+function shMgrSecRows(){
+  return DB.sections.map(sc=>{ const kids = sfChildrenRaw(sc.id,null).length>0 || DB.subjects.some(x=>x.sectionId===sc.id);
+    return shMgrRow2('section', sc, 0, '📂', kids) + (kids && shMgrOpen.has(sc.id) ? shMgrS(sc.id, null, 1) : ''); }).join('');
+}
+function stHideAdd(eid, key){ DB.stHide = DB.stHide || {}; const a = DB.stHide[eid] = DB.stHide[eid] || []; if(!a.includes(key)) a.push(key); }
+function stHideDel(eid, key){ DB.stHide = DB.stHide || {}; DB.stHide[eid] = (DB.stHide[eid]||[]).filter(k=>k!==key); }
+function stDescKeys(type, o){ if(type==='s') return []; const fids = sfDescIds(o.id); const out = []; fids.forEach(x=>{ if(x!==o.id) out.push('f:'+x); }); DB.subjects.filter(x=>fids.includes(x.folderId)).forEach(x=>out.push('s:'+x.id)); return out; }
+function shMgrTogS(type, id, eid, on){
+  const o = type==='s' ? DB.subjects.find(x=>x.id===id) : sfAll().find(x=>x.id===id); if(!o) return;
+  const secId = o.sectionId;
+  if(on){
+    /* રસ્તા પરના ઉપરના ફોલ્ડર: ખોલો, પણ તેમના બીજા ભાગ છુપાવો (ફક્ત આ જ ચાલુ) */
+    const chain = (type==='s' ? stFolderChain(o.folderId) : stFolderChain(o.id)).slice().reverse(); /* ઉપરથી નીચે, ફોલ્ડર માટે પોતે પણ */
+    const secHeld = shSecHeld(eid, secId);
+    const pathKeys = chain.map(x=>'f:'+x).concat(type==='s' ? ['s:'+id] : []);
+    const levels = [null].concat(chain.slice(0, type==='s' ? chain.length : chain.length-1)); /* દરેક સ્તરનું parent */
+    const solo = (parent, keep)=>{ sfChildrenRaw(secId, parent).forEach(f=>{ if('f:'+f.id!==keep) stHideAdd(eid,'f:'+f.id); });
+      DB.subjects.filter(x=>x.sectionId===secId && (x.folderId||null)===(parent||null)).forEach(x=>{ if('s:'+x.id!==keep) stHideAdd(eid,'s:'+x.id); }); };
+    if(!secHeld){
+      shSet('section', secId, [...new Set(shTargets('section',secId).concat([eid]))]);
+      levels.forEach((par,i)=>solo(par, pathKeys[i]));
+    } else {
+      /* છુપાયેલા ઉપરના ફોલ્ડર હોય તો તેને ખોલી, તેની અંદર ફક્ત આ રસ્તો ચાલુ */
+      const H = stHideOf(eid);
+      levels.forEach((par,i)=>{ if(H.includes(pathKeys[i]) && i<pathKeys.length-1){ stHideDel(eid, pathKeys[i]); solo(chain[i], pathKeys[i+1]); } });
+    }
+    stHideDel(eid, 'f:'+id); stHideDel(eid, 's:'+id); stDescKeys(type,o).forEach(k=>stHideDel(eid,k));
+    pathKeys.forEach(k=>{ if(k!=='f:'+id && k!=='s:'+id) stHideDel(eid,k); });
+    toast(`${shExamName(eid)} માં ઉમેર્યું ✅`);
+  } else {
+    const holders = DB.exams.filter(e=>shHeldS(e.id,type,o)).map(e=>e.id);
+    if(holders.length<2){ toast('ઓછામાં ઓછી એક પરીક્ષામાં રહેવું જરૂરી છે. સાવ કાઢવું હોય તો ડિલીટ કરો','error'); return; }
+    stHideAdd(eid, (type==='s'?'s:':'f:')+id);
+    toast(`${shExamName(eid)} માંથી છુપાવ્યું — ડેટા બીજી પરીક્ષામાં રહે છે`);
+  }
+  dataVerify(); _mqSetsCache = null; save(); renderMain();
+}
 function shMgrPageHTML(){
   if(DB.exams.length<2) return card('🔗 શેર', `<div class="ink-dim">શેર કરવા માટે ઓછામાં ઓછી બે પરીક્ષા જોઈએ.</div>`);
   const secs = DB.sections.slice();
   const body = shMgrTab==='exam'
-    ? (secs.length ? secs.map(sc=>shMgrRow2('section', sc, 0, '📂', false)).join('') : '<div class="ink-dim" style="padding:12px;">કોઈ વિભાગ નથી</div>')
+    ? (secs.length ? shMgrSecRows() : '<div class="ink-dim" style="padding:12px;">કોઈ વિભાગ નથી</div>')
     : (DB.qfolders.length ? shMgrQ2(null,0) : '<div class="ink-dim" style="padding:12px;">કોઈ વિભાગ નથી</div>');
   return `<div class="seg" style="margin:0 0 10px;"><button class="${shMgrTab==='mcq'?'on':''}" onclick="shMgrTab='mcq'; renderMain();">🧠 MCQ</button><button class="${shMgrTab==='exam'?'on':''}" onclick="shMgrTab='exam'; renderMain();">🎓 પરીક્ષા</button></div>
     <div class="shm-box">
