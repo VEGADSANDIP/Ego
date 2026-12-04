@@ -804,6 +804,7 @@ i.shm-sw{height:18px!important;width:30px!important;border-radius:9px;}
 i.shm-sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;}
 i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 .shm-leg{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:11.5px;margin:10px 0 0;opacity:.8;}
+.qt-topic{padding:11px 14px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface2);font-weight:700;}
 </style>
 </head>
 <body>
@@ -886,8 +887,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION = '2026.12.04-50';
-const APP_BUILT = '2026-12-04T12:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.12.04-51';
+const APP_BUILT = '2026-12-04T13:30:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -4651,9 +4652,8 @@ function shMgrTogS(type, id, eid, on){
 function shMgrStat(eid){ const sub = examSubjects(eid), ids = new Set(sub.map(x=>x.id)); return {sub:sub.length, top:DB.topics.filter(t=>ids.has(t.subjectId)).length}; }
 function shMgrPageHTML(){
   if(DB.exams.length<2) return card('🔗 શેર', `<div class="ink-dim">શેર કરવા માટે ઓછામાં ઓછી બે પરીક્ષા જોઈએ.</div>`);
-  const legacy = DB.qfolders.filter(f=>!f.src);
   const body = DB.sections.length ? shMgrSecRows() : '<div class="ink-dim" style="padding:12px;">કોઈ વિભાગ નથી</div>';
-  const old = legacy.length ? `<div class="shm-sub">📦 જૂના MCQ ફોલ્ડર (અભ્યાસ સાથે જોડાયેલા નથી)</div><div class="shm-box">${shMgrQ2(null,0)}</div>` : '';
+  const old = '';
   return `<div class="shm-hint">દરેક પરીક્ષાની પોતાની સ્વિચ છે. એક પરીક્ષાની સ્વિચ બદલવાથી બીજી પરીક્ષા પર કોઈ અસર થતી નથી. ડેટા હંમેશા સલામત રહે છે, ફક્ત દેખાવ અને ગણતરી બદલાય છે.</div>
     <div class="shm-box">
       <div class="shm-head" style="${shMgrCols()}"><span></span>${DB.exams.map(e=>{ const st = shMgrStat(e.id); return `<span><b>${esc(shMgrShort(e.name))}</b><small>${st.sub} વિષય<br>${st.top} ટોપિક</small></span>`; }).join('')}</div>
@@ -4818,9 +4818,18 @@ function deleteQFolderReal(id){
 function openQTestForm(id){
   if(id) qtPresetTopic = null;
   const t = id ? DB.qtests.find(x=>x.id===id) : null;
+  let topicField = '';
+  if(!t){
+    if(qtPresetTopic){ const tp = DB.topics.find(x=>x.id===qtPresetTopic); topicField = `<div class="field"><label>ટોપિક</label><div class="qt-topic">📖 ${esc(tp?tp.name:'')}</div></div>`; }
+    else {
+      const cf = DB.qfolders.find(x=>x.id===mqFolderId), tops = (cf && cf.src==='j') ? DB.topics.filter(x=>x.subjectId===cf.srcId) : [];
+      if(!tops.length){ toast(cf && cf.src==='j' ? 'આ વિષયમાં પહેલાં ટોપિક ઉમેરો — ટોપિક વગર ટેસ્ટ બનતી નથી' : 'ટેસ્ટ ટોપિક સાથે જ બને — અભ્યાસમાં ટોપિક પર ＋📝 દબાવો', 'error'); return; }
+      topicField = `<div class="field"><label>ટોપિક (ફરજિયાત)</label><select id="f_qttopic"><option value="">— ટોપિક પસંદ કરો —</option>${tops.map(x=>`<option value="${x.id}">${esc(x.name)}${tlTestsOfTopic(x.id).length?' ('+tlTestsOfTopic(x.id).length+' ટેસ્ટ)':''}</option>`).join('')}</select></div>`;
+    }
+  }
   openSheet(`
     <h3>${t?'ટેસ્ટ એડિટ':'નવી MCQ ટેસ્ટ'} 🧠</h3>
-    <div class="field"><label>ટેસ્ટનું નામ</label><input type="text" id="f_qtname" value="${t?esc(t.name):(qtPresetTopic?esc((DB.topics.find(x=>x.id===qtPresetTopic)||{}).name||''):'')}" placeholder="જેમ કે: Test 65">${qtPresetTopic&&!t?'<div class="ink-dim fs-12">નામ ટોપિક મુજબ આપોઆપ થશે (એક કરતાં વધારે હોય તો પાર્ટ 1, 2…)</div>':''}</div>
+    ${t ? `<div class="field"><label>ટેસ્ટનું નામ</label><input type="text" id="f_qtname" value="${t?esc(t.name):(qtPresetTopic?esc((DB.topics.find(x=>x.id===qtPresetTopic)||{}).name||''):'')}" placeholder="જેમ કે: Test 65">${qtPresetTopic&&!t?'<div class="ink-dim fs-12">નામ ટોપિક મુજબ આપોઆપ થશે (એક કરતાં વધારે હોય તો પાર્ટ 1, 2…)</div>':''}</div>` : `<input type="hidden" id="f_qtname" value="">`}${topicField}
     <input type="hidden" id="f_qtfolder" value="${t ? (t.folderId||'') : (mqFolderId||'')}">
     <div class="field"><label>પ્રશ્નો (PDF માંથી કોપી કરીને પેસ્ટ કરો)</label>
       <textarea class="mq-ta" id="f_qttext" oninput="mqPreview()" placeholder="1) પ્રશ્ન...&#10;(A) ... (B) ...&#10;(C) ... (D) ...">${t?esc(mqQuestionsText(t.questions)):''}</textarea></div>
@@ -4852,8 +4861,13 @@ function saveQTest(id){
   const txt = (document.getElementById('f_qttext')||{}).value||'';
   const fix = false;
   const r = mqParse(txt, fix);
-  if(!name){ toast('ટેસ્ટનું નામ લખો','error'); return; }
-  if(!id && !val('f_qtfolder')){ toast('પહેલાં વિષય બનાવો/પસંદ કરો — ટેસ્ટ વિષયની અંદર જ ઉમેરાય','error'); return; }
+  const _tid = id ? null : (qtPresetTopic || val('f_qttopic'));
+  if(id && !name){ toast('ટેસ્ટનું નામ લખો','error'); return; }
+  if(!id && !_tid){ toast('પહેલાં ટોપિક પસંદ કરો — ટોપિક વગર ટેસ્ટ બનતી નથી','error'); return; }
+  const _tp = _tid ? DB.topics.find(x=>x.id===_tid) : null;
+  if(!id && !_tp){ toast('ટોપિક મળ્યો નથી','error'); return; }
+  const _fid = _tp ? tlFolderForTopic(_tp) : null;
+  if(!id && !_fid){ toast('આ વિષયનું MCQ ફોલ્ડર મળ્યું નથી','error'); return; }
   if(!r.questions.length){ toast('કોઈ પ્રશ્ન મળ્યો નથી','error'); return; }
   const key = mqParseKey(val('f_qtkey'), r.questions.length);
   r.questions.forEach((q,i)=>{ q.ans = key[i]; });
@@ -4865,10 +4879,9 @@ function saveQTest(id){
     t.name = name; t.questions = r.questions; t.folderId = val('f_qtfolder') || null;
     { const fo = t.folderId ? DB.qfolders.find(x=>x.id===t.folderId) : null; t.examId = fo ? fo.examId : mqExamId(); }
   } else {
-    const _fo = val('f_qtfolder') ? DB.qfolders.find(x=>x.id===val('f_qtfolder')) : null;
-    const _nt = {id:uid(), examId:(_fo?_fo.examId:mqExamId()), folderId:(val('f_qtfolder')||null), name, questions:r.questions, attempts:[], created:todayStr()};
-    if(qtPresetTopic){ _nt.topicIds=[qtPresetTopic]; _nt.topicId=qtPresetTopic; _nt.auto=true; if(DB.mqMir&&DB.mqMir.done) _nt.mir=true; }
-    DB.qtests.push(_nt); if(qtPresetTopic){ tlAutoNames(qtPresetTopic); qtPresetTopic=null; }
+    const _fo = DB.qfolders.find(x=>x.id===_fid);
+    const _nt = {id:uid(), examId:(_fo?_fo.examId:mqExamId()), folderId:_fid, name:_tp.name, questions:r.questions, attempts:[], created:todayStr(), topicIds:[_tid], topicId:_tid, auto:true, mir:true};
+    DB.qtests.push(_nt); tlAutoNames(_tid); qtPresetTopic = null;
   }
   save(); closeSheet(); renderMain(); toast('સેવ થયું ✅');
 }
@@ -4927,6 +4940,11 @@ function mqSync(){
   DB.qfolders.forEach(f=>{ if(f.src && !live[f.src].has(f.srcId)){ delete f.src; delete f.srcId; ch++; } });
   const tpBy = {}; DB.topics.forEach(x=>{ tpBy[x.id] = x; });
   DB.qtests.forEach(t=>{ if(t.mir && t.topicId && tpBy[t.topicId]){ const m = by['j'+tpBy[t.topicId].subjectId]; if(m && t.folderId!==m.id){ t.folderId = m.id; t.examId = m.examId; ch++; } } });
+  /* જૂના (અભ્યાસ સાથે ન જોડાયેલા) MCQ ફોલ્ડર: ખાલી હોય તો કાઢી નાખો; ટોપિક સાથે જોડાયેલી ટેસ્ટ સાચા વિષય-ફોલ્ડરમાં */
+  DB.qtests.forEach(t=>{ if(!t.mir && t.topicId && tpBy[t.topicId]){ const m = by['j'+tpBy[t.topicId].subjectId]; if(m){ t.mir = true; t.folderId = m.id; t.examId = m.examId; ch++; } } });
+  { const used = new Set(); DB.qtests.forEach(t=>{ let f = DB.qfolders.find(x=>x.id===t.folderId), g = 0; while(f && g++<30){ used.add(f.id); f = DB.qfolders.find(x=>x.id===f.parentId); } });
+    const before = DB.qfolders.length; DB.qfolders = DB.qfolders.filter(f=> f.src || used.has(f.id) || DB.qfolders.some(x=>x.parentId===f.id && (x.src || used.has(x.id))) );
+    if(DB.qfolders.length!==before){ const ids = new Set(DB.qfolders.map(f=>f.id)); DB.shares = (DB.shares||[]).filter(x=>x.kind!=='qfolder' || ids.has(x.srcId)); ch++; } }
   if(ch) _mqSetsCache = null;
   return ch;
 }
@@ -4958,7 +4976,7 @@ function mqMigUndo(silent){
   b.tests.forEach(x=>{ const t = DB.qtests.find(y=>y.id===x.id); if(!t) return; t.folderId = x.folderId; t.examId = x.examId; if(x.mir===undefined) delete t.mir; else t.mir = x.mir; });
   DB.mqMir = null; _mqSetsCache = null; save(); if(!silent){ closeSheet(); renderMain(); toast('જૂનું પાછું આવ્યું'); }
 }
-setTimeout(function(){ try{ if(!(DB.mqMir&&DB.mqMir.done) && (DB.qtests||[]).length) appBanner('mqmig', '<span>📁 MCQ ફોલ્ડર અભ્યાસના ફોલ્ડર મુજબ ગોઠવીએ? (બેકઅપ સાથે, કંઈ ડિલીટ નહીં)</span><button class="btn btn-sm btn-primary" onclick="bannerClose(\'mqmig\');mqMigrate()">ગોઠવો</button><button class="btn btn-sm btn-secondary" onclick="bannerClose(\'mqmig\')">પછી</button>'); }catch(e){} }, 5000);
+setTimeout(function(){ try{ if(!(DB.mqMir&&DB.mqMir.done) && (DB.qtests||[]).length && DB.exams.length) mqMigrate(); }catch(e){ console.error(e); } }, 4000);
 function tlFolderForTopic(tp){
   { const m = DB.qfolders.find(f=>f.src==='j' && f.srcId===tp.subjectId); if(m) return m.id; }
   const sib = DB.qtests.find(t=>(t.topicIds||[]).includes(tp.id) && t.folderId && DB.qfolders.some(f=>f.id===t.folderId));
