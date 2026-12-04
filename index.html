@@ -787,6 +787,23 @@ button.mq-opt:nth-of-type(4) .ltr{background:rgba(250,126,30,.2); color:#C25E0E;
 .shm-t{flex:1; min-width:0; font-weight:700; font-size:14.5px; line-height:1.3; cursor:pointer; overflow-wrap:anywhere;}
 .shm-c{justify-self:center; width:28px; height:28px; border-radius:50%; border:2px solid var(--border); background:var(--surface); color:#fff; font-size:15px; font-weight:800; line-height:1; padding:0; cursor:pointer; display:flex; align-items:center; justify-content:center;}
 .shm-c.on{background:var(--primary); border-color:var(--primary);}
+
+/* શેર મેનેજમેન્ટ v-50: સ્વિચ */
+.shm-hint{font-size:12.5px;color:var(--ink-dim,#8e8e8e);margin:0 4px 10px;line-height:1.5;}
+.shm-sub{font-weight:800;margin:16px 4px 8px;font-size:14px;}
+.shm-head b{display:block;font-size:13px;color:var(--ink,inherit);}
+.shm-head small{display:block;font-size:10.5px;font-weight:600;line-height:1.3;margin-top:2px;opacity:.75;}
+.shm-m{display:block;font-size:11px;font-weight:500;opacity:.6;margin-top:1px;}
+.shm-sw{width:46px;height:28px;border-radius:14px;border:0;background:var(--border);position:relative;justify-self:center;cursor:pointer;padding:0;transition:background .2s;}
+.shm-sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s;}
+.shm-sw.on{background:#0095f6;}
+.shm-sw.on i{left:21px;}
+.shm-sw.part{background:#f5a524;}
+.shm-sw.part i{left:12px;}
+i.shm-sw{height:18px!important;width:30px!important;border-radius:9px;}
+i.shm-sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;}
+i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
+.shm-leg{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:11.5px;margin:10px 0 0;opacity:.8;}
 </style>
 </head>
 <body>
@@ -829,8 +846,30 @@ function defaultData(){
   };
 }
 /* ડેટા ક્રોસ-ચકાસણી અને સુધારો: વિષય/ફોલ્ડરની પરીક્ષા = તેના વિભાગના માલિકની પરીક્ષા; ખોટી કડીઓ સાફ */
+function exMigrate(d){
+  if(d.exv) return; const exams = (d.exams||[]).map(e=>e.id);
+  const secBy = {}; (d.sections||[]).forEach(x=>{ secBy[x.id] = x; });
+  const fol = {}; (d.sfolders||[]).forEach(f=>{ fol[f.id] = f; });
+  const held = (eid, sc)=> sc.examId===eid || (d.shares||[]).some(x=>x.kind==='section' && x.srcId===sc.id && x.examId===eid);
+  const H = eid => (d.stHide && d.stHide[eid]) || [];
+  const chain = fid => { const o=[]; let f=fol[fid], g=0; while(f && g++<30){ o.push(f.id); f=fol[f.parentId]; } return o; };
+  (d.sections||[]).forEach(sc=>{ sc.ex = exams.filter(e=>held(e,sc)); });
+  (d.sfolders||[]).forEach(f=>{ const sc = secBy[f.sectionId]; f.ex = exams.filter(e=> sc ? (held(e,sc) && !chain(f.id).some(i=>H(e).includes('f:'+i))) : f.examId===e); });
+  (d.subjects||[]).forEach(x=>{ const sc = secBy[x.sectionId]; x.ex = exams.filter(e=> sc ? (held(e,sc) && !H(e).includes('s:'+x.id) && !chain(x.folderId).some(i=>H(e).includes('f:'+i))) : x.examId===e); });
+  d.exv = 1;
+}
+function exFill(d){
+  d = d || DB; let n = 0; const act = (d.exams||[]).find(e=>e.active);
+  const secBy = {}; (d.sections||[]).forEach(x=>{ secBy[x.id] = x; if(!x.ex){ x.ex = x.examId ? [x.examId] : (act?[act.id]:[]); n++; } });
+  const fol = {}; (d.sfolders||[]).forEach(f=>{ fol[f.id] = f; });
+  for(let k=0;k<10;k++){ let c = 0; (d.sfolders||[]).forEach(f=>{ if(f.ex) return; const par = f.parentId ? fol[f.parentId] : secBy[f.sectionId];
+    if(par && par.ex){ f.ex = par.ex.slice(); c++; n++; } else if(!par){ f.ex = f.examId?[f.examId]:[]; c++; n++; } }); if(!c) break; }
+  (d.subjects||[]).forEach(x=>{ if(x.ex) return; const par = (x.folderId && fol[x.folderId]) ? fol[x.folderId] : secBy[x.sectionId]; x.ex = (par && par.ex) ? par.ex.slice() : (x.examId?[x.examId]:[]); n++; });
+  return n;
+}
 function dataVerify(d){
   d = d || DB; let n = 0;
+  exMigrate(d); exFill(d);
   const secBy = {}; (d.sections||[]).forEach(x=>{ secBy[x.id] = x; });
   const fol = {}; (d.sfolders||[]).forEach(f=>{ fol[f.id] = f; });
   (d.sfolders||[]).forEach(f=>{ const sc = secBy[f.sectionId]; if(sc && f.examId!==sc.examId){ f.examId = sc.examId; n++; } if(f.parentId && (!fol[f.parentId] || fol[f.parentId].sectionId!==f.sectionId)){ f.parentId = null; n++; } });
@@ -847,8 +886,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION = '2026.12.01-49';
-const APP_BUILT = '2026-12-01T14:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.12.04-50';
+const APP_BUILT = '2026-12-04T12:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -916,6 +955,7 @@ function dataCorruptAlert(){
 
 let _saveTimer = null, _savePending = false, _lastSaveStr = '';
 function save(){
+  try{ exFill(DB); }catch(e){ console.error('exFill', e); }
   try{ if(DB.mqMir && DB.mqMir.done) mqSync(); }catch(e){ console.error('mqSync', e); }
   _mqSetsCache = null;
   if(_dataLocked) return;
@@ -1222,12 +1262,21 @@ function getActiveExam(){ return DB.exams.find(e=>e.active); }
 /* અભ્યાસ: પરીક્ષા પ્રમાણે છુપાવેલા ફોલ્ડર/વિષય (DB.stHide[examId] = ['f:id','s:id']) — ડેટા એક જ, પરીક્ષામાં દેખાય કે ન દેખાય */
 function stHideOf(examId){ return (DB.stHide && DB.stHide[examId]) || []; }
 function stFolderChain(fid){ const out=[]; let f=sfAll().find(x=>x.id===fid), g=0; while(f && g++<30){ out.push(f.id); f=sfAll().find(x=>x.id===f.parentId); } return out; }
-function stHiddenSubj(examId, sj){ const H = stHideOf(examId); if(!H.length) return false; if(H.includes('s:'+sj.id)) return true; return stFolderChain(sj.folderId).some(id=>H.includes('f:'+id)); }
-function stHiddenFolder(examId, f){ const H = stHideOf(examId); if(!H.length) return false; return stFolderChain(f.id).some(id=>H.includes('f:'+id)); }
-function examSubjects(examId){ const sec = new Set(examSections(examId).map(x=>x.id)); return DB.subjects.filter(s=> ((s.sectionId && DB.sections.some(x=>x.id===s.sectionId)) ? sec.has(s.sectionId) : s.examId===examId) && !stHiddenSubj(examId, s)); }
+/* ===== પરીક્ષા સભ્યપદ (v-50): દરેક વિભાગ/ફોલ્ડર/વિષય પર x.ex = [પરીક્ષા id…]. દરેક પરીક્ષા સ્વતંત્ર — એકનો ફેરફાર બીજીને અસર ન કરે ===== */
+function exHas(x, eid){ return !!(x && x.ex && x.ex.includes(eid)); }
+function exFolderVis(eid, f){ let x = f, g = 0; while(x && g++<30){ if(!exHas(x,eid)) return false; x = x.parentId ? sfAll().find(y=>y.id===x.parentId) : null; } const sc = DB.sections.find(z=>z.id===f.sectionId); return !sc || exHas(sc,eid); }
+function stHiddenFolder(examId, f){ return !exFolderVis(examId, f); }
+function stHiddenSubj(examId, sj){
+  if(!sj.sectionId || !DB.sections.some(x=>x.id===sj.sectionId)) return sj.examId!==examId;
+  if(!exHas(sj, examId)) return true;
+  const sc = DB.sections.find(x=>x.id===sj.sectionId); if(!exHas(sc, examId)) return true;
+  if(sj.folderId){ const f = sfAll().find(x=>x.id===sj.folderId); if(f && !exFolderVis(examId, f)) return true; }
+  return false;
+}
+function examSections(examId){ return DB.sections.filter(x=>exHas(x, examId)); }
+function examSubjects(examId){ return DB.subjects.filter(s=>!stHiddenSubj(examId, s)); }
 function subjectTopics(subjectId){ return DB.topics.filter(t=>t.subjectId===subjectId); }
 function subtopicsForTopic(topicId){ return DB.subtopics.filter(s=>s.topicId===topicId); }
-function examSections(examId){ const own = DB.sections.filter(x=>x.examId===examId); const ids = new Set(shAll().filter(x=>x.kind==='section' && x.examId===examId).map(x=>x.srcId)); return own.concat(DB.sections.filter(x=>ids.has(x.id) && x.examId!==examId)); }
 function sectionSubjectsRaw(sectionId){ return DB.subjects.filter(s=>s.sectionId===sectionId); }
 function sectionSubjects(sectionId){ const ex = getActiveExam(); return DB.subjects.filter(s=>s.sectionId===sectionId && !(ex && stHiddenSubj(ex.id, s))); }
 function activeExamSubjectIds(){ const exam=getActiveExam(); if(!exam) return []; return examSubjects(exam.id).map(s=>s.id); }
@@ -2600,16 +2649,19 @@ function cascadeDeleteSubjectData(subjectId){
 }
 function deleteExam(id){
   if(!confirm('આ પરીક્ષા અને તેના તમામ વિભાગ/વિષય/ટોપિક/સબ-ટોપિક/રિવિઝન/અભ્યાસ/ટાઈમટેબલ/MCQ ટેસ્ટ — બધું ડિલીટ થશે. ચાલુ રાખવું છે?'))return;
+  const only = o => (o.ex && o.ex.length) ? o.ex.every(e=>e===id) : o.examId===id;
+  const goneSec = new Set(DB.sections.filter(only).map(x=>x.id)), goneSub = new Set(DB.subjects.filter(only).map(x=>x.id)), goneFol = new Set(sfAll().filter(only).map(x=>x.id));
   shOnExamDelete(id);
-  const subIds = DB.subjects.filter(s=>s.examId===id).map(s=>s.id);
-  subIds.forEach(sid=>cascadeDeleteSubjectData(sid));
-  DB.subjects = DB.subjects.filter(s=>s.examId!==id);
-  DB.sections = DB.sections.filter(x=>x.examId!==id);
-  DB.qfolders = (DB.qfolders||[]).filter(f=>f.examId!==id);
-  DB.sfolders = (DB.sfolders||[]).filter(f=>f.examId!==id);
+  [...goneSub].forEach(sid=>cascadeDeleteSubjectData(sid));
+  DB.subjects = DB.subjects.filter(x=>!goneSub.has(x.id));
+  DB.sections = DB.sections.filter(x=>!goneSec.has(x.id));
+  DB.sfolders = sfAll().filter(x=>!goneFol.has(x.id));
+  [DB.sections, sfAll(), DB.subjects].forEach(L=>L.forEach(o=>{ if(o.examId===id) o.examId = (o.ex&&o.ex[0]) || null; }));
+  const gone = {s:goneSec, f:goneFol, j:goneSub}; let gf = new Set(DB.qfolders.filter(f=> f.src ? gone[f.src].has(f.srcId) : f.examId===id).map(f=>f.id));
+  let chg = true; while(chg){ chg = false; DB.qfolders.forEach(f=>{ if(f.parentId && gf.has(f.parentId) && !gf.has(f.id)){ gf.add(f.id); chg = true; } }); }
+  DB.qfolders = DB.qfolders.filter(f=>!gf.has(f.id));
+  { const gt = new Set(DB.qtests.filter(t=> t.folderId ? gf.has(t.folderId) : t.examId===id).map(t=>t.id)); DB.qrevs = (DB.qrevs||[]).filter(r=>!gt.has(r.testId)); DB.qtests = DB.qtests.filter(t=>!gt.has(t.id)); }
   if(DB.activity) delete DB.activity[id];
-  { const gone = new Set((DB.qtests||[]).filter(t=>t.examId===id).map(t=>t.id)); DB.qrevs = (DB.qrevs||[]).filter(r=>!gone.has(r.testId)); }
-  DB.qtests = (DB.qtests||[]).filter(t=>t.examId!==id);
   /* નકશો કોમન છે — પરીક્ષા ડિલીટ કરવાથી નકશાનો ડેટા ભૂંસાતો નથી */
   DB.exams = DB.exams.filter(x=>x.id!==id);
   if(DB.exams.length && !DB.exams.find(x=>x.active)) DB.exams[0].active=true;
@@ -3891,14 +3943,24 @@ function mqExamId(){ const e=getActiveExam(); return e?e.id:null; }
 /* ===== પરીક્ષા વચ્ચે શેર (લિંક — નકલ નહીં): વિભાગ (અભ્યાસ) અને MCQ ફોલ્ડર ===== */
 var _mqSetsCache = null;
 function shAll(){ return DB.shares = DB.shares || []; }
-function shTargets(kind, id){ return shAll().filter(x=>x.kind===kind && x.srcId===id).map(x=>x.examId); }
+function shTargets(kind, id){ if(kind==='section'){ const o = shObj(kind,id); return o ? (o.ex||[]).filter(e=>e!==o.examId) : []; } return shAll().filter(x=>x.kind===kind && x.srcId===id).map(x=>x.examId); }
 function shObj(kind, id){ return kind==='section' ? DB.sections.find(x=>x.id===id) : DB.qfolders.find(x=>x.id===id); }
 function shOwner(kind, id){ const o = shObj(kind,id); return o ? o.examId : null; }
 function shExamName(id){ const e = DB.exams.find(x=>x.id===id); return e ? e.name : '?'; }
-function shHolders(kind, id){ const o = shOwner(kind,id); const t = shTargets(kind,id).filter(x=>x!==o && DB.exams.some(e=>e.id===x)); return o ? [o].concat(t) : t; }
+function shHolders(kind, id){ if(kind==='section'){ const so = shObj(kind,id); return so ? (so.ex||[]).filter(e=>DB.exams.some(x=>x.id===e)) : []; }
+  { const qo = kind==='qfolder' ? shObj(kind,id) : null; if(qo && qo.src) return DB.exams.filter(e=>mqMirVis(e.id)(qo)).map(e=>e.id); }
+  const o = shOwner(kind,id); const t = shTargets(kind,id).filter(x=>x!==o && DB.exams.some(e=>e.id===x)); return o ? [o].concat(t) : t; }
 function shIsShared(kind, id){ return shHolders(kind,id).length > 1; }
 function shBadge(kind, id){ return shIsShared(kind,id) ? ` <span class="badge" style="font-weight:700;" title="શેર">🔗</span>` : ''; }
+function exKids(type, o){ if(type==='s') return {f:[], s:[]}; if(type==='c') return {f:sfAll().filter(f=>f.sectionId===o.id), s:DB.subjects.filter(x=>x.sectionId===o.id)}; const ids = sfDescIds(o.id); return {f:sfAll().filter(f=>ids.includes(f.id) && f.id!==o.id), s:DB.subjects.filter(x=>ids.includes(x.folderId))}; }
+function exUp(type, o){ const out = []; if(type==='c') return out; let fid = type==='s' ? o.folderId : o.parentId, g = 0; while(fid && g++<30){ const f = sfAll().find(x=>x.id===fid); if(!f) break; out.push(f); fid = f.parentId; } const sc = DB.sections.find(x=>x.id===o.sectionId); if(sc) out.push(sc); return out; }
+function exAdd(o, eid){ o.ex = o.ex || []; if(!o.ex.includes(eid)) o.ex.push(eid); }
+function exDel(o, eid){ o.ex = (o.ex||[]).filter(e=>e!==eid); }
+function exSetSection(sec, list){ const old = sec.ex||[]; const d = exKids('c', sec); const all = d.f.concat(d.s);
+  list.filter(e=>!old.includes(e)).forEach(e=>{ exAdd(sec,e); all.forEach(x=>exAdd(x,e)); });
+  old.filter(e=>!list.includes(e)).forEach(e=>{ exDel(sec,e); all.forEach(x=>exDel(x,e)); }); }
 function shSet(kind, id, examIds){
+  if(kind==='section'){ const so = shObj(kind,id); if(so) exSetSection(so, examIds); _mqSetsCache = null; return; }
   const owner = shOwner(kind,id);
   DB.shares = shAll().filter(x=>!(x.kind===kind && x.srcId===id));
   examIds.filter(e=>e!==owner).forEach(e=>DB.shares.push({id:uid(), kind, srcId:id, examId:e}));
@@ -3906,7 +3968,7 @@ function shSet(kind, id, examIds){
 }
 function shTransferOwner(kind, id, newExam){
   if(kind==='section'){
-    const sec = DB.sections.find(x=>x.id===id); if(!sec) return; sec.examId = newExam;
+    const sec = DB.sections.find(x=>x.id===id); if(!sec) return; sec.examId = newExam; _mqSetsCache = null; return;
     DB.subjects.forEach(x=>{ if(x.sectionId===id) x.examId = newExam; });
     (DB.sfolders||[]).forEach(f=>{ if(f.sectionId===id) f.examId = newExam; });
   } else {
@@ -3921,8 +3983,8 @@ function shLabel(kind){ return kind==='section' ? 'વિભાગ' : 'ફોલ
 /* શેર કરવા માટેની શીટ */
 function shOpen(kind, id){
   const o = shObj(kind,id); if(!o) return;
-  const owner = o.examId, cur = new Set(shTargets(kind,id));
-  const others = DB.exams.filter(e=>e.id!==owner);
+  const owner = o.examId, cur = new Set(kind==='section' ? shHolders(kind,id) : shTargets(kind,id));
+  const others = kind==='section' ? DB.exams.slice() : DB.exams.filter(e=>e.id!==owner);
   if(!others.length){ toast('શેર કરવા માટે બીજી પરીક્ષા ઉમેરો','error'); return; }
   openSheet(`
     <div class="sheet-title">🔗 બીજી પરીક્ષામાં શેર કરો</div>
@@ -3963,7 +4025,7 @@ function shGuardGo(){
   const owner = shOwner(kind,id);
   let newOwner = owner;
   if(R.has(owner)){ newOwner = K[0]; shTransferOwner(kind,id,newOwner); }
-  shSet(kind, id, K.filter(e=>e!==newOwner));
+  shSet(kind, id, kind==='section' ? K : K.filter(e=>e!==newOwner));
   if(kind==='section' && sectionDetailId===id && R.has(cur)) sectionDetailId = null;
   if(kind==='qfolder' && R.has(cur)){ const ids = mqCollectFolderIds(id); if(ids.includes(mqFolderId)) mqFolderId = null; }
   save(); closeSheet(); renderMain(); toast(`અહીંથી કાઢ્યું · ${K.map(shExamName).join(', ')} માં રહેશે`);
@@ -3972,10 +4034,9 @@ function shGuardGo(){
 function shOnExamDelete(examId){
   shAll().filter(x=>x.examId===examId).forEach(x=>{ x.dead = true; });
   DB.shares = shAll().filter(x=>!x.dead);
-  [['section',DB.sections],['qfolder',DB.qfolders]].forEach(([kind,list])=>{
-    list.filter(o=>o.examId===examId).forEach(o=>{ const t = shTargets(kind,o.id).filter(e=>e!==examId && DB.exams.some(x=>x.id===e)); if(t.length){ shTransferOwner(kind, o.id, t[0]); } });
-  });
+  DB.qfolders.filter(o=>!o.src && o.examId===examId).forEach(o=>{ const t = shTargets('qfolder',o.id).filter(e=>e!==examId && DB.exams.some(x=>x.id===e)); if(t.length){ shTransferOwner('qfolder', o.id, t[0]); } });
   DB.shares = shAll().filter(x=>!(x.examId===examId));
+  [DB.sections, sfAll(), DB.subjects].forEach(L=>L.forEach(o=>{ exDel(o, examId); }));
 }
 /* MCQ: પરીક્ષામાં દેખાતા ફોલ્ડર (પૂરા) અને ફક્ત રસ્તા તરીકે દેખાતા ઉપરના ફોલ્ડર */
 function mqSets(examId){
@@ -4552,71 +4613,54 @@ function shMgrTog(kind, id, eid, on){
   _mqSetsCache = null; save(); renderMain();
 }
 /* અભ્યાસ (પરીક્ષા ટૅબ): વિભાગ → ફોલ્ડર → વિષય સ્તરે પણ પરીક્ષા પ્રમાણે ચાલુ/બંધ */
-function shSecHeld(eid, secId){ return examSections(eid).some(x=>x.id===secId); }
-function shHeldS(eid, type, o){ const secId = o.sectionId; if(!shSecHeld(eid, secId)) return false; return type==='s' ? !stHiddenSubj(eid,o) : !stHiddenFolder(eid,o); }
-function shMgrRowS(type, o, depth, ico, hasKids, extra){
-  const open = shMgrOpen.has(o.id);
+function shMgrCnt(type, o){
+  if(type==='s') return {sub:1, top:DB.topics.filter(t=>t.subjectId===o.id).length};
+  const d = exKids(type, o); const top = d.s.reduce((a,x)=>a+DB.topics.filter(t=>t.subjectId===x.id).length, 0); return {sub:d.s.length, top};
+}
+function shMgrState(type, o, eid){
+  if(!exHas(o, eid)) return 'off';
+  if(type==='s') return 'on';
+  const d = exKids(type, o); return d.f.concat(d.s).every(x=>exHas(x,eid)) ? 'on' : 'part';
+}
+function shMgrRowS(type, o, depth, ico, hasKids){
+  const open = shMgrOpen.has(o.id), c = shMgrCnt(type, o);
+  const meta = type==='s' ? `${c.top} ટોપિક` : `${c.sub} વિષય · ${c.top} ટોપિક`;
   return `<div class="shm-row" style="${shMgrCols()}">
-    <div class="shm-n" style="padding-left:${depth*16}px;"><span class="shm-x" onclick="shMgrExp('${o.id}')" style="visibility:${hasKids?'visible':'hidden'};">${open?'▾':'▸'}</span><span class="shm-t" onclick="shMgrExp('${o.id}')">${ico} ${esc(o.name)}${extra?` <small class="ink-dim">${extra}</small>`:''}</span></div>
-    ${DB.exams.map(e=>{ const on = shHeldS(e.id, type, o); return `<button class="shm-c ${on?'on':''}" onclick="shMgrTogS('${type}','${o.id}','${e.id}',${on?0:1})" aria-label="${esc(e.name)}">${on?'✓':''}</button>`; }).join('')}
+    <div class="shm-n" style="padding-left:${depth*16}px;"><span class="shm-x" onclick="shMgrExp('${o.id}')" style="visibility:${hasKids?'visible':'hidden'};">${open?'▾':'▸'}</span><span class="shm-t" onclick="shMgrExp('${o.id}')">${ico} ${esc(o.name)}<small class="shm-m">${meta}</small></span></div>
+    ${DB.exams.map(e=>{ const st = shMgrState(type, o, e.id); return `<button class="shm-sw ${st}" onclick="shMgrTogS('${type}','${o.id}','${e.id}',${st==='on'?0:1})" aria-label="${esc(e.name)}"><i></i></button>`; }).join('')}
   </div>`;
 }
 function shMgrS(secId, pid, depth){
-  let h=''; 
+  let h = '';
   sfChildrenRaw(secId, pid).sort((a,b)=>mapByName(a.name,b.name)).forEach(f=>{ const kids = sfChildrenRaw(secId,f.id).length>0 || DB.subjects.some(x=>x.folderId===f.id);
     h += shMgrRowS('f', f, depth, '📁', kids); if(kids && shMgrOpen.has(f.id)) h += shMgrS(secId, f.id, depth+1); });
-  DB.subjects.filter(x=>x.sectionId===secId && (x.folderId||null)===(pid||null)).forEach(x=>{ h += shMgrRowS('s', x, depth, '📘', false, DB.topics.filter(t=>t.subjectId===x.id).length+' ચેપ્ટર'); });
+  DB.subjects.filter(x=>x.sectionId===secId && (x.folderId||null)===(pid||null)).forEach(x=>{ h += shMgrRowS('s', x, depth, '📘', false); });
   return h;
 }
 function shMgrSecRows(){
   return DB.sections.map(sc=>{ const kids = sfChildrenRaw(sc.id,null).length>0 || DB.subjects.some(x=>x.sectionId===sc.id);
-    return shMgrRow2('section', sc, 0, '📂', kids) + (kids && shMgrOpen.has(sc.id) ? shMgrS(sc.id, null, 1) : ''); }).join('');
+    return shMgrRowS('c', sc, 0, '📂', kids) + (kids && shMgrOpen.has(sc.id) ? shMgrS(sc.id, null, 1) : ''); }).join('');
 }
-function stHideAdd(eid, key){ DB.stHide = DB.stHide || {}; const a = DB.stHide[eid] = DB.stHide[eid] || []; if(!a.includes(key)) a.push(key); }
-function stHideDel(eid, key){ DB.stHide = DB.stHide || {}; DB.stHide[eid] = (DB.stHide[eid]||[]).filter(k=>k!==key); }
-function stDescKeys(type, o){ if(type==='s') return []; const fids = sfDescIds(o.id); const out = []; fids.forEach(x=>{ if(x!==o.id) out.push('f:'+x); }); DB.subjects.filter(x=>fids.includes(x.folderId)).forEach(x=>out.push('s:'+x.id)); return out; }
 function shMgrTogS(type, id, eid, on){
-  const o = type==='s' ? DB.subjects.find(x=>x.id===id) : sfAll().find(x=>x.id===id); if(!o) return;
-  const secId = o.sectionId;
-  if(on){
-    /* રસ્તા પરના ઉપરના ફોલ્ડર: ખોલો, પણ તેમના બીજા ભાગ છુપાવો (ફક્ત આ જ ચાલુ) */
-    const chain = (type==='s' ? stFolderChain(o.folderId) : stFolderChain(o.id)).slice().reverse(); /* ઉપરથી નીચે, ફોલ્ડર માટે પોતે પણ */
-    const secHeld = shSecHeld(eid, secId);
-    const pathKeys = chain.map(x=>'f:'+x).concat(type==='s' ? ['s:'+id] : []);
-    const levels = [null].concat(chain.slice(0, type==='s' ? chain.length : chain.length-1)); /* દરેક સ્તરનું parent */
-    const solo = (parent, keep)=>{ sfChildrenRaw(secId, parent).forEach(f=>{ if('f:'+f.id!==keep) stHideAdd(eid,'f:'+f.id); });
-      DB.subjects.filter(x=>x.sectionId===secId && (x.folderId||null)===(parent||null)).forEach(x=>{ if('s:'+x.id!==keep) stHideAdd(eid,'s:'+x.id); }); };
-    if(!secHeld){
-      shSet('section', secId, [...new Set(shTargets('section',secId).concat([eid]))]);
-      levels.forEach((par,i)=>solo(par, pathKeys[i]));
-    } else {
-      /* છુપાયેલા ઉપરના ફોલ્ડર હોય તો તેને ખોલી, તેની અંદર ફક્ત આ રસ્તો ચાલુ */
-      const H = stHideOf(eid);
-      levels.forEach((par,i)=>{ if(H.includes(pathKeys[i]) && i<pathKeys.length-1){ stHideDel(eid, pathKeys[i]); solo(chain[i], pathKeys[i+1]); } });
-    }
-    stHideDel(eid, 'f:'+id); stHideDel(eid, 's:'+id); stDescKeys(type,o).forEach(k=>stHideDel(eid,k));
-    pathKeys.forEach(k=>{ if(k!=='f:'+id && k!=='s:'+id) stHideDel(eid,k); });
-    toast(`${shExamName(eid)} માં ઉમેર્યું ✅`);
-  } else {
-    const holders = DB.exams.filter(e=>shHeldS(e.id,type,o)).map(e=>e.id);
-    if(holders.length<2){ toast('ઓછામાં ઓછી એક પરીક્ષામાં રહેવું જરૂરી છે. સાવ કાઢવું હોય તો ડિલીટ કરો','error'); return; }
-    stHideAdd(eid, (type==='s'?'s:':'f:')+id);
-    toast(`${shExamName(eid)} માંથી છુપાવ્યું — ડેટા બીજી પરીક્ષામાં રહે છે`);
-  }
-  dataVerify(); _mqSetsCache = null; save(); renderMain();
+  const o = type==='c' ? DB.sections.find(x=>x.id===id) : (type==='s' ? DB.subjects.find(x=>x.id===id) : sfAll().find(x=>x.id===id)); if(!o) return;
+  const d = exKids(type, o), kids = d.f.concat(d.s);
+  if(on){ exAdd(o, eid); exUp(type, o).forEach(x=>exAdd(x, eid)); kids.forEach(x=>exAdd(x, eid)); toast(`${shExamName(eid)} માં ઉમેર્યું ✅`); shMgrOpen.add(id); }
+  else { exDel(o, eid); kids.forEach(x=>exDel(x, eid)); if(type==='c' && sectionDetailId===id && eid===(getActiveExam()||{}).id) sectionDetailId = null; toast(`${shExamName(eid)} માંથી છુપાવ્યું — ડેટા સલામત છે`); }
+  _mqSetsCache = null; save(); renderMain();
 }
+function shMgrStat(eid){ const sub = examSubjects(eid), ids = new Set(sub.map(x=>x.id)); return {sub:sub.length, top:DB.topics.filter(t=>ids.has(t.subjectId)).length}; }
 function shMgrPageHTML(){
   if(DB.exams.length<2) return card('🔗 શેર', `<div class="ink-dim">શેર કરવા માટે ઓછામાં ઓછી બે પરીક્ષા જોઈએ.</div>`);
-  const secs = DB.sections.slice();
-  const body = shMgrTab==='exam'
-    ? (secs.length ? shMgrSecRows() : '<div class="ink-dim" style="padding:12px;">કોઈ વિભાગ નથી</div>')
-    : (DB.qfolders.length ? shMgrQ2(null,0) : '<div class="ink-dim" style="padding:12px;">કોઈ વિભાગ નથી</div>');
-  return `<div class="seg" style="margin:0 0 10px;"><button class="${shMgrTab==='mcq'?'on':''}" onclick="shMgrTab='mcq'; renderMain();">🧠 MCQ</button><button class="${shMgrTab==='exam'?'on':''}" onclick="shMgrTab='exam'; renderMain();">🎓 પરીક્ષા</button></div>
+  const legacy = DB.qfolders.filter(f=>!f.src);
+  const body = DB.sections.length ? shMgrSecRows() : '<div class="ink-dim" style="padding:12px;">કોઈ વિભાગ નથી</div>';
+  const old = legacy.length ? `<div class="shm-sub">📦 જૂના MCQ ફોલ્ડર (અભ્યાસ સાથે જોડાયેલા નથી)</div><div class="shm-box">${shMgrQ2(null,0)}</div>` : '';
+  return `<div class="shm-hint">દરેક પરીક્ષાની પોતાની સ્વિચ છે. એક પરીક્ષાની સ્વિચ બદલવાથી બીજી પરીક્ષા પર કોઈ અસર થતી નથી. ડેટા હંમેશા સલામત રહે છે, ફક્ત દેખાવ અને ગણતરી બદલાય છે.</div>
     <div class="shm-box">
-      <div class="shm-head" style="${shMgrCols()}"><span></span>${DB.exams.map(e=>`<span>${esc(shMgrShort(e.name))}<br><small>${esc((String(e.name).replace(/^\s*\S+\s*/,'')||'').slice(0,6))}</small></span>`).join('')}</div>
+      <div class="shm-head" style="${shMgrCols()}"><span></span>${DB.exams.map(e=>{ const st = shMgrStat(e.id); return `<span><b>${esc(shMgrShort(e.name))}</b><small>${st.sub} વિષય<br>${st.top} ટોપિક</small></span>`; }).join('')}</div>
       ${body}
     </div>
-    <div class="ink-dim fs-12" style="margin:10px 4px;">ગોળ ભરેલો ✓ = તે પરીક્ષામાં છે. ખાલી ગોળ દબાવો તો ઉમેરાય, ભરેલો દબાવો તો ફક્ત ત્યાંથી નીકળે (ડેટા બીજી પરીક્ષામાં રહે). ▸ થી અંદરનું ખુલે.</div>`;
+    <div class="shm-leg"><span><i class="shm-sw on" style="display:inline-block;width:30px;height:18px;vertical-align:middle;"></i> બધું ચાલુ</span><span><i class="shm-sw part" style="display:inline-block;width:30px;height:18px;vertical-align:middle;"></i> થોડું ચાલુ</span><span><i class="shm-sw off" style="display:inline-block;width:30px;height:18px;vertical-align:middle;"></i> બંધ</span></div>
+    <div class="ink-dim fs-12" style="margin:8px 4px;">ફોલ્ડર ચાલુ કરો તો અંદરનું બધું ચાલુ થાય. અંદરનું કંઈક ચાલુ કરો તો તેના ઉપરના ફોલ્ડર ખુલે (બાકીનું બંધ રહે). ▸ થી અંદરનું ખુલે. ટેસ્ટ આપોઆપ અભ્યાસને અનુસરે છે.</div>${old}`;
 }
 function mqPickGo(id, mode){
   closeSheet();
