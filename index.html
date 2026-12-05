@@ -1072,6 +1072,23 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 .sub-book-wrap{margin:0;}
 #sfListWrap{margin-top:0 !important;}
 .reorder-gh{font-size:12.5px; font-weight:800; color:var(--ink-dim); margin:10px 2px 6px;}
+
+/* v-64 calendar */
+.cal-date-row{background:var(--surface) !important; border:1px solid var(--border) !important; border-radius:20px !important; padding:12px 14px !important; margin-bottom:12px !important; font-size:14px;}
+.cal-date-row>span:first-child{display:flex; align-items:center; gap:10px;}
+.cal-date-row>span:last-child{width:30px; height:30px; border-radius:50%; background:rgba(139,92,246,.16); color:#8B5CF6; display:flex; align-items:center; justify-content:center; font-size:11px;}
+.cal-header{background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:8px 10px; margin-bottom:10px !important;}
+.cal-header b{font-size:15px;}
+.cal-header .btn{width:34px; height:34px; padding:0 !important; border-radius:50% !important; background:rgba(59,130,246,.16) !important; color:#3B82F6 !important; border:none !important; font-size:18px; display:flex; align-items:center; justify-content:center;}
+.cal-weekdays{font-weight:800; font-size:11px; margin-top:4px;}
+.cal-weekdays div:first-child{color:#EF4444;}
+.cal-grid{background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:10px 8px; gap:4px !important; margin-bottom:4px;}
+.cal-cell.today{background:rgba(59,130,246,.18) !important; border:2px solid #3B82F6 !important; color:var(--ink);}
+.cal-cell.selected{background:#3B82F6 !important; border-color:#3B82F6 !important; color:#fff;}
+.cal-cell.locked{background:#22C55E !important;}
+.cal-mode .btn{border-radius:999px !important; height:38px;}
+.cal-mode .btn-primary{background:var(--ink) !important; color:var(--bg) !important; border-color:var(--ink) !important;}
+.cal-mode .btn-secondary{background:var(--surface) !important; border:1px solid var(--border) !important;}
 </style>
 </head>
 <body>
@@ -1154,8 +1171,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION = '2026.12.05-63';
-const APP_BUILT = '2026-12-05T20:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.12.05-64';
+const APP_BUILT = '2026-12-05T18:30:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
