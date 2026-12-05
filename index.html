@@ -1111,8 +1111,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION = '2026.12.05-59';
-const APP_BUILT = '2026-12-05T18:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.12.05-60';
+const APP_BUILT = '2026-12-05T19:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -1308,6 +1308,10 @@ function topicRevInfo(t){
   let n = t.revCount||0, last = t.lastRev||'';
   DB.subtopics.forEach(x=>{ if(x.topicId===t.id){ n += (x.revCount||0); if((x.lastRev||'')>last) last = x.lastRev; } });
   DB.revisions.forEach(r=>{ if(r.topicId===t.id && r.status==='completed'){ n++; const d=r.completedDate||r.dueDate; if(d>last) last = d; } });
+  /* જોડેલી ટેસ્ટ: પહેલી વાર અભ્યાસ, પછીની દરેક વખત રિવિઝન (જૂનો ડેટા પણ ગણાય) */
+  let att = 0, ld = '';
+  DB.qtests.forEach(x=>{ if((x.topicIds||[]).includes(t.id)){ att += mqOverall(x).times||0; const la = (x.attempts||[]).slice(-1)[0]; if(la && la.date && la.date>ld) ld = la.date; } });
+  if(att-1 > n){ n = att-1; if(ld>last) last = ld; }
   return {n, last};
 }
 /* સ્ટ્રીક માટે ફક્ત એક લીટી: {છેલ્લી તારીખ, સળંગ દિવસ} — રોજનો જૂનો ડેટા સાચવવાની જરૂર નથી */
@@ -2499,7 +2503,7 @@ function topicRow(t){
     <div class="tr2-acts">
       ${B('b-edit','✎','એડિટ', `openTopicEditForm('${t.id}')`)}
       ${B('b-sub','📑','સબ-ટોપિક', `openTopicSubtopicManageForm('${t.id}')`, nSub)}
-      ${B('b-rev','🔁','રિવિઝન', `openTopicRevisionForm('${t.id}')`)}
+      ${B('b-rev','🔁','રિવિઝન', `openTopicRevisionForm('${t.id}')`, topicRevInfo(t).n)}
       ${B('b-test','🧠','ટેસ્ટ', `openTopicTests('${t.id}')`, nTest)}
       ${B('b-new','📝','નવી ટેસ્ટ', `tlNewTest('${t.id}')`)}
     </div>
@@ -4404,7 +4408,7 @@ function mqTestCardHTML(t, showPath){
       ${B('b-c','🔥','ચેલેન્જ', `openMqSet('${t.id}','survive')`, (mqModeInfo(t,'survive')||{}).n)}
       ${B('b-r','📖','વાંચન', `mqStart('${t.id}','read')`)}
       ${B('b-pdf','📄','PDF', `openMqPdf('${t.id}')`)}
-      ${B('b-rv','🔁','રિવિઝન', `openQTestRevisionSheet('${t.id}')`)}
+      ${B('b-rv','🔁','રિવિઝન', `openQTestRevisionSheet('${t.id}')`, mqRevCount(t).n)}
       ${B('b-lk','🔗','ટોપિક', `tlOpenTest('${t.id}')`, nl)}
       ${B('b-edit','✎','એડિટ', `openQTestForm('${t.id}')`)}
     </div></div>`;
@@ -4898,8 +4902,9 @@ function renderMockQuiz(seg){
 /* ક્રમ બદલો — હાલના લેવલની વસ્તુઓ (ફોલ્ડર/વિભાગ કે વિષયની ટેસ્ટ) ▲▼ */
 function mqSiblingsArr(){
   const cur = DB.qfolders.find(f=>f.id===mqFolderId);
-  if(cur && mqIsSubj(cur)) return {arr:DB.qtests, list:mqTests(cur.id), icon:'📝'};
-  return {arr:DB.qfolders, list:mqFolders(mqFolderId||null), icon:'📁'};
+  if(cur && mqIsSubj(cur)){ const l = mqTests(cur.id).sort((a,b)=>DB.qtests.indexOf(a)-DB.qtests.indexOf(b)); return {arr:DB.qtests, list:l, icon:'📝'}; }
+  const l = mqFolders(mqFolderId||null).sort((a,b)=>DB.qfolders.indexOf(a)-DB.qfolders.indexOf(b));
+  return {arr:DB.qfolders, list:l, icon:'📁'};
 }
 function mqReorderListHTML(){
   const {list, icon} = mqSiblingsArr();
@@ -5573,7 +5578,7 @@ function mqPick(k){
 }
 /* ટેસ્ટ સાથે જોડેલા ટોપિક આપોઆપ રિવિઝનમાં: ટેસ્ટ/પ્રેક્ટિસ/ચેલેન્જ કોઈ પણ આપો ત્યારે */
 function mqAutoReviseTopics(tests){
-  /* પહેલી વાર: ટોપિક "અભ્યાસ" (એક જ વાર) · પછી દરેક વખતે: "રિવિઝન" (આજે એક ટોપિકનું એક) */
+  /* પહેલી વાર: ટોપિક "અભ્યાસ" (એક જ વાર) · પછી દરેક વખતે (એક જ દિવસમાં ફરી આપો તો પણ): "રિવિઝન" */
   const today = todayStr(); const seen = new Set(); const nStudy = [], nRev = [];
   tests.forEach(t=>{ (t.topicIds||[]).forEach(id=>{
     if(seen.has(id)) return; seen.add(id);
@@ -5582,7 +5587,6 @@ function mqAutoReviseTopics(tests){
     const mine = DB.revisions.filter(r=>r.topicId===id && !r.subtopicId);
     const everStudied = st.n>0 || rv.n>0 || mine.some(r=>r.status==='completed');
     if(!everStudied){ addAutoStudyLog(tp.subjectId, id, null); nStudy.push(tp.name); return; }
-    if(mine.some(r=>r.status==='completed' && (r.completedDate||r.dueDate)===today)) return; /* આજે રિવિઝન થઈ ગયું છે */
     const due = mine.filter(r=>r.status==='pending' && r.dueDate<=today).sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0];
     if(due){ due.status='completed'; due.completedDate=today; }
     else { const stage = Math.max(0, ...mine.map(r=>r.stage||0)) + 1;
@@ -5608,7 +5612,6 @@ function mqAutoReviseSession(S){
 }
 function mqAutoTestRev(t){
   const today = todayStr(); const mine = (DB.qrevs||[]).filter(r=>r.testId===t.id);
-  if(mine.some(r=>r.status==='completed' && (r.completedDate||r.dueDate)===today)) return false;
   const due = mine.filter(r=>r.status==='pending' && r.dueDate<=today).sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0];
   if(due){ due.status='completed'; due.completedDate=today; return true; }
   const stage = Math.max(0, ...mine.map(r=>r.stage||0)) + 1;
@@ -5897,6 +5900,15 @@ function mqCompleteRev(id){
   if(!confirm('આ ટેસ્ટ રિવિઝન પૂર્ણ કરવું છે?')) return;
   r.status='completed'; r.completedDate=todayStr(); save(); renderMain(); toast('રિવિઝન પૂર્ણ ✅');
 }
+function mqRevCount(t){
+  const revs = (DB.qrevs||[]).filter(r=>r.testId===t.id);
+  const rec = revs.filter(r=>r.status==='completed').length + (t.revCount||0);
+  const imp = Math.max(0, (mqOverall(t).times||0) - 1);
+  let last = t.lastRev || ''; revs.forEach(r=>{ if(r.status==='completed'){ const d=r.completedDate||r.dueDate; if(d>last) last=d; } });
+  const la = (t.attempts||[]).slice(-1)[0];
+  if(imp>rec && la && la.date && la.date>last) last = la.date;
+  return {n:Math.max(rec, imp), last};
+}
 function mqRevLineHTML(t){
   const revs = (DB.qrevs||[]).filter(r=>r.testId===t.id).sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
   const done = revs.filter(r=>r.status==='completed').length + (t.revCount||0);
@@ -5905,8 +5917,9 @@ function mqRevLineHTML(t){
   const overdue = next && next.dueDate<todayStr();
   let last = t.lastRev || ''; revs.forEach(r=>{ if(r.status==='completed'){ const d=r.completedDate||r.dueDate; if(d>last) last=d; } });
   const bits = [];
-  if(last) bits.push(`🔁 છેલ્લું રિવિઝન: ${formatDate(last)}`);
-  if(tot) bits.push(`${done}/${tot} પૂર્ણ`);
+  const rc = mqRevCount(t); last = rc.last || last;
+  if(rc.n) bits.push(`🔁 ${rc.n} વાર રિવિઝન`);
+  if(last) bits.push(`છેલ્લું: ${formatDate(last)}`);
   return (bits.length||next)?`<div style="display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;">${bits.length?`<span class="mq-revchip">${bits.join(' · ')}</span>`:'<span style="flex:1;"></span>'}${next?`<span class="badge ${overdue?'badge-danger':'badge-warning'}" style="margin-left:auto;">${overdue?'મોડું · ':'આગામી · '}${formatDateShort(next.dueDate)}</span>`:''}</div>`:'';
 }
 function openQTestRevisionSheet(testId){
