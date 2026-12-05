@@ -917,6 +917,57 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 .dl-p{font-style:normal; font-weight:800; font-size:13px; padding:4px 10px; border-radius:12px; background:var(--surface2);}
 .dl-p.g{color:var(--success);} .dl-p.y{color:var(--warning);} .dl-p.r{color:var(--danger);}
 .hero-card.hero-quiz,.hero-card.hero-qrev,.hero-card.hero-rev{background:var(--surface) !important; background-image:none !important;}
+
+/* ===== v-55: અભ્યાસ પેજ (Claude શૈલી) ===== */
+.pg-top{gap:10px; margin-bottom:10px;}
+.pg-bk,.pg-more{width:42px; height:42px; font-size:20px; background:var(--surface2);}
+.pg-btns{gap:10px; align-items:center; flex-wrap:nowrap;}
+.pg-add{height:42px; border-radius:999px; padding:0 18px; font-size:14px; font-weight:800;}
+.pg-mi{display:flex; align-items:center; gap:14px; width:100%; padding:14px 12px; margin-bottom:8px; border:none; border-radius:16px; background:var(--surface2); color:var(--ink); font-size:15.5px; font-weight:700; font-family:inherit; text-align:left; cursor:pointer;}
+.pg-mi-i{width:38px; height:38px; border-radius:50%; background:var(--surface3); display:flex; align-items:center; justify-content:center; font-size:18px;}
+.mq-crumb{display:block; background:var(--surface); border-radius:16px; padding:10px 14px; font-size:12.5px; line-height:1.5; margin:0 0 12px;}
+.fs-search{flex:1; min-width:0; height:44px; padding:0 14px; border:none; border-radius:16px; background:var(--surface); color:var(--ink); font-size:14px; font-family:inherit;}
+.fs-sort{flex:0 0 auto; max-width:130px; height:44px; padding:0 10px; border:none; border-radius:16px; background:var(--surface); color:var(--ink); font-size:13px; font-weight:700; font-family:inherit;}
+.fs-search::placeholder{color:var(--ink-dim);}
+/* ફોલ્ડર / વિભાગ / વિષય કાર્ડ */
+.card.fc2{padding:16px; border-radius:20px; margin-bottom:12px; box-shadow:none;}
+.fc2-head{display:flex; align-items:center; gap:14px;}
+.fc2-body{flex:1; min-width:0;}
+.fc2-t{font-size:16.5px; font-weight:800; line-height:1.35; word-break:break-word;}
+.fc2-s{font-size:12.5px; color:var(--ink-dim); margin-top:3px;}
+.fc2-e{flex:0 0 auto; width:36px; height:36px; border-radius:50%; border:none; background:var(--surface2); color:var(--ink); font-size:15px; cursor:pointer; padding:0;}
+.fc2-go{flex:0 0 auto; font-size:26px; color:var(--ink-dim); line-height:1; margin-left:-4px;}
+.fc2-det{margin-top:10px;}
+.fc2-det summary{list-style:none; cursor:pointer; text-align:center; font-size:12px; font-weight:700; color:var(--ink-dim); padding:7px; border-radius:12px; background:var(--surface2);}
+.fc2-det summary::-webkit-details-marker{display:none;}
+.fc2-det[open] summary{background:var(--surface3);}
+.fc2-dbody{margin-top:10px;}
+.fc2 .subject-mini-stat{background:var(--surface2); border:none; border-radius:14px;}
+.fc2 .subject-mini-stat b{color:var(--ink) !important; font-size:17px;}
+.fc2 .tp-line{background:var(--surface3);} .fc2 .tp-line i{background:var(--success);}
+/* ટોપિક કાર્ડ */
+.card.tr2{padding:16px; border-radius:20px; margin-bottom:12px; box-shadow:none;}
+.tr2-head{display:flex; align-items:flex-start; gap:10px;}
+.tr2-name{flex:1; min-width:0; font-size:16px; font-weight:800; line-height:1.4; word-break:break-word; padding:0;}
+.tr2-st{flex:0 0 auto; display:flex; align-items:center; gap:6px; height:30px; padding:0 12px 0 10px; border:none; border-radius:999px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer;}
+.tr2-st b{width:9px; height:9px; border-radius:50%; display:block;}
+.tr2-st.st-done{background:rgba(52,199,89,.16); color:var(--success);} .tr2-st.st-done b{background:var(--success);}
+.tr2-st.st-now{background:rgba(255,196,0,.16); color:var(--warning);} .tr2-st.st-now b{background:var(--warning);}
+.tr2-st.st-todo{background:rgba(255,69,58,.14); color:var(--danger);} .tr2-st.st-todo b{background:var(--danger);}
+.tm-wrap{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;}
+.tm-c{font-size:12px; color:var(--ink-dim); background:var(--surface2); padding:5px 11px; border-radius:999px; line-height:1.3;}
+.tm-c.tm-test{color:var(--ink); cursor:pointer; max-width:100%; word-break:break-word;}
+.tr2-acts{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:14px; padding-top:14px; border-top:1px solid var(--border);}
+.tr2-b{display:flex; flex-direction:column; align-items:center; gap:6px; border:none; background:transparent; color:var(--ink-dim); font-family:inherit; font-size:10.5px; font-weight:700; padding:0; cursor:pointer; min-width:0;}
+.tr2-b span{white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis;}
+.tr2-b i{position:relative; font-style:normal; width:100%; max-width:56px; height:44px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:20px;}
+.tr2-b i em{position:absolute; top:-5px; right:-3px; min-width:18px; height:18px; padding:0 4px; border-radius:9px; background:var(--ink); color:var(--bg); font-size:10.5px; font-style:normal; font-weight:800; display:flex; align-items:center; justify-content:center;}
+.tr2-b.b-edit i{background:rgba(160,160,160,.18); color:var(--ink);}
+.tr2-b.b-sub i{background:rgba(64,156,255,.18);}
+.tr2-b.b-rev i{background:rgba(175,130,255,.18);}
+.tr2-b.b-test i{background:rgba(255,100,130,.16);}
+.tr2-b.b-new i{background:rgba(52,199,89,.16);}
+.tr2-b:active i{transform:scale(.94);}
 </style>
 </head>
 <body>
@@ -999,8 +1050,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION = '2026.12.04-54';
-const APP_BUILT = '2026-12-04T22:30:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.12.05-55';
+const APP_BUILT = '2026-12-05T13:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -1120,7 +1171,12 @@ function pageTopHTML(backCode, btnsHTML, crumbHTML){
   return `${(backCode||btnsHTML)?`<div class="pg-top">${backCode?`<div class="pg-back">${backButtonHTML(backCode)}</div>`:''}${btnsHTML?`<div class="pg-btns">${btnsHTML}</div>`:''}</div>`:''}${crumbHTML||''}`;
 }
 function backButtonHTML(onclickCode){
-  return `<button class="btn btn-sm btn-secondary" onclick="${onclickCode}">← પાછા</button>`;
+  return `<button class="tb-round pg-bk" aria-label="પાછા" onclick="${onclickCode}">←</button>`;
+}
+let __pgItems = [];
+function pgMoreBtn(items){ __pgItems = items; return `<button class="tb-round pg-more" aria-label="વધુ" onclick="pgMoreOpen()">⋯</button>`; }
+function pgMoreOpen(){
+  openSheet(`<h3>વધુ વિકલ્પો</h3>` + __pgItems.map(x=>`<button class="pg-mi" onclick="closeSheet(); ${x[2]}"><span class="pg-mi-i">${x[0]}</span><span>${x[1]}</span></button>`).join(''));
 }
 function val(id){ const el=document.getElementById(id); return el ? el.value.trim() : ''; }
 function todayStr(){ const d=new Date(); const off=d.getTimezoneOffset(); const local=new Date(d.getTime()-off*60000); return local.toISOString().slice(0,10); }
@@ -1936,12 +1992,7 @@ function renderExamDetail(examId){
   const sections = examSections(examId);
   return `
    <div class="hs-sticky mq-sticky">
-     <div class="section-header mb-6" style="justify-content:flex-end;">
-       <span class="flex-gap-6">
-         ${sections.length>1?`<button class="btn btn-sm btn-secondary" onclick="openSectionReorder('${examId}')">ક્રમ બદલો</button>`:''}
-         <button class="btn btn-sm btn-primary" onclick="openSectionForm(null,'${examId}')">+ વિભાગ</button>
-       </span>
-     </div>
+     ${pageTopHTML(null, (sections.length>1?pgMoreBtn([['↕️','ક્રમ બદલો',`openSectionReorder('${examId}')`]]):'') + `<button class="btn btn-sm btn-primary pg-add" onclick="openSectionForm(null,'${examId}')">+ વિભાગ</button>`, '')}
      ${sections.length ? filterSortToolbarHTML('sections','sectionSearchInput','filterSectionsList') : ''}
    </div>
    ${sections.length ? `<div class="subject-list" id="sectionsListWrap">${sortSectionsList(sections).map(sec=>sectionSlideCard(sec)).join('')}</div>` : emptyRow('કોઈ વિભાગ ઉમેર્યો નથી')}
@@ -1972,8 +2023,8 @@ function filterSortToolbarHTML(level, searchInputId, filterFnName, key){
   const current = getSortPref(level, key);
   const opts = SORT_OPTIONS[level];
   return `<div class="flex-gap-6 mb-6">
-    <input type="text" id="${searchInputId}" placeholder="🔍 શોધો..." oninput="${filterFnName}()" style="flex:1; padding:8px 10px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--ink); font-size:13.5px;">
-    <select onchange="setSortPref('${level}', this.value, ${key?`'${key}'`:'null'})" style="flex-shrink:0; max-width:135px; padding:8px 6px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--ink); font-size:13px; font-family:inherit;">
+    <input type="text" class="fs-search" id="${searchInputId}" placeholder="🔍 શોધો..." oninput="${filterFnName}()">
+    <select class="fs-sort" onchange="setSortPref('${level}', this.value, ${key?`'${key}'`:'null'})">
       ${opts.map(([v,l])=>`<option value="${v}" ${current===v?'selected':''}>${l}</option>`).join('')}
     </select>
   </div>`;
@@ -2038,13 +2089,15 @@ function filterListBySearch(inputId, wrapId){
 function filterSectionsList(){ filterListBySearch('sectionSearchInput','sectionsListWrap'); }
 function filterSubjectsList(){ filterListBySearch('subjectSearchInput','subjectsListWrap'); }
 function filterTopicsList(){ filterListBySearch('topicSearchInput','topicsListWrap'); }
-function progressCardHeader(pct, titleHTML, editOnClick){
-  return `<div style="display:flex; align-items:center; gap:14px;">
+function progressCardHeader(pct, titleHTML, editOnClick, subHTML){
+  return `<div class="fc2-head">
     ${miniRingSVG(pct)}
-    <div style="flex:1; min-width:0;">
-      <div style="font-weight:800; font-size:16.5px;">${titleHTML}</div>
+    <div class="fc2-body">
+      <div class="fc2-t">${titleHTML}</div>
+      ${subHTML?`<div class="fc2-s">${subHTML}</div>`:''}
     </div>
-    <button class="btn btn-sm btn-secondary" style="flex-shrink:0;" onclick="event.stopPropagation(); ${editOnClick}">✎</button>
+    <button class="fc2-e" aria-label="એડિટ" onclick="event.stopPropagation(); ${editOnClick}">✎</button>
+    <span class="fc2-go">›</span>
   </div>`;
 }
 /* વિભાગનો ગુણભાર — દરેક પરીક્ષા માટે અલગ (શેર કરેલો વિભાગ પણ દરેક પરીક્ષામાં પોતાના ગુણ સાથે) */
@@ -2059,8 +2112,8 @@ function sectionSlideCard(sec){
   const pct = allT.length ? Math.round(done/allT.length*100) : 0;
   const title = `📂 ${esc(sec.name)}${shBadge('section', sec.id)}${secMarkBadge(sec.id)}`;
   const det = miniRow([[subs.length,'વિષય'],[done,'પૂર્ણ ચેપ્ટર'],[allT.length-done,'બાકી ચેપ્ટર']],0) + tpStatHTML(allT, 8);
-  return folderCardHTML(pct, title, `${subs.length} વિષય — ખોલવા ટેપ કરો →`, `openSectionForm('${sec.id}','${sec.examId}')`, `sectionDetailId='${sec.id}'; subjFolderId=null; renderMain();`, det)
-    .replace('<div class="card cursor-pointer"', `<div class="card cursor-pointer" data-search="${esc(sec.name.toLowerCase())}"`);
+  return folderCardHTML(pct, title, `${subs.length} વિષય · ${done}/${allT.length} ચેપ્ટર પૂર્ણ`, `openSectionForm('${sec.id}','${sec.examId}')`, `sectionDetailId='${sec.id}'; subjFolderId=null; renderMain();`, det)
+    .replace('<div class="card cursor-pointer fc2"', `<div class="card cursor-pointer fc2" data-search="${esc(sec.name.toLowerCase())}"`);
 }
 /* ---- ટોપિક અને ટેસ્ટ સ્ટેટ્સ (v-43) ---- */
 function tpStat(topics){
@@ -2092,12 +2145,11 @@ function sfDescIds(id){ let ids=[id]; sfAll().filter(f=>f.parentId===id).forEach
 function sfSubjectsDeep(f){ const ids=new Set(sfDescIds(f.id)); const ex = getActiveExam(); return DB.subjects.filter(x=>x.sectionId===f.sectionId && ids.has(x.folderId) && !(ex && stHiddenSubj(ex.id, x))); }
 function sfOpen(id){ subjFolderId = id||null; renderMain(); mqScrollTop(); }
 function folderCardHTML(pct, titleHTML, subLine, editCode, navCode, detailsHTML){
-  return `<div class="card cursor-pointer" onclick="${navCode}">
-    ${progressCardHeader(pct, titleHTML, editCode)}
-    <div class="ink-dim" style="text-align:center; margin-top:10px; font-size:12px;">${subLine}</div>
-    <details class="fc-det" onclick="event.stopPropagation()" style="margin-top:8px;">
-      <summary class="ink-dim" style="text-align:center; cursor:pointer; font-size:12.5px; font-weight:700; list-style:none; padding:4px;">▾ વિગત જુઓ</summary>
-      <div style="margin-top:8px;">${detailsHTML}</div>
+  return `<div class="card cursor-pointer fc2" onclick="${navCode}">
+    ${progressCardHeader(pct, titleHTML, editCode, subLine)}
+    <details class="fc-det fc2-det" onclick="event.stopPropagation()">
+      <summary>વિગત જુઓ</summary>
+      <div class="fc2-dbody">${detailsHTML}</div>
     </details>
   </div>`;
 }
@@ -2118,7 +2170,7 @@ function sfFolderCard(f){
       <div class="subject-mini-stat"><b>${rDone}</b><span>પૂર્ણ રિવિઝન</span></div>
       <div class="subject-mini-stat"><b>${rTotal-rDone}</b><span>બાકી રિવિઝન</span></div></div>`
     + tpStatHTML(subs.reduce((a,x)=>a.concat(subjectTopics(x.id)),[]), 8);
-  return folderCardHTML(pct, '📁 '+esc(f.name), `${nF?nF+' ફોલ્ડર · ':''}${subs.length} વિષય — ખોલવા ટેપ કરો →`, `openSFolderForm('${f.id}')`, `sfOpen('${f.id}')`, det).replace('<div class="card cursor-pointer"','<div class="card cursor-pointer" style="margin-bottom:12px;"');
+  return folderCardHTML(pct, '📁 '+esc(f.name), `${nF?nF+' ફોલ્ડર · ':''}${subs.length} વિષય · ${done}/${tot} ચેપ્ટર પૂર્ણ`, `openSFolderForm('${f.id}')`, `sfOpen('${f.id}')`, det);
 }
 function renderSectionDetail(sectionId){
   const sec = DB.sections.find(x=>x.id===sectionId);
@@ -2130,7 +2182,7 @@ function renderSectionDetail(sectionId){
   const folders = sfChildren(sec.id, subjFolderId);
   const crumb = `<div class="mq-crumb">📁 <a onclick="sfOpen(null)" style="cursor:pointer;${path.length?'text-decoration:underline;':''}">${esc(sec.name)}</a>${path.map((f,i)=>' › '+(i<path.length-1?`<a onclick="sfOpen('${f.id}')" style="cursor:pointer;text-decoration:underline;">${esc(f.name)}</a>`:esc(f.name))).join('')}</div>`;
   const hdr = pageTopHTML(cur ? `sfOpen(${cur.parentId?`'${cur.parentId}'`:'null'})` : "sectionDetailId=null; renderMain();",
-     `${sectionSubjects(sec.id).length>1?`<button class="btn btn-sm btn-secondary" onclick="openSectionSubjectReorder('${sec.id}')">ક્રમ બદલો</button>`:''}<button class="btn btn-sm btn-secondary" onclick="exPickOpen()">✅ પસંદ કરો</button><button class="btn btn-sm btn-secondary" onclick="openSFolderForm(null,'${sec.id}')">+ ફોલ્ડર</button><button class="btn btn-sm btn-primary" onclick="openSubjectForm(null,'${(getActiveExam()||{}).id||sec.examId}','${sec.id}')">+ વિષય</button>`, crumb);
+     pgMoreBtn([...(sectionSubjects(sec.id).length>1?[['↕️','ક્રમ બદલો',`openSectionSubjectReorder('${sec.id}')`]]:[]),['✅','પસંદ કરો (બતાવો/છુપાવો)','exPickOpen()'],['📁','નવું ફોલ્ડર',`openSFolderForm(null,'${sec.id}')`]]) + `<button class="btn btn-sm btn-primary pg-add" onclick="openSubjectForm(null,'${(getActiveExam()||{}).id||sec.examId}','${sec.id}')">+ વિષય</button>`, crumb);
   const mid = folders.length ? `<div style="margin-top:6px;">${folders.map(sfFolderCard).join('')}</div>` : '';
   if(subs.length) return subjectListHTML(subs, sec.id, hdr, mid);
   return `<div class="hs-sticky hs-mid">${hdr}</div>${mid}${folders.length?'':emptyRow(cur?'આ ફોલ્ડર ખાલી છે':'કોઈ વિષય ઉમેર્યો નથી')}`;
@@ -2193,10 +2245,9 @@ function subjectSlideCard(s){
   const det = miniRow([[topics.length,'કુલ ચેપ્ટર'],[completed,'પૂર્ણ ચેપ્ટર'],[topics.length-completed,'બાકી ચેપ્ટર']],0)
     + miniRow([[revTot,'કુલ રિવિઝન'],[revDone,'પૂર્ણ રિવિઝન'],[revTot-revDone,'બાકી રિવિઝન']],8)
     + (()=>{ const a = tpStat(topics); return miniRow([[a.tests,'જોડાયેલી ટેસ્ટ'],[a.withT,'ટેસ્ટ વાળા ટોપિક'],[a.noT,'ટેસ્ટ વગરના ટોપિક']],8); })();
-  return `<div class="sub-book-wrap" data-search="${esc(s.name.toLowerCase())}"><div class="card cursor-pointer" onclick="${nav}">
-      ${progressCardHeader(pct, esc(s.name), edit)}
-      <div class="ink-dim" style="text-align:center; margin-top:8px; font-size:12px;">${topics.length} ચેપ્ટર — ખોલવા ટેપ કરો →</div>
-      ${detBox(det)}
+  return `<div class="sub-book-wrap" data-search="${esc(s.name.toLowerCase())}"><div class="card cursor-pointer fc2" onclick="${nav}">
+      ${progressCardHeader(pct, esc(s.name), edit, `${completed}/${topics.length} ચેપ્ટર પૂર્ણ`)}
+      <details class="fc-det fc2-det" onclick="event.stopPropagation()"><summary>વિગત જુઓ</summary><div class="fc2-dbody">${det}</div></details>
   </div></div>`;
 }
 function pctColor(pct){
@@ -2207,8 +2258,8 @@ function pctColor(pct){
 function miniRingSVG(pct){
   const r=27, c=2*Math.PI*r;
   const offset = c - (pct/100)*c;
-  const color = 'url(#igG)';
-  return `<svg width="66" height="66" viewBox="0 0 66 66" style="flex-shrink:0;">
+  const color = heroRingColor(pct);
+  return `<svg width="62" height="62" viewBox="0 0 66 66" style="flex-shrink:0;">
     <circle cx="33" cy="33" r="${r}" stroke="var(--surface2)" stroke-width="7" fill="none"/>
     <circle class="ring-progress" cx="33" cy="33" r="${r}" stroke="${color}" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c}" data-offset="${offset}" style="transition:stroke-dashoffset 0.9s ease;" transform="rotate(-90 33 33)"/>
     <text x="33" y="38" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">${pct}%</text>
@@ -2232,7 +2283,7 @@ function renderTopicDetail(subjectId){
   return `
    <div class="hs-sticky hs-mid">
      ${pageTopHTML("topicDetailId=null; renderMain();",
-       `${topics.length>1?`<button class="btn btn-sm btn-secondary" onclick="openTopicReorder('${s.id}')">ક્રમ બદલો</button>`:''}<button class="btn btn-sm btn-secondary" onclick="exPickTopics('${s.id}')">✅ પસંદ કરો</button><button class="btn btn-sm btn-secondary" onclick="openBulkTopicForm('${s.id}')">+ ઘણા ટોપિક</button><button class="btn btn-sm btn-primary" onclick="openTopicEditForm(null,'${s.id}')">+ ટોપિક</button>`,
+       pgMoreBtn([...(topics.length>1?[['↕️','ક્રમ બદલો',`openTopicReorder('${s.id}')`]]:[]),['✅','પસંદ કરો (બતાવો/છુપાવો)',`exPickTopics('${s.id}')`],['📋','ઘણા ટોપિક એકસાથે ઉમેરો',`openBulkTopicForm('${s.id}')`]]) + `<button class="btn btn-sm btn-primary pg-add" onclick="openTopicEditForm(null,'${s.id}')">+ ટોપિક</button>`,
        `<div class="mq-crumb">📁 ${crumbParts.join(' › ')} <span class="ink-dim">· ${completed}/${topics.length} પૂર્ણ</span></div>`)}
      ${topics.length ? filterSortToolbarHTML('topics','topicSearchInput','filterTopicsList', s.id) + topicTabSegHTML() : ''}
    </div>
@@ -2370,36 +2421,35 @@ function dashboardTodayStudyRow(l){
 let topicTab = 'edit'; /* ચેપ્ટરની બાજુનું બટન કયું કામ કરે: edit / sub / rev / status */
 function topicTabSegHTML(){ return ''; /* રિંગ કાઢી નાખી — બટનો કાર્ડની નીચે */ var _unused = ringHTML('topicRing', [['edit','✎ એડિટ'],['sub','📑 સબ-ટોપિક'],['rev','🔁 રિવિઝન'],['tests','🧠 ટેસ્ટ'],['status','🚦 સ્ટેટસ']], topicTab, "topicTab='%K'; renderMain();"); }
 function topicRow(t){
-  const statusDot = t.status==='completed' ? '🟢' : (t.status==='studying' ? '🟡' : '🔴');
+  const stK = t.status==='completed' ? 'done' : (t.status==='studying' ? 'now' : 'todo');
+  const stL = t.status==='completed' ? 'પૂર્ણ' : (t.status==='studying' ? 'ચાલુ' : 'બાકી');
   const highlight = (highlightTopicId===t.id) ? ' row-highlight' : '';
   const nSub = subtopicsForTopic(t.id).length, nTest = tlTestsOfTopic(t.id).length;
-  const A = (label, code, cls)=>`<button class="btn ${cls||'btn-secondary'}" onclick="${code}">${label}</button>`;
-  return `<div class="card topic-row${highlight}" data-search="${esc(t.name.toLowerCase())}" id="topic-${t.id}">
-    <div class="topic-row-top">
-      <span class="topic-name" style="padding-top:0;">${esc(t.name)}</span>
+  const B = (cls, ico, label, code, n)=>`<button class="tr2-b ${cls}" onclick="${code}"><i>${ico}${n?`<em>${n}</em>`:''}</i><span>${label}</span></button>`;
+  return `<div class="card topic-row tr2${highlight}" data-search="${esc(t.name.toLowerCase())}" id="topic-${t.id}">
+    <div class="tr2-head">
+      <span class="topic-name tr2-name">${esc(t.name)}</span>
+      <button class="tr2-st st-${stK}" onclick="openTopicStatusSheet('${t.id}')"><b></b>${stL}</button>
     </div>
     ${topicMetaHTML(t)}
-    <div class="act-row">
-      ${A('✎', `openTopicEditForm('${t.id}')`)}
-      ${A('📑'+(nSub?`<small>${nSub}</small>`:''), `openTopicSubtopicManageForm('${t.id}')`)}
-      ${A('🔁', `openTopicRevisionForm('${t.id}')`)}
-      ${A('🧠'+(nTest?`<small>${nTest}</small>`:'<small>＋</small>'), `openTopicTests('${t.id}')`)}
-      ${A('＋📝', `tlNewTest('${t.id}')`)}
-      ${A(statusDot, `openTopicStatusSheet('${t.id}')`)}
+    <div class="tr2-acts">
+      ${B('b-edit','✎','એડિટ', `openTopicEditForm('${t.id}')`)}
+      ${B('b-sub','📑','સબ-ટોપિક', `openTopicSubtopicManageForm('${t.id}')`, nSub)}
+      ${B('b-rev','🔁','રિવિઝન', `openTopicRevisionForm('${t.id}')`)}
+      ${B('b-test','🧠','ટેસ્ટ', `openTopicTests('${t.id}')`, nTest)}
+      ${B('b-new','📝','નવી ટેસ્ટ', `tlNewTest('${t.id}')`)}
     </div>
   </div>`;
 }
 function topicMetaHTML(t){
   const st = topicStudyInfo(t), rv = topicRevInfo(t);
   const parts = [];
-  if(st.n) parts.push(`<span>📖 ${st.n} વાર${st.last?' · '+formatDateShort(st.last):''}</span>`);
-  if(rv.n) parts.push(`<span>🔁 ${rv.n} વાર${rv.last?' · '+formatDateShort(rv.last):''}</span>`);
+  if(st.n) parts.push(`<span class="tm-c tm-study">📖 ${st.n} વાર${st.last?' · '+formatDateShort(st.last):''}</span>`);
+  if(rv.n) parts.push(`<span class="tm-c tm-rev">🔁 ${rv.n} વાર${rv.last?' · '+formatDateShort(rv.last):''}</span>`);
   const ts = tlTestsOfTopic(t.id).sort((a,b)=>a.name.localeCompare(b.name,'gu',{numeric:true}));
-  let h = parts.length ? `<div class="topic-meta">${parts.join('')}</div>` : '';
-  if(ts.length){
-    h += `<div>${ts.map(x=>{ const l = (x.attempts||[]).slice(-1)[0]; return `<span class="tl-chip" onclick="tlGoTest('${x.id}')">🧠 ${esc(x.name)}${l?` · ${l.pct}%`:''}</span>`; }).join('')}</div>`;
-  }
-  return h;
+  ts.forEach(x=>{ const l = (x.attempts||[]).slice(-1)[0];
+    parts.push(`<span class="tm-c tm-test" onclick="tlGoTest('${x.id}')">🧠 ${esc(x.name)}${l?` <b style="color:${heroRingColor(l.pct)}">${l.pct}%</b>`:''}</span>`); });
+  return parts.length ? `<div class="tm-wrap">${parts.join('')}</div>` : '';
 }
 function moveTopic(id, dir){
   const list = DB.topics;
@@ -5842,7 +5892,7 @@ function mqFolderBookHTML(f){
     const pc = nT ? Math.round(attempted/nT*100) : 0;
     const det0 = miniRow([[nF,'ફોલ્ડર'],[nT,'કુલ ટેસ્ટ'],[attempted,'આપેલી ટેસ્ટ'],[nT-attempted,'બાકી ટેસ્ટ']],0) + mqLinkHTML(tests, 8);
     return folderCardHTML(pc, `📂 ${esc(f.name)}${shb}${secMarkBadge(f.id)}`, `${nF} ફોલ્ડર · ${nT} ટેસ્ટ — ખોલવા ટેપ કરો →`, editCode, `mqOpenFolder('${f.id}')`, det0)
-      .replace('<div class="card cursor-pointer"', `<div class="card cursor-pointer" data-search="${esc(f.name.toLowerCase())}"`);
+      .replace('<div class="card cursor-pointer fc2"', `<div class="card cursor-pointer fc2" data-search="${esc(f.name.toLowerCase())}"`);
   }
   const pct = nT ? Math.round(attempted/nT*100) : 0;
   const ids = new Set(tests.map(t=>t.id));
@@ -5874,7 +5924,7 @@ function mqFolderBookHTML(f){
       <div class="subject-mini-stat"><b>${rDone}</b><span>પૂર્ણ રિવિઝન</span></div>
       <div class="subject-mini-stat"><b>${rTot-rDone}</b><span>બાકી રિવિઝન</span></div></div>`
     + mqLinkHTML(tests, 8);
-  return folderCardHTML(pct, '📁 '+esc(f.name)+shb, `${nF?nF+' ફોલ્ડર · ':''}${nSub} વિષય — ખોલવા ટેપ કરો →${warn}`, editCode, `mqOpenFolder('${f.id}')`, det).replace('<div class="card cursor-pointer"','<div class="card cursor-pointer" style="margin-bottom:12px;"');
+  return folderCardHTML(pct, '📁 '+esc(f.name)+shb, `${nF?nF+' ફોલ્ડર · ':''}${nSub} વિષય — ખોલવા ટેપ કરો →${warn}`, editCode, `mqOpenFolder('${f.id}')`, det);
 }
 function dashboardQuizPages(exam){
   const tests = mqExamTests(mqExamId());
