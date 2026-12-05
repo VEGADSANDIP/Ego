@@ -968,6 +968,25 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 .tr2-b.b-test i{background:rgba(255,100,130,.16);}
 .tr2-b.b-new i{background:rgba(52,199,89,.16);}
 .tr2-b:active i{transform:scale(.94);}
+
+/* ===== v-55b: પાતળા/છુપા scrollbar + રંગીન આઇકન ===== */
+*{scrollbar-width:none;}
+*::-webkit-scrollbar{display:none; width:0; height:0;}
+.navbtn[data-tab="dashboard"]{--nc:#4DA3FF;} .navbtn[data-tab="exams"]{--nc:#B38BFF;} .navbtn[data-tab="mock"]{--nc:#FF7A6B;}
+.navbtn[data-tab="map"]{--nc:#3DD68C;} .navbtn[data-tab="calendar"]{--nc:#FFBE3D;}
+.navbtn .navicon{background:color-mix(in srgb, var(--nc) 16%, transparent) !important; color:var(--nc) !important;}
+.navbtn.active .navicon{background:color-mix(in srgb, var(--nc) 30%, transparent) !important; color:var(--nc) !important;}
+[data-theme="dark"] .navbtn,[data-theme="dark"] .navbtn.active{color:var(--nc);}
+:root:not([data-theme="dark"]) .navbtn[data-tab="dashboard"]{--nc:#1B7FE0;} :root:not([data-theme="dark"]) .navbtn[data-tab="exams"]{--nc:#7C4DDB;}
+:root:not([data-theme="dark"]) .navbtn[data-tab="mock"]{--nc:#E5503F;} :root:not([data-theme="dark"]) .navbtn[data-tab="map"]{--nc:#1E9E5F;}
+:root:not([data-theme="dark"]) .navbtn[data-tab="calendar"]{--nc:#D98A00;}
+.tb-bell{background:rgba(255,190,61,.18) !important; color:#FFBE3D !important;}
+.tb-bell svg{stroke:currentColor;}
+.pg-bk{background:rgba(77,163,255,.18) !important; color:#4DA3FF !important;}
+.pg-more{background:rgba(179,139,255,.18) !important; color:#B38BFF !important;}
+.fc2-e{background:rgba(77,163,255,.16) !important; color:#4DA3FF !important;}
+:root:not([data-theme="dark"]) .tb-bell{color:#D98A00 !important;} :root:not([data-theme="dark"]) .pg-bk,:root:not([data-theme="dark"]) .fc2-e{color:#1B7FE0 !important;} :root:not([data-theme="dark"]) .pg-more{color:#7C4DDB !important;}
+.pg-mi:nth-child(3n+1) .pg-mi-i{background:rgba(77,163,255,.18);} .pg-mi:nth-child(3n+2) .pg-mi-i{background:rgba(61,214,140,.18);} .pg-mi:nth-child(3n) .pg-mi-i{background:rgba(255,190,61,.18);}
 </style>
 </head>
 <body>
@@ -1050,8 +1069,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION = '2026.12.05-55';
-const APP_BUILT = '2026-12-05T13:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.12.05-56';
+const APP_BUILT = '2026-12-05T13:40:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
