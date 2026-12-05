@@ -1158,6 +1158,24 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 .cm-t.on{color:#3B82F6;} .cm-t.on .cm-p{border-color:#3B82F6;}
 .cm-l{font-size:14px; font-weight:600;}
 .ss-sub{padding-top:2px;}
+
+/* v-71 login gate */
+.lg-gate{position:fixed; inset:0; z-index:400; background:var(--bg); color:var(--ink); display:none; justify-content:center; overflow-y:auto;}
+.lg-gate.on{display:flex;}
+.lg-in{width:100%; max-width:480px; display:flex; flex-direction:column; align-items:center; text-align:center; padding:calc(34px + env(safe-area-inset-top)) 22px calc(26px + env(safe-area-inset-bottom)); box-sizing:border-box; min-height:100%;}
+.lg-logo{display:flex; align-items:center; gap:10px;} .lg-mark{width:44px; height:44px; border-radius:13px; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:24px;}
+.lg-name{font-size:30px; font-weight:700; font-family:Georgia,'Noto Serif Gujarati',serif;}
+.lg-art{margin-top:34px; color:var(--ink); opacity:.92;}
+.lg-h{font-family:Georgia,'Noto Serif Gujarati',serif; font-weight:500; font-size:33px; line-height:1.3; margin:26px 0 0; letter-spacing:-.01em;}
+.lg-sp{flex:1; min-height:26px;}
+.lg-btn{width:100%; height:62px; border-radius:999px; border:none; background:#fff; color:#111; font-size:18px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:12px; cursor:pointer; font-family:inherit;}
+.lg-btn:disabled{opacity:.6;}
+.lg-err{min-height:20px; margin-top:12px; color:var(--danger); font-size:13.5px; line-height:1.5;}
+.lg-foot{margin-top:10px; font-size:13px; line-height:1.6; color:var(--ink-dim); padding:0 6px;}
+:root[data-theme="light"] .lg-btn{background:#111; color:#fff;}
+.sg-acc{gap:14px !important; justify-content:flex-start !important;}
+.sg-av{width:46px; height:46px; border-radius:50%; background:var(--surface3,var(--surface2)); display:flex; align-items:center; justify-content:center; overflow:hidden; font-weight:800; font-size:18px; flex-shrink:0;} .sg-av img{width:100%; height:100%; object-fit:cover;}
+.sg-who{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;} .sg-who b{font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;} .sg-who small{font-size:13px; color:var(--ink-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 </style>
 </head>
 <body>
@@ -1176,6 +1194,19 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
   <main class="main" id="main"></main>
   <nav class="bottomnav" id="bottomnav"></nav>
 </div>
+<div class="lg-gate" id="loginGate">
+  <div class="lg-in">
+    <div class="lg-logo"><span class="lg-mark">📚</span><span class="lg-name" id="lgName">ExamPath</span></div>
+    <div class="lg-art"><svg viewBox="0 0 220 220" width="210" height="210" fill="none" aria-hidden="true"><path d="M30 170c30-6 40-70 78-72s36 54 80 40" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M62 190c20 6 52-4 70-20" stroke="currentColor" stroke-width="9" stroke-linecap="round" opacity=".35"/><circle cx="172" cy="52" r="17" fill="#D97757"/></svg></div>
+    <h1 class="lg-h">પરીક્ષાની તૈયારી,<br>એક જ જગ્યાએ</h1>
+    <div class="lg-sp"></div>
+    <button class="lg-btn" id="lgBtn" onclick="loginGoogle()"><svg width="22" height="22" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span id="lgBtnT">Google સાથે આગળ વધો</span></button>
+    <div class="lg-err" id="lgErr"></div>
+    <div class="lg-foot">આગળ વધીને તમે તમારા ડેટાનો તમારા જ Google Drive માં બેકઅપ લેવા સંમત થાઓ છો. તમારો ડેટા ફક્ત તમારા ફોન અને તમારા Drive માં રહે છે.</div>
+  </div>
+</div>
+<script>try{ if(!JSON.parse(localStorage.getItem('examPathGd_v1')||'{}').email) document.getElementById('loginGate').classList.add('on'); }catch(e){ document.getElementById('loginGate').classList.add('on'); }</script>
+
 <div class="drawer" id="drawer"><div class="drawer-bg" onclick="closeDrawer()"></div><aside class="drawer-panel"><div class="drawer-top"></div><div id="drawerBody"></div></aside></div>
 
 <div class="set-screen" id="setScreen"></div>
@@ -1242,8 +1273,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION = '2026.12.05-70';
-const APP_BUILT = '2026-12-06T01:30:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.12.05-71';
+const APP_BUILT = '2026-12-06T02:10:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -1968,7 +1999,7 @@ function dashStoriesHTML(){
     const dl = e.date ? examDaysLeft(e.date) : null;
     return `<button class="st-it ${e.active?'on':''}" onclick="storySwitch('${e.id}')" data-tip="${esc(e.name)}"><span class="st-ring"><span class="st-in">${esc(ch)}</span>${(e.active && dl!==null && dl>=0)?`<span class="st-days">${dl} દિવસ</span>`:''}</span><span class="st-nm">${esc(nm)}</span></button>`;
   }).join('');
-  const me = `<button class="st-it" onclick="openExamForm(null)" data-tip="પરીક્ષા ઉમેરો"><span class="st-ring" style="background:transparent;"><span class="st-in">${DB.settings.photoData?`<img src="${DB.settings.photoData}" alt="">`:'📚'}</span><span class="st-plus">+</span></span><span class="st-nm">નવી</span></button>`;
+  const me = `<button class="st-it" onclick="openExamForm(null)" data-tip="પરીક્ષા ઉમેરો"><span class="st-ring" style="background:transparent;"><span class="st-in">${pfPhoto()?`<img src="${pfPhoto()}" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;">`:'📚'}</span><span class="st-plus">+</span></span><span class="st-nm">નવી</span></button>`;
   return `<div class="st-row">${me}${ex}</div>`;
 }
 function storySwitch(id){ const cur = getActiveExam(); if(cur && cur.id===id){ showTab('exams'); return; } switchActiveExam(id); renderMain(); }
@@ -3665,6 +3696,7 @@ const SI = {
   broom:'<path d="M4 21h16M6 21l2-10h8l2 10M10 11V4h4v7"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
   moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>',
+  out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
   reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>',
   back:'<path d="M19 12H5M12 5l-7 7 7 7"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
@@ -3684,8 +3716,8 @@ function renderSettings(){
   if(!setPage){
     const g = gdState(); const th = DB.settings.theme||'light';
     const nm = esc(DB.settings.brandName||'ExamPath');
-    const acct = g.email ? `<div class="sg-acc" onclick="setOpen('gdrive')"><span class="sg-em">${esc(g.email)}</span><span class="sg-pill">${g.auto?'ઓટો બેકઅપ ચાલુ':'બેકઅપ બંધ'}</span></div>`
-      : `<div class="sg-acc" onclick="${gdClientId()?'gdConnect()':"setOpen('gdrive')"}"><span class="sg-em">${nm}</span><span class="sg-pill">Google લૉગિન</span></div>`;
+    const av = pfPhoto() ? `<img src="${pfPhoto()}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(Array.from((g.name||g.email||nm||'?').trim())[0]||'?').toUpperCase()}</span>`;
+    const acct = `<div class="sg-acc" onclick="setOpen('gdrive')"><span class="sg-av">${av}</span><span class="sg-who"><b>${esc(g.name||DB.settings.brandName||'ExamPath')}</b><small>${esc(g.email||'')}</small></span></div>`;
     const tile = (m, lab, cls)=>`<button class="cm-t ${th===m?'on':''}" onclick="setTheme('${m}')"><span class="cm-p ${cls}"><i></i><i></i><u></u></span><span class="cm-l">${lab}</span></button>`;
     return setScrHead('closeDrawer()','સેટિંગ્સ',`<button class="tb-round ss-b" onclick="setOpen('about')" aria-label="એપ વિશે">${svgI('info',20)}</button>`) + acct +
      `<div class="sg-lab">એકાઉન્ટ</div><div class="sg">
@@ -3703,7 +3735,7 @@ function renderSettings(){
         ${row('info','એપ વિશે','વર્ઝન '+APP_VERSION,"setOpen('about')")}
       </div>
       <div class="sg-lab">દેખાવ</div><div class="sg"><div class="sg-r sg-cm"><div class="sg-h"><span class="sg-i">${svgI('moon')}</span><b>કલર મોડ</b></div><div class="cm-row">${tile('light','લાઇટ','l')}${tile('dark','ડાર્ક','d')}${tile('system','સિસ્ટમ','s')}</div></div></div>
-      <div class="sg" style="margin-top:22px;">${row('reset','બધો ડેટા રીસેટ','',"guard('બધો ડેટા રીસેટ કરવા માટે', resetAllData)",'color:var(--danger);')}</div>`;
+      <div class="sg" style="margin-top:22px;">${row('out','સાઇન આઉટ','',"signOutAsk()",'color:var(--danger);')}</div>`;
   }
   const inner = String(setPage).indexOf('notif_')===0
     ? (function(){ const sp = NF_PAGES[setPage]||['🔔','નોટિફિકેશન']; return setSubHead("setPage='notif'; renderMain();", `${sp[0]} ${sp[1]}`) + setPageBody(setPage); })()
@@ -3724,7 +3756,7 @@ function setPageBody(p){
      <button class="btn btn-secondary btn-block" style="margin-bottom:8px;" onclick="guard('ઇતિહાસ ટૂંકો કરવા માટે', openCompactSheet)">🧹 જૂનો ઇતિહાસ ટૂંકો કરો ${(DB.settings&&DB.settings.compactOn)?'(✓ ચાલુ)':''}</button>
      <div class="ink-dim fs-12 mb-6">પૂર્ણ થયેલા જૂના રિવિઝન, અભ્યાસ-લોગ અને ટેસ્ટના જૂના પ્રયત્નો ટૂંકા કરે — ફક્ત "કેટલી વાર + છેલ્લી તારીખ" રહે.</div>
      <button class="btn btn-secondary btn-block" style="margin-bottom:8px;" onclick="guard('જૂનો ડેટા સાફ કરવા માટે', cleanOrphanedData)">🧹 જૂનો છૂટો ડેટા સાફ કરો</button>
-     <div class="ink-dim fs-12">ડિલીટ થયેલા વિષય/ટોપિક સાથે જોડાયેલો, પણ પાછળ રહી ગયેલો ડેટા સાફ કરે — સેફ, બાકી કંઈ અસર નહીં થાય.</div>`);
+     <div class="ink-dim fs-12">ડિલીટ થયેલા વિષય/ટોપિક સાથે જોડાયેલો, પણ પાછળ રહી ગયેલો ડેટા સાફ કરે — સેફ, બાકી કંઈ અસર નહીં થાય.</div>`) + `<button class="btn btn-danger btn-block" style="margin-top:12px;" onclick="guard('બધો ડેટા રીસેટ કરવા માટે', resetAllData)">⚠️ બધો ડેટા રીસેટ કરો</button>`;
   if(p==='about') return card('વિશે', `<div class="ink-dim" style="font-size:13px;line-height:1.7;">ExamPath — સંપૂર્ણ ઓફલાઈન સ્ટડી ટ્રેકર.<br>તમામ ડેટા ફક્ત તમારા મોબાઈલમાં (બ્રાઉઝર સ્ટોરેજ) સેવ થાય છે — ક્યાંય ઈન્ટરનેટ પર મોકલવામાં આવતો નથી. નિયમિત બેકઅપ એક્સપોર્ટ કરવાની ભલામણ છે.</div><div class="item cursor-default mt-8"><span>વર્ઝન</span><b>${APP_VERSION}</b></div><div class="item cursor-default"><span>અપડેટ થયેલ</span><b>${esc(fmtBuilt())}</b></div><button class="btn btn-secondary btn-block mt-8" onclick="checkForUpdate(true)">🔄 નવું વર્ઝન તપાસો</button>`);
   return '';
 }
@@ -7579,7 +7611,7 @@ function populateBrand(){
   if(el) el.textContent = DB.settings.brandName || 'ExamPath';
   const avatar = document.getElementById('brandAvatar');
   if(avatar){
-    avatar.innerHTML = DB.settings.photoData ? `<img src="${DB.settings.photoData}" alt="photo">` : '<span class="av-in">📚</span>';
+    avatar.innerHTML = pfPhoto() ? `<img src="${pfPhoto()}" alt="photo" referrerpolicy="no-referrer">` : '<span class="av-in">📚</span>';
   }
   try{ applyDynamicManifest(); }catch(e){ console.error('manifest', e); }
 }
@@ -8050,7 +8082,7 @@ async function gdWho(){
   const u = await r.json(); if(!u || !u.email) return;
   const st = gdState();
   if(st.email && st.email.toLowerCase() !== String(u.email).toLowerCase()){ const e = new Error('acct'); e.mail = st.email; throw e; }
-  gdSet({email:u.email, name:u.name||'', picture:u.picture||''});
+  const _pc = gdState().picture; gdSet({email:u.email, name:u.name||'', picture:u.picture||''}); if(u.picture && (u.picture!==_pc || !gdState().photoData)) gdCachePhoto(u.picture);
 }
 function gdMarkDirty(){ gd.dirty = true; }
 function gdUI(){ if(currentTab==='settings' && (!setPage || setPage==='gdrive')) renderMain(); }
@@ -8156,10 +8188,41 @@ function gdTick(tap){
 function gdConnect(){ gdSet({auto:true}); gdBackup(true, true); }
 function gdSaveClient(){ const v = (val('f_gdcid')||'').trim(); try{ localStorage.setItem('examPathGdClient', v); }catch(e){} toast('Client ID સેવ થયો'); renderMain(); }
 function gdAuto(v){ gdSet({auto:!!v}); gdUI(); }
-function gdDisconnect(){
+
+function pfPhoto(){ const g = gdState(); return g.photoData || g.picture || DB.settings.photoData || ''; }
+async function gdCachePhoto(url){
+  if(!url) return;
+  try{ const r = await fetch(url); const b = await r.blob(); const d = await new Promise(function(res, rej){ const f = new FileReader(); f.onload = function(){ res(f.result); }; f.onerror = rej; f.readAsDataURL(b); }); if(d && d.length < 400000){ gdSet({photoData:d}); try{ populateBrand(); }catch(e){} } }catch(e){}
+}
+function loginGateShow(msg){ const g = document.getElementById('loginGate'); if(!g) return; const n = document.getElementById('lgName'); if(n) n.textContent = (DB && DB.settings && DB.settings.brandName) || 'ExamPath'; const e = document.getElementById('lgErr'); if(e) e.textContent = msg||''; g.classList.add('on'); }
+function loginGateHide(){ const g = document.getElementById('loginGate'); if(g) g.classList.remove('on'); }
+function loginGateCheck(){ if(gdState().email) loginGateHide(); else loginGateShow(); }
+async function loginGoogle(){
+  const btn = document.getElementById('lgBtn'), t = document.getElementById('lgBtnT'), er = document.getElementById('lgErr');
+  if(btn.disabled) return; btn.disabled = true; if(t) t.textContent = 'થોડી રાહ જુઓ…'; if(er) er.textContent = '';
+  try{
+    await gdToken(true);
+    if(!gdState().email) throw new Error('noemail');
+    loginGateHide(); try{ populateBrand(); }catch(e){}
+    gdCachePhoto(gdState().picture);
+    const nm = (gdState().name||'').split(' ')[0]; renderMain(); toast('સ્વાગત છે'+(nm?', '+nm:'')+' 👋');
+    if(!DB.exams.length){ try{ const fl = (await gdList(false)).filter(function(f){ return /^exampath-/.test(f.name); }); if(fl.length) gdRestoreOpen(); }catch(e){} }
+  }catch(e){
+    const m = String(e && e.message || e);
+    if(er) er.textContent = m==='noemail' ? 'ઇમેઇલ મળ્યો નથી — ફરી પ્રયત્ન કરો' : (m==='offline' ? 'પહેલી વાર લૉગિન માટે ઇન્ટરનેટ જરૂરી છે' : gdErrText(e));
+  }
+  btn.disabled = false; if(t) t.textContent = 'Google સાથે આગળ વધો';
+}
+function signOutAsk(){
+  if(!confirm('સાઇન આઉટ કરવું છે?\n\nતમારો ડેટા આ ફોનમાં અને તમારા Drive બેકઅપમાં સલામત રહેશે. ફરી વાપરવા Google લૉગિન કરવું પડશે.')) return;
+  gdDisconnect(true);
+}
+function gdDisconnect(out){
   try{ if(gd.tok && window.google && google.accounts) google.accounts.oauth2.revoke(gd.tok, function(){}); }catch(e){}
-  gd.tok = null; gd.exp = 0; gd.need = false; bannerClose('gdneed'); gdSet({hint:false, email:'', name:'', picture:''});
-  toast('Drive જોડાણ બંધ કર્યું'); renderMain();
+  gd.tok = null; gd.exp = 0; gd.need = false; bannerClose('gdneed'); gdSet({hint:false, email:'', name:'', picture:'', photoData:''});
+  try{ populateBrand(); }catch(e){}
+  if(currentTab==='settings'){ closeDrawer(); }
+  loginGateShow(); toast('સાઇન આઉટ થયા'); renderMain();
 }
 async function gdRestoreOpen(){
   try{
@@ -8284,6 +8347,7 @@ async function init(){
   applyTheme();
   buildNav();
   populateBrand();
+  loginGateCheck();
   populateExamSwitcher();
   showTab('dashboard');
   [0,150,500,1200,2500].forEach(ms=>setTimeout(fixDocScroll, ms));
