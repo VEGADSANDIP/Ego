@@ -1089,6 +1089,40 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 .cal-mode .btn{border-radius:999px !important; height:38px;}
 .cal-mode .btn-primary{background:var(--ink) !important; color:var(--bg) !important; border-color:var(--ink) !important;}
 .cal-mode .btn-secondary{background:var(--surface) !important; border:1px solid var(--border) !important;}
+
+/* v-65 sheets */
+.sheet{background:var(--surface) !important; padding:10px var(--gut) 22px !important; border-top:1px solid var(--border);}
+.sheet h3.sh-t,.sheet .sheet-title.sh-t{display:flex; align-items:center; gap:10px; font-size:17px; margin:2px 0 14px;}
+.sh-ti{width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; background:rgba(59,130,246,.16);}
+.sheet .field{margin-bottom:12px;}
+.sheet .field>label,.sheet label.lbl{display:block; font-size:12.5px; font-weight:700; color:var(--ink-dim); margin:0 2px 6px;}
+.sheet input[type=text],.sheet input[type=number],.sheet input[type=date],.sheet input[type=time],.sheet input[type=password],.sheet input:not([type]),.sheet select,.sheet textarea{width:100%; box-sizing:border-box; background:var(--bg) !important; border:1px solid var(--border) !important; border-radius:16px !important; padding:13px 14px !important; font-size:15px; color:var(--ink); outline:none;}
+.sheet input:focus,.sheet select:focus,.sheet textarea:focus{border-color:#3B82F6 !important; box-shadow:0 0 0 3px rgba(59,130,246,.22) !important;}
+.sheet input[type=checkbox]{accent-color:#3B82F6;}
+.sheet-actions{margin-top:18px;}
+.sheet-actions .btn{height:48px; border-radius:999px !important; font-weight:800;}
+.mq-pick-row{gap:8px; padding:11px 2px;}
+.mq-pick-row input[type=checkbox]{accent-color:#3B82F6; width:22px; height:22px;}
+.pk-bar .btn{border-radius:16px !important; border:1px solid var(--border); background:var(--bg);}
+.pk-bar .btn:nth-child(1){background:rgba(59,130,246,.16);} .pk-bar .btn:nth-child(2){background:rgba(34,197,94,.16);} .pk-bar .btn:nth-child(3){background:rgba(249,115,22,.16);} .pk-bar .btn:nth-child(4){background:rgba(139,92,246,.16);} .pk-bar .btn:nth-child(5){background:rgba(236,72,153,.16);} .pk-bar .btn:nth-child(6){background:rgba(234,179,8,.16);} .pk-bar .btn:nth-child(7){background:rgba(239,68,68,.16);}
+
+/* v-66 map manage page */
+.mg-title{display:flex; align-items:center; gap:12px; margin:4px 0 14px;} .mg-title h2{margin:0; font-size:20px;}
+.mg-ti{width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px;}
+.mg-row,.mg-head{display:flex; align-items:center; gap:12px; padding:12px 14px; margin-bottom:12px; cursor:pointer;}
+.mg-head{cursor:default;}
+.mg-ic{width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:23px; flex-shrink:0;} .mg-ic.sm{width:40px; height:40px; font-size:20px;}
+.mg-tx{flex:1; min-width:0;} .mg-n{font-weight:800; font-size:15.5px; word-break:break-word;} .mg-s{font-size:12.5px; color:var(--ink-dim); margin-top:2px;}
+.mg-mv{display:flex; gap:6px;} .mg-go{font-size:24px; color:var(--ink-dim); padding:0 2px;}
+.mg-sec{font-size:12.5px; font-weight:800; color:var(--ink-dim); margin:4px 4px 8px;}
+.mg-empty{padding:18px; color:var(--ink-dim); font-size:13.5px; line-height:1.6; text-align:center;}
+.mg-form{padding:14px;} .mg-form .field{margin-bottom:14px;} .mg-form .field>label{display:block; font-size:12.5px; font-weight:700; color:var(--ink-dim); margin:0 2px 6px;}
+.mg-form input[type=text],.mg-form select{width:100%; box-sizing:border-box; background:var(--bg); border:1px solid var(--border); border-radius:16px; padding:13px 14px; font-size:15px; color:var(--ink); outline:none;}
+.mg-form input:focus,.mg-form select:focus{border-color:#3B82F6; box-shadow:0 0 0 3px rgba(59,130,246,.22);}
+.mg-act{display:flex; gap:8px; margin-top:6px;} .mg-act .btn{height:48px; border-radius:999px;}
+
+.mg-dk{display:flex; justify-content:space-between; padding:8px 2px; border-bottom:1px solid var(--border); font-size:14px;} .mg-dk:last-child{border-bottom:none;}
+.fc2-head .mg-ic{margin-right:0;}
 </style>
 </head>
 <body>
@@ -1171,8 +1205,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION = '2026.12.05-64';
-const APP_BUILT = '2026-12-05T18:30:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.12.05-67';
+const APP_BUILT = '2026-12-06T00:10:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -1825,6 +1859,7 @@ function showTab(id){
   if(id==='settings'){ setPage = null; if(currentTab!=='settings') __prevTab = currentTab; }
   else __prevTab = id;
   if(id==='exams' && currentTab!==id){ lastMainTab = currentTab; }
+  if(id!=='map' && typeof mapMgr!=='undefined') mapMgr.on=false;
   currentTab = id;
   document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
   renderMain();
@@ -6409,7 +6444,7 @@ function mapOpenCats(){ openSheet(`<h3>🗂 કેટેગરી પસંદ �
 function mapHubGo(){ mapHub = true; renderMain(); mainTop(); }
 function mapMenu(){
   openSheet(`<h3>⋯ નકશાના વિકલ્પો</h3>
-    <button class="btn btn-secondary btn-block" style="margin-bottom:8px;justify-content:flex-start;" onclick="openMapCatManage()">🗂 વિભાગ સંચાલન</button>
+    <button class="btn btn-secondary btn-block" style="margin-bottom:8px;justify-content:flex-start;" onclick="mapMgrOpen()">🗂 વિભાગ સંચાલન</button>
     <button class="btn btn-secondary btn-block" style="margin-bottom:8px;justify-content:flex-start;" onclick="openMapBulk()">📥 ઘણા સ્થળ એકસાથે</button>
     <button class="btn btn-secondary btn-block" style="margin-bottom:8px;justify-content:flex-start;" onclick="openMapExport()">📄 PDF</button>
     <button class="btn btn-secondary btn-block" style="justify-content:flex-start;" onclick="mapTipShow()">❓ નકશો કેવી રીતે વાપરવો</button>`);
@@ -6435,7 +6470,142 @@ function mapTalChip(name){
   else { const d=mapDistObj(mapDist); if(d) mapPending = mapFit(mapBBox(d.d,d.k), 10); }
   renderMain();
 }
+
+/* ===== v-66: નકશો — વિભાગ સંચાલન (આખું અલગ પેજ) ===== */
+var mapMgr = {on:false, cat:null, edit:null};
+const MG_COL=['59,130,246','34,197,94','249,115,22','139,92,246','236,72,153','234,179,8','20,184,166','239,68,68'];
+function mapMgrOpen(){ closeSheet(); mapMgr = {on:true, cat:null, edit:null}; if(currentTab!=='map') showTab('map'); else renderMain(); mainTop(); }
+function mapMgrBack(){
+  if(mapMgr.edit){ mapMgr.edit = null; }
+  else if(mapMgr.cat){ mapMgr.cat = null; }
+  else { mapMgr.on = false; }
+  renderMain(); mainTop();
+}
+function mapMgrCat(id){ mapMgr.cat = id; mapMgr.edit = null; renderMain(); mainTop(); }
+function mapMgrEditOpen(id, par){ mapMgr.edit = {id:id||null, par:par||''}; renderMain(); mainTop(); }
+function mapMgrMove(id, dir){
+  const c = (DB.mapCats||[]).find(x=>x.id===id); if(!c) return;
+  const sib = mapCatsOf().filter(x=>(x.parentId||'')===(c.parentId||'')); const i = sib.indexOf(c), j = i+dir; if(i<0||j<0||j>=sib.length) return;
+  const arr = DB.mapCats, a = arr.indexOf(sib[i]), b = arr.indexOf(sib[j]); [arr[a], arr[b]] = [arr[b], arr[a]]; save();
+  const m = document.getElementById('main'), st = m.scrollTop; renderMain(); m.scrollTop = st;
+}
+function mapMgrSave(){
+  const e = mapMgr.edit; if(!e) return; const id = e.id;
+  const name = val('f_mc_name'); const parentId = (document.getElementById('f_mc_par')||{}).value || '';
+  if(!name){ toast('વિભાગનું નામ લખો','error'); return; }
+  const ex = getActiveExam(); if(!ex) return;
+  if(mapCatsOf().find(c=>c.id!==id && (c.parentId||'')===parentId && c.name.trim().toLowerCase()===name.toLowerCase())){ toast('આ નામનો વિભાગ પહેલેથી છે','error'); return; }
+  const icon = (val('f_mc_icon')||'').slice(0,8);
+  if(id){ const c=DB.mapCats.find(x=>x.id===id); if(c){ c.name=name; c.icon=icon; if(!mapKids(id).length) c.parentId=parentId; } }
+  else { (DB.mapCats=DB.mapCats||[]).push({id:uid(),examId:ex.id,name,parentId,icon}); }
+  save(); mapMgr.edit = null; renderMain(); mainTop(); toast('સેવ થયું');
+}
+function mapMgrDelete(id){
+  const ids = [id].concat(mapKids(id).map(c=>c.id));
+  const n = (DB.mapPlaces||[]).filter(p=>ids.includes(p.catId)).length;
+  if(!confirm(ids.length>1 ? `આ મુખ્ય વિભાગના ${ids.length-1} પેટા વિભાગ અને ${n} સ્થળ પણ ડિલીટ થશે. ચાલુ રાખવું છે?` : (n ? `આ વિભાગના ${n} સ્થળ પણ ડિલીટ થશે. ચાલુ રાખવું છે?` : 'આ વિભાગ ડિલીટ કરવો છે?'))) return;
+  DB.mapPlaces = (DB.mapPlaces||[]).filter(p=>!ids.includes(p.catId)); DB.mapCats = (DB.mapCats||[]).filter(c=>!ids.includes(c.id));
+  if(ids.includes(mapCat)){ mapCat=null; mapSub=null; } if(ids.includes(mapSub)) mapSub=null;
+  if(ids.includes(mapMgr.cat)) mapMgr.cat = null;
+  save(); mapMgr.edit = null; renderMain(); mainTop(); toast('ડિલીટ થયું');
+}
+function mapMgrHTML(){
+  const all = mapCatsOf(); const cntOf = id=>(DB.mapPlaces||[]).filter(p=>p.catId===id).length;
+  const mv = (c, sib, k)=>`<span class="mg-mv" onclick="event.stopPropagation()"><button class="mp-pc-e" ${k===0?'disabled':''} onclick="mapMgrMove('${c.id}',-1)" aria-label="ઉપર">▲</button><button class="mp-pc-e" ${k===sib.length-1?'disabled':''} onclick="mapMgrMove('${c.id}',1)" aria-label="નીચે">▼</button></span>`;
+  const e = mapMgr.edit;
+  if(e){
+    const c = e.id ? all.find(x=>x.id===e.id) : null;
+    if(e.id && !c){ mapMgr.edit=null; return mapMgrHTML(); }
+    const hasKids = c && mapKids(c.id).length;
+    const mains = all.filter(x=>!x.parentId && x.id!==e.id);
+    const defPar = c ? (c.parentId||'') : (e.par||'');
+    const ttl = c ? 'વિભાગ એડિટ' : (e.par ? 'નવો પેટા વિભાગ' : 'નવો મુખ્ય વિભાગ');
+    return pageTopHTML('mapMgrBack()','') + `<div class="mg-title"><span class="mg-ti" style="background:rgba(59,130,246,.18)">${c?mapCatIco(c):'📁'}</span><h2>${ttl}</h2></div>
+    <div class="card mg-form">
+      <div class="field"><label>વિભાગનું નામ</label><input type="text" id="f_mc_name" value="${c?esc(c.name):''}" placeholder="દા.ત. તળાવ, સરોવર, કુંડ"></div>
+      <div class="field"><label>આઇકન (ઇમોજી)</label><div class="mc-icrow"><input type="text" id="f_mc_icon" maxlength="8" value="${c&&c.icon?esc(c.icon):''}" placeholder="${c?mapCatIco(c):'📍'}"><button class="mp-pc-e" type="button" onclick="document.getElementById('f_mc_icon').value=''" aria-label="આપમેળે">↺</button></div><div class="mc-icgrid">${MC_ICONS.map(x=>`<button type="button" onclick="document.getElementById('f_mc_icon').value='${x}'">${x}</button>`).join('')}</div><div class="ink-dim fs-12" style="margin-top:6px;">ખાલી રાખશો તો નામ પ્રમાણે આપમેળે આઇકન આવશે.</div></div>
+      <div class="field"><label>મુખ્ય વિભાગ</label><select id="f_mc_par" ${hasKids?'disabled':''}><option value="">આ પોતે મુખ્ય વિભાગ છે</option>${mains.map(m=>`<option value="${m.id}" ${m.id===defPar?'selected':''}>${esc(m.name)} ની અંદર (પેટા વિભાગ)</option>`).join('')}</select>${hasKids?'<div class="ink-dim fs-12" style="margin-top:6px;">આમાં પેટા વિભાગ છે, એટલે આ બીજાની અંદર ન મૂકી શકાય.</div>':''}</div>
+      <div class="mg-act">${c?`<button class="btn btn-danger" onclick="mapMgrDelete('${c.id}')">ડિલીટ</button>`:''}<button class="btn btn-primary btn-block" onclick="mapMgrSave()">સેવ કરો</button></div>
+    </div>`;
+  }
+  const mains = all.filter(c=>!c.parentId);
+  const sub = (m)=>all.filter(x=>x.parentId===m.id);
+  const tot = (m)=>cntOf(m.id)+sub(m).reduce((q,x)=>q+cntOf(x.id),0);
+  if(mapMgr.cat){
+    const m = all.find(x=>x.id===mapMgr.cat);
+    if(!m){ mapMgr.cat=null; return mapMgrHTML(); }
+    const kids = sub(m); const i = mains.indexOf(m);
+    const items = [...(kids.length>1?[['↕️','ક્રમ બદલો',`mapMgrReorder('${m.id}')`]]:[]), ['✅','પસંદ કરો (ખસેડો / ડિલીટ)',`mapMgrPickOpen('${m.id}')`], ['✏️','આ વિભાગ એડિટ',`mapMgrEditOpen('${m.id}')`]];
+    return pageTopHTML('mapMgrBack()', pgMoreBtn(items)+`<button class="btn btn-sm btn-primary pg-add" onclick="mapMgrEditOpen(null,'${m.id}')">+ પેટા વિભાગ</button>`,
+      `<div class="mq-crumb">${mapCatIco(m)} <b>${esc(m.name)}</b> · ${tot(m)} સ્થળ · ${kids.length} પેટા વિભાગ</div>`) +
+    (kids.length ? kids.map((k,j)=>`<div class="card cursor-pointer fc2 mg-kid" onclick="mapMgrEditOpen('${k.id}')"><div class="fc2-head"><span class="mg-ic" style="background:rgba(${MG_COL[(j+1)%8]},.18)">${mapCatIco(k)}</span><div class="fc2-body"><div class="fc2-t">${esc(k.name)}</div><div class="fc2-s">${cntOf(k.id)} સ્થળ</div></div><button class="fc2-e" aria-label="એડિટ" onclick="event.stopPropagation(); mapMgrEditOpen('${k.id}')">✎</button></div></div>`).join('')
+      : `<div class="card mg-empty">હજી કોઈ પેટા વિભાગ નથી. ઉપરથી “+ પેટા વિભાગ” દબાવો.</div>`);
+  }
+  const items = [...(mains.length>1?[['↕️','ક્રમ બદલો',`mapMgrReorder(null)`]]:[]), ...(mains.length?[['✅','પસંદ કરો (ખસેડો / ડિલીટ)',`mapMgrPickOpen(null)`]]:[])];
+  return pageTopHTML('mapMgrBack()', (items.length?pgMoreBtn(items):'')+`<button class="btn btn-sm btn-primary pg-add" onclick="mapMgrEditOpen(null,'')">+ વિભાગ</button>`, `<div class="mq-crumb">🗺️ <b>નકશો</b> › વિભાગ સંચાલન · ${mains.length} મુખ્ય વિભાગ</div>`) +
+    (mains.length ? mains.map((m,i)=>{ const kids = sub(m);
+      return `<div class="card cursor-pointer fc2" onclick="mapMgrCat('${m.id}')"><div class="fc2-head"><span class="mg-ic" style="background:rgba(${MG_COL[i%8]},.18)">${mapCatIco(m)}</span><div class="fc2-body"><div class="fc2-t">${esc(m.name)}</div><div class="fc2-s">${tot(m)} સ્થળ${kids.length?` · ${kids.length} પેટા વિભાગ`:''}</div></div><button class="fc2-e" aria-label="એડિટ" onclick="event.stopPropagation(); mapMgrEditOpen('${m.id}')">✎</button><span class="fc2-go">›</span></div>${kids.length?`<details class="fc-det fc2-det" onclick="event.stopPropagation()"><summary>વિગત જુઓ</summary><div class="fc2-dbody">${kids.map(k=>`<div class="mg-dk"><span>${mapCatIco(k)} ${esc(k.name)}</span><span class="ink-dim">${cntOf(k.id)}</span></div>`).join('')}</div></details>`:''}</div>`; }).join('')
+     : `<div class="card mg-empty">હજી કોઈ વિભાગ નથી. ઉપરથી “+ વિભાગ” દબાવીને પહેલો મુખ્ય વિભાગ બનાવો (દા.ત. જળાશયો), પછી તેમાં પેટા વિભાગ ઉમેરો.</div>`);
+}
+/* ક્રમ બદલો (નીચેની શીટ) */
+function mapMgrScopeList(scope){ const all = mapCatsOf(); return scope ? all.filter(x=>x.parentId===scope) : all.filter(x=>!x.parentId); }
+function mapMgrReorderHTML(scope){
+  const l = mapMgrScopeList(scope);
+  return l.map((c,i)=>`<div class="item cursor-default"><span style="flex:1;min-width:0;word-break:break-word;">${mapCatIco(c)} ${esc(c.name)}</span><span class="flex-gap-4"><button class="btn btn-sm btn-secondary" ${i===0?'disabled':''} onclick="mapMgrMove('${c.id}',-1); refreshReorderList(()=>mapMgrReorderHTML(${scope?`'${scope}'`:'null'}));">▲</button><button class="btn btn-sm btn-secondary" ${i===l.length-1?'disabled':''} onclick="mapMgrMove('${c.id}',1); refreshReorderList(()=>mapMgrReorderHTML(${scope?`'${scope}'`:'null'}));">▼</button></span></div>`).join('');
+}
+function mapMgrReorder(scope){ openSheet(`<h3>ક્રમ બદલો</h3><div class="scroll-list-sm" id="reorderList">${mapMgrReorderHTML(scope||null)}</div>`); }
+/* પસંદ કરો → ખસેડો / ડિલીટ */
+var mapMgrSel = new Set(), mapMgrOpenSet = new Set(), mapMgrScope = null;
+function mapMgrPickOpen(scope, keep){
+  if(!keep){ mapMgrSel = new Set(); mapMgrOpenSet = new Set(); mapMgrScope = scope||null; }
+  const sc = (document.querySelector('#mgPickList')||{}).scrollTop || 0;
+  const n = mapMgrSel.size, dis = n ? '' : 'disabled';
+  const row = (c, depth, hasKids, open)=>`<div class="mq-pick-row" style="padding-left:${depth*18}px;"><span onclick="mapMgrExp('${c.id}')" style="width:22px;text-align:center;cursor:pointer;opacity:${hasKids?1:.2};">${hasKids?(open?'▾':'▸'):'·'}</span><input type="checkbox" ${mapMgrSel.has(c.id)?'checked':''} onchange="mapMgrTick('${c.id}', this.checked)"><span style="flex:1;min-width:0;">${mapCatIco(c)} ${esc(c.name)}</span></div>`;
+  const all = mapCatsOf(); let rows = '';
+  if(mapMgrScope){ mapMgrScopeList(mapMgrScope).forEach(k=>{ rows += row(k,0,false,false); }); }
+  else mapMgrScopeList(null).forEach(m=>{ const kids = all.filter(x=>x.parentId===m.id), op = mapMgrOpenSet.has(m.id); rows += row(m,0,kids.length>0,op); if(op) kids.forEach(k=>{ rows += row(k,1,false,false); }); });
+  openSheet(`<div class="sheet-title">✅ પસંદ કરો</div>
+    <div class="ink-dim fs-12 mb-6"><b>${n}</b> પસંદ કર્યા · મુખ્ય વિભાગ ટિક કરો → અંદરના પેટા વિભાગ સાથે ટિક થાય (▸ થી ખોલ-બંધ)</div>
+    <div id="mgPickList" style="max-height:46vh; overflow:auto; border:1px solid var(--border); border-radius:12px; padding:4px 8px;">${rows || '<div class="ink-dim" style="padding:10px;">કંઈ નથી</div>'}</div>
+    <div class="pk-bar"><button class="btn btn-secondary" ${dis} onclick="mapMgrMoveOpen()">📦</button><button class="btn btn-secondary" ${dis} onclick="mapMgrPickDelete()">🗑</button></div>`);
+  const l = document.getElementById('mgPickList'); if(l) l.scrollTop = sc;
+}
+function mapMgrExp(id){ if(mapMgrOpenSet.has(id)) mapMgrOpenSet.delete(id); else mapMgrOpenSet.add(id); mapMgrPickOpen(mapMgrScope, true); }
+function mapMgrTick(id, on){
+  const ids = [id].concat(mapKids(id).map(k=>k.id));
+  ids.forEach(x=>{ if(on) mapMgrSel.add(x); else mapMgrSel.delete(x); });
+  if(on && ids.length>1) mapMgrOpenSet.add(id);
+  mapMgrPickOpen(mapMgrScope, true);
+}
+function mapMgrTops(){ const all = mapCatsOf(); return [...mapMgrSel].map(id=>all.find(c=>c.id===id)).filter(c=>c && !(c.parentId && mapMgrSel.has(c.parentId))); }
+function mapMgrMoveOpen(){
+  const tops = mapMgrTops(); if(!tops.length) return;
+  const bad = tops.filter(c=>!c.parentId && mapKids(c.id).length);
+  if(bad.length){ toast('પેટા વિભાગ સાથેનો મુખ્ય વિભાગ ખસેડી ન શકાય — અંદરના પેટા વિભાગ પસંદ કરો','error'); return; }
+  const ban = new Set(tops.map(c=>c.id)); if(tops.every(c=>c.parentId && c.parentId===tops[0].parentId)) ban.add(tops[0].parentId); const mains = mapCatsOf().filter(c=>!c.parentId && !ban.has(c.id));
+  openSheet(`<div class="sheet-title">📦 ક્યાં ખસેડવું?</div>
+    <div class="ink-dim fs-12 mb-6"><b>${tops.length}</b> પસંદ કરેલા વિભાગ — સ્થળનો ડેટા એમ જ રહેશે.</div>
+    <div style="max-height:50vh; overflow:auto;">${mains.map(m=>`<button class="btn btn-secondary btn-block" style="margin-bottom:8px;justify-content:flex-start;" onclick="mapMgrMoveTo('${m.id}')">${mapCatIco(m)} ${esc(m.name)} ની અંદર</button>`).join('')}
+    ${tops.some(c=>c.parentId)?`<button class="btn btn-secondary btn-block" style="margin-bottom:8px;justify-content:flex-start;" onclick="mapMgrMoveTo('')">⬆️ મુખ્ય વિભાગ તરીકે</button>`:''}</div>
+    <div class="sheet-actions"><button class="btn btn-secondary btn-block" onclick="mapMgrPickOpen(mapMgrScope,true)">← પાછા</button></div>`);
+}
+function mapMgrMoveTo(pid){
+  const tops = mapMgrTops(); const all = mapCatsOf();
+  for(const c of tops){ if(all.find(x=>x.id!==c.id && (x.parentId||'')===pid && x.name.trim().toLowerCase()===c.name.trim().toLowerCase())){ toast(`“${c.name}” નામનો વિભાગ ત્યાં પહેલેથી છે`,'error'); return; } }
+  tops.forEach(c=>{ const o = DB.mapCats.find(x=>x.id===c.id); if(o) o.parentId = pid; });
+  save(); closeSheet(); mapMgrSel = new Set(); const m = document.getElementById('main'), st = m.scrollTop; renderMain(); m.scrollTop = st; toast(`${tops.length} વિભાગ ખસેડ્યા`);
+}
+function mapMgrPickDelete(){
+  const tops = mapMgrTops(); if(!tops.length) return;
+  const ids = new Set(); tops.forEach(c=>{ ids.add(c.id); mapKids(c.id).forEach(k=>ids.add(k.id)); });
+  const n = (DB.mapPlaces||[]).filter(p=>ids.has(p.catId)).length;
+  if(!confirm(`${ids.size} વિભાગ અને તેમાંના ${n} સ્થળ ડિલીટ થશે. ચાલુ રાખવું છે?`)) return;
+  DB.mapPlaces = (DB.mapPlaces||[]).filter(p=>!ids.has(p.catId)); DB.mapCats = (DB.mapCats||[]).filter(c=>!ids.has(c.id));
+  if(ids.has(mapCat)){ mapCat=null; mapSub=null; } if(ids.has(mapSub)) mapSub=null; if(ids.has(mapMgr.cat)) mapMgr.cat=null;
+  save(); closeSheet(); mapMgrSel = new Set(); renderMain(); toast('ડિલીટ થયું');
+}
 function renderGujMap(){
+  if(mapMgr.on && getActiveExam()) return mapMgrHTML();
   const exam = getActiveExam();
   if(!exam) return emptyState('🗺️','પહેલા પરીક્ષા ઉમેરો','નકશામાં સ્થળ પરીક્ષા મુજબ સાચવાય છે.','પરીક્ષા ઉમેરો',"showTab('exams'); setTimeout(()=>openExamForm(null),50);");
   mapHub = false;
@@ -8063,6 +8233,24 @@ if('serviceWorker' in navigator){
   const o = window[n]; if(typeof o!=='function') return;
   window[n] = function(){ const a = arguments, t = this; guard('ડિલીટ કરવા માટે', ()=>o.apply(t, a)); };
 });
+
+/* v-65: sheet title icon */
+(function(){
+  const COL=['59,130,246','34,197,94','249,115,22','139,92,246','236,72,153','234,179,8','20,184,166','239,68,68'];
+  const KW=[['ડિલીટ','🗑️',7],['એડિટ','✏️',0],['વિષય','📘',0],['વિભાગ','📁',5],['ટોપિક','📝',1],['ટેસ્ટ','🧠',3],['પસંદ','✅',1],['પરીક્ષા','🎓',3],['ક્રમ','↕️',6],['રિવિઝન','🔁',3]];
+  const EM=/[\p{Extended_Pictographic}\uFE0F\u200D]+/u;
+  function fix(h){
+    if(!h||h.classList.contains('sh-t')) return;
+    let t=h.textContent.trim(), ico='', col=0;
+    const m=t.match(/^([\p{Extended_Pictographic}\uFE0F\u200D]+)\s*/u), m2=t.match(/\s*([\p{Extended_Pictographic}\uFE0F\u200D]+)$/u);
+    if(m){ico=m[1]; t=t.slice(m[0].length);} else if(m2){ico=m2[1]; t=t.slice(0,t.length-m2[0].length);}
+    for(const k of KW){ if(t.includes(k[0])){ if(!ico) ico=k[1]; col=k[2]; break; } }
+    if(!ico){ico='✨'; col=0;}
+    h.classList.add('sh-t'); h.innerHTML='<span class="sh-ti" style="background:rgba('+COL[col]+',.18)">'+ico+'</span><span>'+t.replace(/</g,'&lt;')+'</span>';
+  }
+  function run(){ const c=document.getElementById('sheetContent'); if(!c) return; const h=c.querySelector('h3, .sheet-title'); if(h && !h.closest('.sheet-actions')) fix(h); }
+  document.addEventListener('DOMContentLoaded',()=>{ const c=document.getElementById('sheetContent'); if(c) new MutationObserver(run).observe(c,{childList:true,subtree:true}); });
+})();
 </script>
 </body>
 </html>
