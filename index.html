@@ -1064,6 +1064,14 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 :root:not([data-theme="dark"]) .mp-st:nth-child(n) .mp-st-i{filter:saturate(1.1);}
 :root:not([data-theme="dark"]) .mp-ib{color:#7C4DDB !important;} :root:not([data-theme="dark"]) .mp-back,:root:not([data-theme="dark"]) .mp-pc-e,:root:not([data-theme="dark"]) .mp-pill,:root:not([data-theme="dark"]) .mp-nav .mp-grp-c{color:#1B7FE0 !important;}
 :root:not([data-theme="dark"]) .mp-pc-loc{color:#1E9E5F !important;} :root:not([data-theme="dark"]) .mp-ord{color:#B87300 !important;}
+
+/* ===== v-62: એકસરખી જગ્યા (ઉપરનો ગેપ અને કાર્ડ વચ્ચે) ===== */
+.hs-mid,.mq-sticky{margin:-14px -14px 10px !important; padding:14px 14px 6px !important;}
+.subject-list{gap:0 !important; padding:0 !important;}
+.card.fc2,.card.tr2,.mp-it-card{margin-bottom:12px !important;}
+.sub-book-wrap{margin:0;}
+#sfListWrap{margin-top:0 !important;}
+.reorder-gh{font-size:12.5px; font-weight:800; color:var(--ink-dim); margin:10px 2px 6px;}
 </style>
 </head>
 <body>
@@ -1146,8 +1154,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION = '2026.12.05-61';
-const APP_BUILT = '2026-12-05T19:30:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.12.05-63';
+const APP_BUILT = '2026-12-05T20:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -2190,7 +2198,8 @@ function filterSectionsList(){ filterListBySearch('sectionSearchInput','sections
 function filterSubjectsList(){ filterListBySearch('subjectSearchInput','subjectsListWrap'); filterListBySearch('subjectSearchInput','sfListWrap'); }
 function sfSortList(arr, key){
   const mode = getSortPref('subjects', key);
-  if(mode==='default') return arr;
+  const ixs=(l)=>[...l].sort((a,b)=>sfAll().indexOf(a)-sfAll().indexOf(b));
+  if(mode==='default') return ixs(arr);
   if(mode==='name') return [...arr].sort((a,b)=>a.name.localeCompare(b.name,'gu',{numeric:true}));
   const pctOf = (f)=>{ const t = sfSubjectsDeep(f).reduce((a,x)=>a.concat(subjectTopics(x.id)),[]); return t.length ? t.filter(y=>y.status==='completed').length/t.length : 0; };
   if(mode==='topics_desc') return [...arr].sort((a,b)=>pctOf(b)-pctOf(a));
@@ -2293,7 +2302,7 @@ function renderSectionDetail(sectionId){
   const folders = sfChildren(sec.id, subjFolderId);
   const crumb = `<div class="mq-crumb">📁 <a onclick="sfOpen(null)" style="cursor:pointer;${path.length?'text-decoration:underline;':''}">${esc(sec.name)}</a>${path.map((f,i)=>' › '+(i<path.length-1?`<a onclick="sfOpen('${f.id}')" style="cursor:pointer;text-decoration:underline;">${esc(f.name)}</a>`:esc(f.name))).join('')}</div>`;
   const hdr = pageTopHTML(cur ? `sfOpen(${cur.parentId?`'${cur.parentId}'`:'null'})` : "sectionDetailId=null; renderMain();",
-     pgMoreBtn([...(sectionSubjects(sec.id).length>1?[['↕️','ક્રમ બદલો',`openSectionSubjectReorder('${sec.id}')`]]:[]),['✅','પસંદ કરો (બતાવો/છુપાવો)','exPickOpen()'],['📁','નવું ફોલ્ડર',`openSFolderForm(null,'${sec.id}')`]]) + `<button class="btn btn-sm btn-primary pg-add" onclick="openSubjectForm(null,'${(getActiveExam()||{}).id||sec.examId}','${sec.id}')">+ વિષય</button>`, crumb);
+     pgMoreBtn([...(sectionSubjects(sec.id).filter(x=>(x.folderId||null)===(subjFolderId||null)).length + sfChildren(sec.id, subjFolderId||null).length>1?[['↕️','ક્રમ બદલો',`openSectionSubjectReorder('${sec.id}')`]]:[]),['✅','પસંદ કરો (બતાવો/છુપાવો)','exPickOpen()'],['📁','નવું ફોલ્ડર',`openSFolderForm(null,'${sec.id}')`]]) + `<button class="btn btn-sm btn-primary pg-add" onclick="openSubjectForm(null,'${(getActiveExam()||{}).id||sec.examId}','${sec.id}')">+ વિષય</button>`, crumb);
   const pageKey = sec.id + (subjFolderId ? ':'+subjFolderId : '');
   const mid = folders.length ? `<div id="sfListWrap" style="margin-top:6px;">${sfSortList(folders, pageKey).map(sfFolderCard).join('')}</div>` : '';
   if(subs.length) return subjectListHTML(subs, pageKey, hdr, mid);
@@ -2428,20 +2437,33 @@ function moveSubject(id, dir){
   DB.subjects[i1] = nb; DB.subjects[i2] = s0;
   save(); renderMain();
 }
+function sfLevelFolders(sectionId){ return sfChildren(sectionId, subjFolderId||null).sort((a,b)=>sfAll().indexOf(a)-sfAll().indexOf(b)); }
+function sfLevelSubjects(sectionId){ return sectionSubjects(sectionId).filter(x=>(x.folderId||null)===(subjFolderId||null)); }
+function moveSFolder(id, dir){
+  const f0 = sfAll().find(x=>x.id===id); if(!f0) return;
+  const vis = sfChildren(f0.sectionId, f0.parentId||null).sort((a,b)=>sfAll().indexOf(a)-sfAll().indexOf(b));
+  const pos = vis.findIndex(x=>x.id===id), nb = vis[pos+dir]; if(pos<0 || !nb) return;
+  const arr = sfAll(); const i1 = arr.indexOf(f0), i2 = arr.indexOf(nb);
+  arr[i1] = nb; arr[i2] = f0;
+  save(); renderMain();
+}
 function sectionSubjectReorderListHTML(sectionId){
-  const subs = sectionSubjects(sectionId).filter(x=>(x.folderId||null)===(subjFolderId||null));
-  return subs.map((s,i)=>`
+  const fl = sfLevelFolders(sectionId), subs = sfLevelSubjects(sectionId);
+  const row = (icon, name, i, n, mv, id)=>`
       <div class="item cursor-default">
-        <span>${esc(s.name)}</span>
+        <span style="flex:1;min-width:0;word-break:break-word;">${icon} ${esc(name)}</span>
         <span class="flex-gap-4">
-          <button class="btn btn-sm btn-secondary" ${i===0?'disabled':''} onclick="moveSubject('${s.id}',-1); refreshReorderList(()=>sectionSubjectReorderListHTML('${sectionId}'));">▲</button>
-          <button class="btn btn-sm btn-secondary" ${i===subs.length-1?'disabled':''} onclick="moveSubject('${s.id}',1); refreshReorderList(()=>sectionSubjectReorderListHTML('${sectionId}'));">▼</button>
+          <button class="btn btn-sm btn-secondary" ${i===0?'disabled':''} onclick="${mv}('${id}',-1); refreshReorderList(()=>sectionSubjectReorderListHTML('${sectionId}'));">▲</button>
+          <button class="btn btn-sm btn-secondary" ${i===n-1?'disabled':''} onclick="${mv}('${id}',1); refreshReorderList(()=>sectionSubjectReorderListHTML('${sectionId}'));">▼</button>
         </span>
-      </div>`).join('');
+      </div>`;
+  return (fl.length>1 ? `<div class="reorder-gh">📁 ફોલ્ડર</div>` : '') + fl.map((f,i)=>row('📁', f.name, i, fl.length, 'moveSFolder', f.id)).join('')
+       + (subs.length>1 && fl.length ? `<div class="reorder-gh">📘 વિષય</div>` : '') + subs.map((x,i)=>row('📘', x.name, i, subs.length, 'moveSubject', x.id)).join('');
 }
 function openSectionSubjectReorder(sectionId){
+  const key = sectionId + (subjFolderId ? ':'+subjFolderId : '');
   openSheet(`
-    <h3>વિષયોનો ક્રમ બદલો</h3>${reorderHint(sortLabelOf('subjects', sectionId + (subjFolderId ? ':'+subjFolderId : '')))}
+    <h3>ક્રમ બદલો</h3>${reorderHint(sortLabelOf('subjects', key))}
     <div class="scroll-list-sm" id="reorderList">${sectionSubjectReorderListHTML(sectionId)}</div>
   `);
 }
