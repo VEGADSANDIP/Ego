@@ -1029,6 +1029,41 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 .app-banner .btn-secondary{background:var(--surface2) !important; color:var(--ink) !important; border:none;}
 .app-banner.warn{background:#7A3E00 !important; color:#fff !important;} .app-banner.danger{background:#7A1A14 !important; color:#fff !important;}
 :root:not([data-theme="dark"]) .app-banner{background:var(--surface) !important; box-shadow:0 6px 20px rgba(0,0,0,.14);}
+
+/* ===== v-61: નકશો પેજ ===== */
+.mp-head h2{font-size:20px;}
+.mp-add{background:var(--ink) !important; color:var(--bg) !important; height:42px; padding:0 18px; font-size:14px;}
+.mp-ib{width:42px; height:42px; background:rgba(179,139,255,.18) !important; color:#B38BFF !important;}
+.mp-st-i{border:3px solid transparent !important; background:var(--surface2) !important; box-shadow:none !important; transform:none;}
+.mp-st:nth-child(6n+1) .mp-st-i{background:rgba(77,163,255,.2) !important;} .mp-st:nth-child(6n+2) .mp-st-i{background:rgba(179,139,255,.2) !important;}
+.mp-st:nth-child(6n+3) .mp-st-i{background:rgba(255,122,107,.2) !important;} .mp-st:nth-child(6n+4) .mp-st-i{background:rgba(61,214,140,.2) !important;}
+.mp-st:nth-child(6n+5) .mp-st-i{background:rgba(255,190,61,.22) !important;} .mp-st:nth-child(6n+6) .mp-st-i{background:rgba(20,184,166,.2) !important;}
+.mp-st.on .mp-st-i{border-color:var(--ink) !important; transform:scale(1.04);}
+.mp-st.on .mp-st-n{color:var(--ink) !important;}
+.mp-st-c{font-size:11.5px; font-weight:800; color:var(--ink-dim); background:var(--surface2); padding:1px 9px; border-radius:999px; line-height:1.5;}
+.mp-chip.on{background:#4DA3FF !important; color:#fff !important;}
+.mp-tip{background:var(--surface) !important; border:none !important; border-radius:20px !important; padding:12px 40px 12px 14px !important;}
+.mp-tip-s span:nth-child(1) b{background:#4DA3FF !important;} .mp-tip-s span:nth-child(2) b{background:#3DD68C !important;} .mp-tip-s span:nth-child(3) b{background:#FFBE3D !important; color:#1B1E2B !important;}
+.mp-tip-s b{color:#fff;}
+.mp-tip-x{background:var(--surface2) !important;}
+.mp-back{width:40px; height:40px; border:none; border-radius:50%; background:rgba(77,163,255,.18) !important; color:#4DA3FF !important; font-size:24px; line-height:1; display:inline-flex; align-items:center; justify-content:center; padding:0 0 3px;}
+.mp-crumb-t span{background:var(--surface2) !important; color:var(--ink) !important;}
+.mp-zb{background:var(--surface3) !important; color:var(--ink) !important; box-shadow:none !important;}
+.mp-svg{border-radius:16px;}
+.mp-it-card{border-radius:20px !important; box-shadow:none !important; padding:16px !important;}
+.mp-it-n{font-size:16px;}
+.mp-pc-e{width:38px; height:38px; border:none; border-radius:50%; background:rgba(77,163,255,.18) !important; color:#4DA3FF !important; font-size:15px; display:inline-flex; align-items:center; justify-content:center; padding:0; cursor:pointer;}
+.mp-pc-e:disabled{opacity:.35;}
+.mp-pc-note{border-left:3px solid #4DA3FF !important; background:var(--surface2) !important; border-radius:0 14px 14px 0 !important;}
+.mp-pc-loc{background:rgba(61,214,140,.18) !important; color:#3DD68C !important; border:none !important; border-radius:999px !important;}
+.mp-ord{background:rgba(255,190,61,.18) !important; color:#FFBE3D !important; border:none !important; border-radius:999px !important;}
+.mp-pill{background:rgba(77,163,255,.16) !important; color:#4DA3FF !important;}
+.mp-box{border-radius:20px; box-shadow:none;}
+.mp-nav{border-bottom-color:var(--border);}
+.mp-nav .mp-grp-c{background:rgba(77,163,255,.16); color:#4DA3FF;}
+:root:not([data-theme="dark"]) .mp-st:nth-child(n) .mp-st-i{filter:saturate(1.1);}
+:root:not([data-theme="dark"]) .mp-ib{color:#7C4DDB !important;} :root:not([data-theme="dark"]) .mp-back,:root:not([data-theme="dark"]) .mp-pc-e,:root:not([data-theme="dark"]) .mp-pill,:root:not([data-theme="dark"]) .mp-nav .mp-grp-c{color:#1B7FE0 !important;}
+:root:not([data-theme="dark"]) .mp-pc-loc{color:#1E9E5F !important;} :root:not([data-theme="dark"]) .mp-ord{color:#B87300 !important;}
 </style>
 </head>
 <body>
@@ -1111,8 +1146,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION = '2026.12.05-60';
-const APP_BUILT = '2026-12-05T19:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.12.05-61';
+const APP_BUILT = '2026-12-05T19:30:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
