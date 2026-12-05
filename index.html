@@ -572,7 +572,7 @@ body{font-feature-settings:"liga" 1;}
 .hero-card{background:linear-gradient(135deg,#515BD4 0%,#8134AF 38%,#DD2A7B 72%,#F58529 100%) !important; border-radius:14px; box-shadow:none; padding:16px;}
 .hero-card.hero-rev{background:linear-gradient(135deg,#833AB4 0%,#FD1D1D 60%,#FCB045 100%) !important;}
 .hero-card.hero-quiz{background:linear-gradient(135deg,#0095F6 0%,#5B51D8 55%,#833AB4 100%) !important;}
-.hero-card .ring-progress-hero{stroke:#fff !important;}
+
 .hero-card .ring-stat b{color:#fff !important;}
 .hero-top .btn{background:rgba(255,255,255,.22); color:#fff; border-radius:8px;}
 /* ---- સતત અભ્યાસ (હાઇલાઇટ્સ જેવું) ---- */
@@ -819,6 +819,104 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 .pdfv-paper .pm{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13px;margin-bottom:12px;}
 .pdfv-paper .psec.pnew,.pdfv-paper .pk{border-top:4px dashed #bbb;margin-top:26px;padding-top:20px;}
 .pdfv-paper .pkg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px 10px;font-size:14px;}
+
+/* ================= 🎨 નવી ડિઝાઇન ભાષા (v-53): ગોળ બટન · સરખું માર્જિન · ઊંડા કાળા સ્તરો ================= */
+:root{
+  --bg:#FAFAFA; --surface:#FFFFFF; --surface2:#F0F0F0; --surface3:#E4E4E4; --ink:#1A1A1A; --ink-dim:#666666;
+  --border:#E3E3E3; --gut:16px; --radius:20px;
+}
+[data-theme="dark"]{
+  --bg:#141414; --surface:#1E1E1E; --surface2:#2A2A2A; --surface3:#383838; --ink:#F2F2F2; --ink-dim:#B6B6B6;
+  --border:rgba(255,255,255,.07);
+}
+.main{padding:12px var(--gut) 18px;}
+.stat-grid{margin-left:calc(var(--gut) * -1); margin-right:calc(var(--gut) * -1);}
+.card{border-radius:var(--radius); padding:16px;}
+[data-theme="dark"] .card,[data-theme="dark"] .stat-card,[data-theme="dark"] .empty-state{border-color:transparent;}
+.sheet{border-radius:26px 26px 0 0; background:var(--surface);}
+/* ---- હેડર: ગોળ બટન, કોઈ લીટી નહીં ---- */
+.topbar{background:var(--bg); border-bottom:none;}
+.topbar-inner{padding:10px var(--gut) 8px; gap:10px;}
+.brand-avatar{width:46px; height:46px;}
+.brand{font-size:20px; max-width:140px;}
+.tb-right{gap:8px;}
+.tb-bell{width:46px; height:46px; border-radius:50%; background:var(--surface2); color:var(--ink); display:flex; align-items:center; justify-content:center; position:relative;}
+.tb-bell svg{width:22px; height:22px;}
+.tb-bell i{top:7px; right:7px; border-color:var(--surface2);}
+#examSwitcher{height:46px; border-radius:23px; background-color:var(--surface2); border:none; color:var(--ink); font-size:14px; font-weight:700; padding:0 12px 0 16px; max-width:150px;}
+/* ---- નીચેની પટ્ટી: ગોળ ગોળીઓ ---- */
+.bottomnav{background:var(--bg); border-top:none; padding:8px var(--gut) calc(10px + env(safe-area-inset-bottom)); gap:8px; justify-content:space-between; overflow:visible;}
+.navbtn{flex:1 1 0; height:48px; transition:flex-grow .25s;}
+.navbtn.active{flex-grow:1.7;}
+.navbtn .navicon{width:100%; height:46px; border-radius:23px; background:var(--surface2);}
+.navbtn.active .navicon{background:color-mix(in srgb, var(--nc) 24%, var(--surface2));}
+.navicon svg{width:23px; height:23px;}
+[data-theme="dark"] .navbtn{color:color-mix(in srgb, var(--nc) 55%, #ffffff);}
+[data-theme="dark"] .navbtn.active{color:color-mix(in srgb, var(--nc) 40%, #ffffff);}
+
+/* ================= v-54: ન્યુટ્રલ રંગ (Instagram રંગ દૂર) · ગોળ હેડર · નવું હોમ ================= */
+:root{ --ig-grad:linear-gradient(#8a8a8a,#8a8a8a); --primary:#1A1A1A; --primary-ink:#FFFFFF; }
+[data-theme="dark"]{ --ig-grad:linear-gradient(#8a8a8a,#8a8a8a); --primary:#F2F2F2; --primary-ink:#141414; }
+#igG stop{stop-color:#8a8a8a !important;}
+.btn-primary{background:var(--ink) !important; color:var(--bg) !important;}
+.topbar{margin-top:0 !important; opacity:1 !important;}
+.tb-round{width:46px; height:46px; border-radius:50%; border:none; background:var(--surface2); color:var(--ink); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:800; padding:0; flex:0 0 auto; overflow:hidden; cursor:pointer;}
+.tb-av .brand-avatar{width:100% !important; height:100% !important; padding:0 !important; background:none !important; border-radius:50%; display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:20px;}
+.tb-av .brand-avatar img{border:none !important; width:100%; height:100%; border-radius:50%; object-fit:cover;}
+.tb-av .av-in{border:none !important; background:none !important;}
+.brand{flex:1; min-width:0; max-width:none; font-size:20px; font-weight:800; padding:0 2px;}
+.tb-bell{color:var(--ink) !important;}
+.tb-exam{font-size:17px;}
+.ep-row{display:flex; align-items:center; gap:12px; width:100%; border:none; background:var(--surface2); color:var(--ink); border-radius:16px; padding:12px 14px; margin-bottom:8px; font-size:15px; font-weight:700; text-align:left;}
+.ep-row.on{background:var(--surface3);}
+.ep-c{width:38px; height:38px; border-radius:50%; background:var(--bg); display:flex; align-items:center; justify-content:center; font-weight:800; flex:0 0 auto;}
+.ep-n{flex:1; min-width:0;} .ep-t{font-weight:800;}
+/* નીચેની પટ્ટી: ન્યુટ્રલ */
+.navbtn[data-tab]{--nc:var(--ink-dim);}
+.navbtn .navicon{background:transparent !important; color:var(--ink-dim);}
+.navbtn.active .navicon{background:var(--surface3) !important; color:var(--ink);}
+.navbtn,[data-theme="dark"] .navbtn,[data-theme="dark"] .navbtn.active{color:var(--ink-dim);}
+.navbtn.active{color:var(--ink) !important;}
+/* ડ્રૉઅર (પ્રોફાઇલ) */
+.drawer{position:fixed; inset:0; z-index:90; pointer-events:none;}
+.drawer.open{pointer-events:auto;}
+.drawer-bg{position:absolute; inset:0; background:rgba(0,0,0,.55); opacity:0; transition:opacity .25s;}
+.drawer.open .drawer-bg{opacity:1;}
+.drawer-panel{position:absolute; left:0; top:0; bottom:0; width:min(88vw,400px); background:var(--bg); transform:translateX(-102%); transition:transform .28s ease; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px var(--gut) 24px; border-radius:0 26px 26px 0;}
+.drawer.open .drawer-panel{transform:none;}
+.drawer-top{display:flex; justify-content:flex-start; margin-bottom:6px;}
+.pf-av{background:var(--surface3) !important;}
+/* રિંગ / હીરો કાર્ડ ન્યુટ્રલ */
+.hero-card{background:var(--surface) !important; color:var(--ink) !important; border:1px solid var(--border); border-radius:var(--radius) !important; box-shadow:none !important;}
+[data-theme="dark"] .hero-card{border-color:transparent;}
+.hero-card .hero-exam-date,.hero-card .ring-stat span{color:var(--ink-dim) !important;}
+.hero-card .ring-stat,.hero-card .ring-stat b,.hero-card .hero-exam-name{color:var(--ink) !important;}
+.hero-card .ring-stat{border-color:var(--border) !important;}
+.hero-card .btn{background:var(--surface2) !important; color:var(--ink) !important;}
+.ring-svg circle:first-child{stroke:var(--surface3) !important;}
+.ring-svg .hr-text{fill:var(--ink) !important;}
+.ring-svg text:last-child{fill:var(--ink-dim) !important;}
+.hero-dots i{background:var(--surface3) !important;} .hero-dots i.on{background:var(--ink) !important;}
+/* નવું હોમ */
+.dl-streak{display:flex; align-items:center; gap:8px; padding:10px 4px 12px; font-size:13.5px; color:var(--ink-dim);}
+.dl-streak b{color:var(--ink); font-size:15px;} .dl-streak em{margin-left:auto; font-style:normal; font-weight:700; color:var(--warning);} .dl-streak em.ok{color:var(--success);}
+.dl-tabs,.dl-seg{display:flex; gap:6px; background:var(--surface2); border-radius:22px; padding:4px; margin:4px 0 12px;}
+.dl-tabs button,.dl-seg button{flex:1; border:none; background:transparent; color:var(--ink-dim); font-weight:700; font-size:14px; padding:10px 6px; border-radius:18px;}
+.dl-tabs button.on,.dl-seg button.on{background:var(--surface3); color:var(--ink);}
+.dl-seg{margin:12px 0 10px; padding:3px;} .dl-seg button{font-size:13px; padding:8px 6px;}
+.dl-tiles{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+.dl-tile{background:var(--surface); border-radius:16px; padding:12px 4px 10px; text-align:center; border:1px solid var(--border);}
+[data-theme="dark"] .dl-tile{border-color:transparent;}
+.dl-tile b{display:block; font-size:20px; font-weight:800; color:var(--ink);} .dl-tile span{display:block; font-size:11px; color:var(--ink-dim); margin-top:3px; line-height:1.25;}
+.dl-box{background:var(--surface); border-radius:var(--radius); padding:6px 14px; border:1px solid var(--border);}
+[data-theme="dark"] .dl-box{border-color:transparent;}
+.dl-box .item{padding:11px 0; background:transparent; border-bottom:1px solid var(--border); border-radius:0;} .dl-box .item:last-child{border-bottom:none;}
+.dl-empty{padding:18px 4px; text-align:center; color:var(--ink-dim); font-size:13.5px;}
+.dl-row{display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--border);} .dl-row:last-child{border-bottom:none;}
+.dl-n{flex:1; min-width:0;} .dl-n b{display:block; font-size:14.5px; color:var(--ink);} .dl-n small{display:block; font-size:11.5px; color:var(--ink-dim); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.dl-p{font-style:normal; font-weight:800; font-size:13px; padding:4px 10px; border-radius:12px; background:var(--surface2);}
+.dl-p.g{color:var(--success);} .dl-p.y{color:var(--warning);} .dl-p.r{color:var(--danger);}
+.hero-card.hero-quiz,.hero-card.hero-qrev,.hero-card.hero-rev{background:var(--surface) !important; background-image:none !important;}
 </style>
 </head>
 <body>
@@ -826,18 +924,18 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 <div class="app-shell">
   <header class="topbar">
     <div class="topbar-inner">
-      <span class="brand-row">
-        <span class="brand-avatar" id="brandAvatar" onclick="openBrandForm()">📚</span>
-        <span class="brand" id="brandText" onclick="openBrandForm()"></span>
-      </span>
+      <button class="tb-round tb-av" onclick="showTab('settings')" aria-label="પ્રોફાઇલ"><span class="brand-avatar" id="brandAvatar">📚</span></button>
+      <span class="brand" id="brandText" onclick="showTab('settings')"></span>
       <span class="tb-right"><button class="tb-bell" id="tbBell" onclick="nfOpenInbox()" data-tip="નોટિફિકેશન ઇનબોક્સ" aria-label="નોટિફિકેશન"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><i id="tbBellN"></i></button>
-      <select id="examSwitcher" onchange="handleExamSwitcherChange(this)"></select></span>
+      <button class="tb-round tb-exam" id="tbExam" onclick="openExamPicker()" aria-label="પરીક્ષા"></button>
+      <select id="examSwitcher" onchange="handleExamSwitcherChange(this)" style="display:none"></select></span>
     </div>
   </header>
   <input type="file" id="brandPhotoInput" accept="image/*" style="display:none" onchange="handleBrandPhoto(event)">
   <main class="main" id="main"></main>
   <nav class="bottomnav" id="bottomnav"></nav>
 </div>
+<div class="drawer" id="drawer"><div class="drawer-bg" onclick="closeDrawer()"></div><aside class="drawer-panel"><div class="drawer-top"><button class="tb-round" onclick="closeDrawer()" aria-label="બંધ">✕</button></div><div id="drawerBody"></div></aside></div>
 
 <div class="sheet-overlay hidden" id="sheetOverlay" onclick="closeSheetOutside(event)">
   <div class="sheet" id="sheet">
@@ -901,8 +999,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION = '2026.12.04-52';
-const APP_BUILT = '2026-12-04T19:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.12.04-54';
+const APP_BUILT = '2026-12-04T22:30:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -1526,8 +1624,7 @@ const TABS = [
   {id:'exams', label:'પરીક્ષા', icon:'🎓', svg:'<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>'},
   {id:'mock', label:'MCQ ટેસ્ટ', icon:'🧠', svg:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'},
   {id:'map', label:'નકશો', icon:'🗺️', svg:'<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>'},
-  {id:'calendar', label:'કેલેન્ડર', icon:'📅', svg:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'},
-  {id:'settings', label:'પ્રોફાઇલ', icon:'👤', svg:'<circle cx="12" cy="8" r="4"/><path d="M20 21v-1.5a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5V21"/>'}
+  {id:'calendar', label:'કેલેન્ડર', icon:'📅', svg:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'}
 ];
 function buildNav(){
   document.getElementById('bottomnav').innerHTML = TABS.map(t=>
@@ -1542,15 +1639,33 @@ function mainTop(){ const m = document.getElementById('main'); if(m) m.scrollTop
 document.addEventListener('scroll', e=>{ const t = e.target; if(t===document || t===document.documentElement || t===document.body || (t && t.classList && t.classList.contains('app-shell'))) fixDocScroll(); }, true);
 ['resize','pageshow','focus','orientationchange'].forEach(ev=>window.addEventListener(ev, fixDocScroll, {passive:true}));
 document.addEventListener('visibilitychange', fixDocScroll);
+let __prevTab = 'dashboard';
 function showTab(id){
-  if(id==='settings') setPage = null;
+  if(id==='settings'){ setPage = null; if(currentTab!=='settings') __prevTab = currentTab; }
+  else __prevTab = id;
   if(id==='exams' && currentTab!==id){ lastMainTab = currentTab; }
   currentTab = id;
   document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
   renderMain();
   mainTop();
 }
+function drawerOpenUI(){ const d = document.getElementById('drawer'); if(d) d.classList.add('open'); }
+function closeDrawer(){ const d = document.getElementById('drawer'); if(d) d.classList.remove('open'); if(currentTab==='settings'){ currentTab = __prevTab || 'dashboard'; setPage = null; document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active', b.dataset.tab===currentTab)); renderMain(); } }
+function openExamPicker(){
+  const ch = e=>Array.from((e.name||'?').trim())[0] || '?';
+  openSheet(`<h3>પરીક્ષા પસંદ કરો</h3>${DB.exams.map(e=>`<button class="ep-row ${e.active?'on':''}" onclick="closeSheet(); switchActiveExam('${e.id}'); renderMain();"><span class="ep-c">${esc(ch(e))}</span><span class="ep-n">${esc(e.name)}</span>${e.active?'<span class="ep-t">✓</span>':''}</button>`).join('')}<button class="ep-row" onclick="closeSheet(); openExamForm(null);"><span class="ep-c">+</span><span class="ep-n">પરીક્ષા ઉમેરો</span></button>`);
+}
 function renderMain(){
+  if(currentTab==='settings'){
+    const dr = document.getElementById('drawerBody');
+    const back = {dashboard:renderDashboard, exams:renderExams, mock:renderMock, map:renderGujMap, calendar:renderCalendar}[__prevTab||'dashboard'] || renderDashboard;
+    const mEl = document.getElementById('main');
+    if(!mEl.firstChild){ try{ mEl.innerHTML = back(); }catch(e){} }
+    drawerOpenUI();
+    dr.innerHTML = renderSettings();
+    try{ afterRender('settings'); }catch(e){}
+    return;
+  } else { const d = document.getElementById('drawer'); if(d) d.classList.remove('open'); }
   const map = {dashboard:renderDashboard, exams:renderExams, mock:renderMock, map:renderGujMap, calendar:renderCalendar, settings:renderSettings};
   const mainEl = document.getElementById('main');
   const _oldTr = [...mainEl.querySelectorAll('.hs-sticky')].map(e=>e._tr||0);
@@ -1575,6 +1690,7 @@ function renderMain(){
 }
 function populateExamSwitcher(){
   const sel = document.getElementById('examSwitcher');
+  { const b = document.getElementById('tbExam'); const ae = DB.exams.find(e=>e.active); if(b) b.textContent = ae ? (Array.from((ae.name||'?').trim())[0]||'?') : '+'; }
   if(DB.exams.length===0){ sel.innerHTML = `<option value="__add__">+ પરીક્ષા ઉમેરો</option>`; return; }
   sel.innerHTML = DB.exams.map(e=>`<option value="${e.id}" ${e.active?'selected':''}>${esc(e.name)}</option>`).join('') + `<option value="__add__">+ પરીક્ષા ઉમેરો</option>`;
 }
@@ -1601,144 +1717,83 @@ function dashStoriesHTML(){
   return `<div class="st-row">${me}${ex}</div>`;
 }
 function storySwitch(id){ const cur = getActiveExam(); if(cur && cur.id===id){ showTab('exams'); return; } switchActiveExam(id); renderMain(); }
+function dashHeroChanged(i){
+  dashStatTab = i===1 ? 'mcq' : 'study';
+  document.querySelectorAll('#dashTabs button').forEach((b,k)=>b.classList.toggle('on', k===i));
+  dashLowerRefresh();
+}
+function dashGoTab(i){
+  const st = BOOKS['hero'];
+  if(st && st.i!==i && !st.busy && !st.drag){ bookGo('hero', i); }
+  dashHeroChanged(i);
+}
+function dashLowerRefresh(){ const el = document.getElementById('dashLower'); if(el) el.innerHTML = dashLowerHTML(getActiveExam()); }
+function dashLowerHTML(exam){
+  if(!exam) return '';
+  const today = todayStr();
+  const tile = (v,l,on)=>`<div class="dl-tile" ${on?`onclick="${on}"`:''}><b>${v}</b><span>${l}</span></div>`;
+  const seg = (kind,tabs)=>`<div class="dl-seg">${tabs.map(([k,l])=>`<button class="${dashSub[kind]===k?'on':''}" onclick="dashSub['${kind}']='${k}'; dashLowerRefresh();">${l}</button>`).join('')}</div>`;
+  const box = (inner, empty)=>`<div class="dl-box">${inner || `<div class="dl-empty">${empty}</div>`}</div>`;
+  if(dashStatTab==='mcq'){
+    const tests = mqExamTests(mqExamId());
+    const attempted = tests.filter(t=>(t.attempts||[]).length);
+    const last = t=>t.attempts[t.attempts.length-1].pct;
+    const avg = attempted.length ? Math.round(attempted.reduce((a,t)=>a+last(t),0)/attempted.length) : 0;
+    const todayAtt = mqAttemptsOn(today);
+    const row = (t, pct)=>`<div class="dl-row" onclick="mqGoToTest('${t.id}')"><span class="dl-n"><b>${esc(t.name)}</b><small>${esc(mqFolderPath(t.folderId).join(' › '))}</small></span><i class="dl-p ${pct>=60?'g':(pct>=30?'y':'r')}">${pct}%</i></div>`;
+    const low = attempted.filter(t=>last(t)<60).sort((a,b)=>last(a)-last(b));
+    if(!dashSub.mcq || (dashSub.mcq!=='today' && dashSub.mcq!=='low')) dashSub.mcq = 'today';
+    const body = dashSub.mcq==='today'
+      ? box(todayAtt.map(({t,a})=>row(t, a.pct)).join(''), 'આજે હજી કોઈ ટેસ્ટ આપી નથી')
+      : box(low.map(t=>row(t, last(t))).join(''), 'ઓછા માર્કની કોઈ ટેસ્ટ નથી');
+    return `<div class="dl-tiles">${tile(todayAtt.length,'આજે આપી')}${tile(tests.length,'કુલ ટેસ્ટ',"if(mqNavReset()) mqFolderId=null; showTab('mock');")}${tile(tests.length-attempted.length,'બાકી ટેસ્ટ')}${tile(attempted.length?avg+'%':'-','સરેરાશ')}</div>`
+      + seg('mcq', [['today','આજની ટેસ્ટ'],['low','ઓછા માર્ક']]) + body;
+  }
+  const subs = examSubjects(exam.id), ids = new Set(subs.map(s=>s.id));
+  const topics = DB.topics.filter(t=>ids.has(t.subjectId));
+  const done = topics.filter(t=>t.status==='completed').length;
+  const studying = topics.filter(t=>t.status==='studying');
+  const todaySet = new Set();
+  studyLogsForActiveExam().filter(l=>l.date===today).forEach(l=>{ if(l.topicIds && l.topicIds.length) l.topicIds.forEach(id=>todaySet.add(id)); else if(l.topicId) todaySet.add(l.topicId); });
+  const todayLogs = studyLogsForActiveExam().filter(l=>l.date===today);
+  if(!dashSub.study || (dashSub.study!=='today' && dashSub.study!=='prog')) dashSub.study = 'today';
+  const body = dashSub.study==='today'
+    ? box(todayLogs.map(l=>dashboardTodayStudyRow(l)).join(''), 'આજે હજી કોઈ અભ્યાસ નથી')
+    : box(studying.map(t=>dashboardTopicRow(t)).join(''), 'કોઈ ચાલુ ટોપિક નથી');
+  return `<div class="dl-tiles">${tile(todaySet.size,'આજે અભ્યાસ')}${tile(studying.length,'ચાલુ ટોપિક')}${tile(done,'પૂર્ણ ટોપિક')}${tile(topics.length-done,'બાકી ટોપિક')}</div>`
+    + seg('study', [['today','આજનો અભ્યાસ'],['prog','ચાલુ ટોપિક']]) + body;
+}
 function renderDashboard(){
   const exam = getActiveExam();
   if(!exam){
-    return emptyState('🎓','હજુ કોઈ પરીક્ષા ઉમેરી નથી','શરૂઆત કરવા માટે એક પરીક્ષા ઉમેરો — જેમ કે GPSC, Talati, Police, GSSSB વગેરે.','પરીક્ષા ઉમેરો',"showTab('exams'); setTimeout(()=>openExamForm(null),50);");
+    return emptyState('🎓','હજુ કોઈ પરીક્ષા ઉમેરી નથી','શરૂઆત કરવા માટે એક પરીક્ષા ઉમેરો — જેમ કે GPSC, Talati, Police, GSSSB વગેરે.','પરીક્ષા ઉમેરો','openExamForm(null)');
   }
-  const subs = examSubjects(exam.id);
-  const subIds = subs.map(s=>s.id);
-  const topics = DB.topics.filter(t=>subIds.includes(t.subjectId));
-  const completed = topics.filter(t=>t.status==='completed').length;
-  const total = topics.length;
-  const sections = examSections(exam.id);
-  let weightedTotal=0, weightedCompleted=0;
-  const priorityList = [];
-  const sectionedSubjectIds = new Set();
-  sections.forEach(sec=>{
-    const secSubs = subs.filter(s=>s.sectionId===sec.id);
-    secSubs.forEach(s=>sectionedSubjectIds.add(s.id));
-    const secTopics = topics.filter(t=>secSubs.some(s=>s.id===t.subjectId));
-    const secTotal = secTopics.length;
-    if(!secTotal) return;
-    const secCompleted = secTopics.filter(t=>t.status==='completed').length;
-    const hasMarks = false; /* વિભાગનો ગુણભાર દૂર કર્યો — હવે ગણતરીમાં નથી */
-    const unitWeight = hasMarks ? (sec.totalMarks/secTotal) : 1;
-    weightedTotal += secTotal*unitWeight;
-    weightedCompleted += secCompleted*unitWeight;
-    if(hasMarks && secCompleted<secTotal){
-      priorityList.push({section:sec, remaining:secTotal-secCompleted, priorityScore:sec.totalMarks*(1-secCompleted/secTotal)});
-    }
-  });
-  const unsectionedTopics = topics.filter(t=>{
-    const s = subs.find(x=>x.id===t.subjectId);
-    return s && !sectionedSubjectIds.has(s.id);
-  });
-  weightedTotal += unsectionedTopics.length;
-  weightedCompleted += unsectionedTopics.filter(t=>t.status==='completed').length;
-  priorityList.sort((a,b)=>b.priorityScore-a.priorityScore);
-  const pct = weightedTotal ? Math.round(weightedCompleted/weightedTotal*100) : 0;
+  const subs = examSubjects(exam.id), ids = new Set(subs.map(s=>s.id));
+  const topics = DB.topics.filter(t=>ids.has(t.subjectId));
+  const completed = topics.filter(t=>t.status==='completed').length, total = topics.length;
+  const pct = total ? Math.round(completed/total*100) : 0;
   const daysLeft = examDaysLeft(exam.date);
   const streakInfo = calcStudyStreak(exam);
-  const today = todayStr();
-  const topicsDoneTodaySet = new Set();
-  studyLogsForActiveExam().filter(l=>l.date===today).forEach(l=>{
-    if(l.topicIds && l.topicIds.length){ l.topicIds.forEach(id=>topicsDoneTodaySet.add(id)); }
-    else if(l.topicId){ topicsDoneTodaySet.add(l.topicId); }
-  });
-  const topicsDoneTodayCount = topicsDoneTodaySet.size;
-  const revisionsDueToday = revisionsForActiveExam().filter(r=>r.dueDate===today);
-  const revisionsDoneTodayCount = revisionsDueToday.filter(r=>r.status==='completed').length;
-  const overdueRevisions = revisionsForActiveExam().filter(r=>r.status==='pending' && r.dueDate<today).length;
-  const overdueRevisionList = revisionsForActiveExam().filter(r=>r.status==='pending' && r.dueDate<today).sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
-  const todayRevisionList = revisionsForActiveExam().filter(r=>r.status==='pending' && r.dueDate===today);
-  const todayStudyList = studyLogsForActiveExam().filter(l=>l.date===today);
-  const inProgressTopics = topics.filter(t=>t.status==='studying');
-
-  const allRevs = revisionsForActiveExam();
-  const revBaseAll = revBase(activeExamSubjectIds());
-  const revTotal = allRevs.length + revBaseAll;
-  const revDone = allRevs.filter(r=>r.status==='completed').length + revBaseAll;
-  const revPct = revTotal ? Math.round(revDone/revTotal*100) : 0;
-  const revPending = revTotal-revDone;
-  const revUpcoming = allRevs.filter(r=>r.status==='pending' && r.dueDate>=today).length;
-
-  const heroCard0 = `<div class="hero-card">
-     <div class="hero-top">
-       <div>
-         <div class="hero-exam-name">${esc(exam.name)}</div>
-         <div class="hero-exam-date">📅 ${formatDate(exam.date)}</div>
-       </div>
-       <span style="display:flex; gap:6px; align-items:center;">
-         <button class="btn btn-sm" onclick="showTab('exams');">વિગત</button>
-         <button class="btn btn-sm" onclick="openExamForm('${exam.id}')">✎</button>
-       </span>
-     </div>
-     <div class="hero-ring-row">
-       ${ringSVG(pct)}
+  const heroStudy = `<div class="hero-card">
+     <div class="hero-top"><div><div class="hero-exam-name">${esc(exam.name)}</div><div class="hero-exam-date">${exam.date?'📅 '+formatDate(exam.date):'અભ્યાસ'}</div></div>
+       <span style="display:flex;gap:6px;"><button class="btn btn-sm" onclick="showTab('exams');">વિગત</button><button class="btn btn-sm" onclick="openExamForm('${exam.id}')">✎</button></span></div>
+     <div class="hero-ring-row">${ringSVG(pct)}
        <div class="hero-ring-stats">
-         <div class="ring-stat"><span>દિવસ બાકી</span><b class="${daysLeft>=0?'hero-count':''}" data-target="${daysLeft}" style="color:${daysLeft>=0?daysLeftColor(daysLeft):'#fff'};">${daysLeft>=0?0:'પૂર્ણ'}</b></div>
+         <div class="ring-stat"><span>દિવસ બાકી</span><b>${daysLeft>=0?daysLeft:'-'}</b></div>
          <div class="ring-stat"><span>ટોપિક પૂર્ણ</span><b><span class="hero-count" data-target="${completed}">0</span>/${total}</b></div>
-         <div class="ring-stat"><span>વિષયો</span><b class="hero-count" data-target="${subs.length}">0</b></div>
-       </div>
-     </div>
-   </div>`;
-  const heroCard1 = `<div class="hero-card hero-rev">
-     <div class="hero-top">
-       <div>
-         <div class="hero-exam-name">🔁 રિવિઝન</div>
-         <div class="hero-exam-date">${esc(exam.name)} · 📅 ${formatDate(exam.date)}</div>
-       </div>
-       <button class="btn btn-sm" onclick="showTab('calendar');">કેલેન્ડર</button>
-     </div>
-     <div class="hero-ring-row">
-       ${ringSVG(revPct, null, 'રિવિઝન')}
-       <div class="hero-ring-stats">
-         <div class="ring-stat"><span>રિવિઝન પૂર્ણ</span><b><span class="hero-count" data-target="${revDone}">0</span>/${revTotal}</b></div>
-         <div class="ring-stat"><span>બાકી · પાછલા</span><b class="hero-count" data-target="${overdueRevisions}" style="color:${overdueRevisions?'#FF8A80':'#fff'};">0</b></div>
-         <div class="ring-stat"><span>બાકી · આજ/આવનારા</span><b class="hero-count" data-target="${revUpcoming}">0</b></div>
-       </div>
-     </div>
-   </div>`;
-  let heroBookMarkup;
-  if(dashStatTab==='mcq'){
-    let qp = dashboardQuizPages(exam);
-    if(!qp.length) qp = [`<div class="hero-card hero-quiz"><div class="hero-top"><div><div class="hero-exam-name">🧠 MCQ ટેસ્ટ</div><div class="hero-exam-date">${esc(exam.name)}</div></div><button class="btn btn-sm" onclick="if(mqNavReset()) mqFolderId=null; showTab('mock');">ખોલો</button></div><div style="margin-top:18px; opacity:.9;">હજી કોઈ MCQ ટેસ્ટ ઉમેરી નથી. ઉપર "ખોલો" દબાવી ટેસ્ટ ઉમેરો.</div></div>`];
-    heroBookMarkup = bookHTML('hero_mcq', qp);
-  } else {
-    heroBookMarkup = bookHTML('hero_study', [heroCard0, heroCard1]);
-  }
-
+         <div class="ring-stat"><span>વિષયો</span><b>${subs.length}</b></div>
+       </div></div></div>`;
+  let heroMcq = (dashboardQuizPages(exam)||[])[0];
+  if(!heroMcq) heroMcq = `<div class="hero-card"><div class="hero-top"><div><div class="hero-exam-name">MCQ ટેસ્ટ</div><div class="hero-exam-date">${esc(exam.name)}</div></div><button class="btn btn-sm" onclick="if(mqNavReset()) mqFolderId=null; showTab('mock');">ખોલો</button></div><div class="dl-empty" style="padding:18px 0 6px;">હજી કોઈ ટેસ્ટ નથી</div></div>`;
+  else heroMcq = heroMcq.replace(/<div class="hero-exam-date">[^<]*<\/div>/, `<div class="hero-exam-date">${esc(exam.name)}</div>`);
+  if(!BOOKS['hero']) BOOKS['hero'] = {pages:[], i:0, drag:null, busy:false};
+  BOOKS['hero'].i = dashStatTab==='mcq' ? 1 : 0;
+  const book = bookHTML('hero', [heroStudy, heroMcq]);
   return `
-   ${dashStoriesHTML()}
-   ${heroBookMarkup}
-
-   <div class="dh-wrap">
-     ${dashHeadHTML(streakInfo, exam)}
-   </div>
-
-
-   ${dashStatsHTML(`   <div class="stat-grid">
-     ${statCard('📖', topicsDoneTodayCount, 'આજે અભ્યાસ ટોપિક', "calSelectedDate=todayStr(); calMode='study'; calKind='topic'; showTab('calendar');", '')}
-     ${statCard('🔁', `${revisionsDoneTodayCount}/${revisionsDueToday.length}`, 'આજની રિવિઝન', "calSelectedDate=todayStr(); calKind='topic'; showTab('calendar'); calMode='revision'; renderMain();", '')}
-     ${statCard('⏰', overdueRevisions, 'ઓવરડ્યુ રિવિઝન')}
-     ${statCard('📘', total-completed, 'બાકી ટોપિક')}
-   </div>`)}
-
-   ${dashStatTab==='mcq' ? dashMcqLists() : dashStudyLists({
-     today:`${todayStudyList.length ? `<div class="card">     <div class="card-title">આજનો અભ્યાસ 📖</div>
-     <div class="scroll-list-sm">${todayStudyList.map(l=>dashboardTodayStudyRow(l)).join('')}</div>
-   </div>` : ''}`,
-     rev:`${todayRevisionList.length ? `<div class="card">     <div class="card-title">આજનું રિવિઝન 🔁 <span class="ink-dim fw-400">(ટેપ કરી કેલેન્ડરમાં જુઓ)</span></div>
-     <div class="scroll-list-sm">${todayRevisionList.map(r=>dashboardTodayRevisionRow(r)).join('')}</div>
-   </div>` : ''}`,
-     prog:`${inProgressTopics.length ? card('ચાલુ ટોપિક 🟡 <span class="ink-dim fw-400">(ટેપ કરી ચેપ્ટર જુઓ)</span>', `<div class="scroll-list-sm">${inProgressTopics.map(t=>dashboardTopicRow(t)).join('')}</div>`) : ''}`,
-     over:`${overdueRevisionList.length ? `<div class="card">     <div class="card-title">ઓવરડ્યુ રિવિઝન ⏰ <span class="ink-dim fw-400">(ટેપ કરી કેલેન્ડરમાં જુઓ)</span></div>
-     <div class="scroll-list-sm">${overdueRevisionList.map(r=>dashboardOverdueRevisionRow(r)).join('')}</div>
-   </div>` : ''}`
-   }, `${priorityList.length ? card('વેઈટેજ પ્રમાણે અગ્રતા 🎯', priorityList.slice(0,5).map(p=>`<div class="item" onclick="navigateToSection('${p.section.id}')"><span>📂 ${esc(p.section.name)} <span class="ink-dim">(${p.section.totalMarks} ગુણ)</span></span><span class="badge badge-warning">${p.remaining} બાકી</span></div>`).join('')) : ''}`)}
-
-  `;
+   ${book}
+   <div class="dl-streak"><span>સતત અભ્યાસ</span><b>${streakInfo.streak} દિવસ</b><em class="${streakInfo.todayDone?'ok':''}">${streakInfo.todayDone?'આજે ✓':'આજે બાકી'}</em></div>
+   <div class="dl-tabs" id="dashTabs"><button class="${dashStatTab==='study'?'on':''}" onclick="dashGoTab(0)">અભ્યાસ</button><button class="${dashStatTab==='mcq'?'on':''}" onclick="dashGoTab(1)">MCQ ટેસ્ટ</button></div>
+   <div id="dashLower">${dashLowerHTML(exam)}</div>`;
 }
 /* --- Study Log form --- */
 function openStudyForm(id, defDate, prefill){
@@ -6974,7 +7029,7 @@ function bookFinish(bid, leaf, dir, target, complete){
   requestAnimationFrame(()=>bookSetAngle(leaf, dir, complete?180:0));
   st.busy = true;
   setTimeout(()=>{
-    if(complete){ st.i = target; bookDotsUpdate(bid); }
+    if(complete){ st.i = target; bookDotsUpdate(bid); if(bid==='hero' && typeof dashHeroChanged==='function') dashHeroChanged(target); }
     bookSetHalves(bid);
     leaf.remove();
     st.busy = false; st.drag = null;
