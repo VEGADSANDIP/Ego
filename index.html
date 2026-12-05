@@ -1205,8 +1205,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION = '2026.12.05-67';
-const APP_BUILT = '2026-12-06T00:10:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.12.05-69';
+const APP_BUILT = '2026-12-06T00:50:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -6476,13 +6476,23 @@ var mapMgr = {on:false, cat:null, edit:null};
 const MG_COL=['59,130,246','34,197,94','249,115,22','139,92,246','236,72,153','234,179,8','20,184,166','239,68,68'];
 function mapMgrOpen(){ closeSheet(); mapMgr = {on:true, cat:null, edit:null}; if(currentTab!=='map') showTab('map'); else renderMain(); mainTop(); }
 function mapMgrBack(){
-  if(mapMgr.edit){ mapMgr.edit = null; }
-  else if(mapMgr.cat){ mapMgr.cat = null; }
+  if(mapMgr.cat){ mapMgr.cat = null; }
   else { mapMgr.on = false; }
   renderMain(); mainTop();
 }
 function mapMgrCat(id){ mapMgr.cat = id; mapMgr.edit = null; renderMain(); mainTop(); }
-function mapMgrEditOpen(id, par){ mapMgr.edit = {id:id||null, par:par||''}; renderMain(); mainTop(); }
+function mapMgrEditOpen(id, par){
+  const all = mapCatsOf(); const c = id ? all.find(x=>x.id===id) : null; if(id && !c) return;
+  mapMgrForm = {id:id||null};
+  const defPar = c ? (c.parentId||'') : (par||'');
+  const ttl = c ? 'વિભાગ એડિટ' : (par ? 'નવો પેટા વિભાગ' : 'નવો મુખ્ય વિભાગ');
+  openSheet(`<h3>${ttl}</h3>
+    <div class="field"><label>વિભાગનું નામ</label><input type="text" id="f_mc_name" value="${c?esc(c.name):''}" placeholder="દા.ત. તળાવ, સરોવર, કુંડ"></div>
+    <div class="field"><label>આઇકન (ઇમોજી)</label><div class="mc-icrow"><input type="text" id="f_mc_icon" maxlength="8" value="${c&&c.icon?esc(c.icon):''}" placeholder="${c?mapCatIco(c):'📍'}"><button class="mp-pc-e" type="button" onclick="document.getElementById('f_mc_icon').value=''" aria-label="આપમેળે">↺</button></div><div class="mc-icgrid">${MC_ICONS.map(x=>`<button type="button" onclick="document.getElementById('f_mc_icon').value='${x}'">${x}</button>`).join('')}</div><div class="ink-dim fs-12" style="margin-top:6px;">ખાલી રાખશો તો નામ પ્રમાણે આપમેળે આઇકન આવશે.</div></div>
+    <input type="hidden" id="f_mc_par" value="${defPar}">
+    <div class="sheet-actions">${c?`<button class="btn btn-danger" onclick="mapMgrDelete('${c.id}')">ડિલીટ</button>`:''}<button class="btn btn-primary btn-block" onclick="mapMgrSave()">સેવ કરો</button></div>`);
+}
+var mapMgrForm = null;
 function mapMgrMove(id, dir){
   const c = (DB.mapCats||[]).find(x=>x.id===id); if(!c) return;
   const sib = mapCatsOf().filter(x=>(x.parentId||'')===(c.parentId||'')); const i = sib.indexOf(c), j = i+dir; if(i<0||j<0||j>=sib.length) return;
@@ -6490,7 +6500,7 @@ function mapMgrMove(id, dir){
   const m = document.getElementById('main'), st = m.scrollTop; renderMain(); m.scrollTop = st;
 }
 function mapMgrSave(){
-  const e = mapMgr.edit; if(!e) return; const id = e.id;
+  const e = mapMgrForm; if(!e) return; const id = e.id;
   const name = val('f_mc_name'); const parentId = (document.getElementById('f_mc_par')||{}).value || '';
   if(!name){ toast('વિભાગનું નામ લખો','error'); return; }
   const ex = getActiveExam(); if(!ex) return;
@@ -6498,7 +6508,7 @@ function mapMgrSave(){
   const icon = (val('f_mc_icon')||'').slice(0,8);
   if(id){ const c=DB.mapCats.find(x=>x.id===id); if(c){ c.name=name; c.icon=icon; if(!mapKids(id).length) c.parentId=parentId; } }
   else { (DB.mapCats=DB.mapCats||[]).push({id:uid(),examId:ex.id,name,parentId,icon}); }
-  save(); mapMgr.edit = null; renderMain(); mainTop(); toast('સેવ થયું');
+  save(); mapMgrForm = null; closeSheet(); const mm = document.getElementById('main'), st0 = mm.scrollTop; renderMain(); mm.scrollTop = st0; toast('સેવ થયું');
 }
 function mapMgrDelete(id){
   const ids = [id].concat(mapKids(id).map(c=>c.id));
@@ -6507,27 +6517,11 @@ function mapMgrDelete(id){
   DB.mapPlaces = (DB.mapPlaces||[]).filter(p=>!ids.includes(p.catId)); DB.mapCats = (DB.mapCats||[]).filter(c=>!ids.includes(c.id));
   if(ids.includes(mapCat)){ mapCat=null; mapSub=null; } if(ids.includes(mapSub)) mapSub=null;
   if(ids.includes(mapMgr.cat)) mapMgr.cat = null;
-  save(); mapMgr.edit = null; renderMain(); mainTop(); toast('ડિલીટ થયું');
+  save(); mapMgrForm = null; closeSheet(); renderMain(); mainTop(); toast('ડિલીટ થયું');
 }
 function mapMgrHTML(){
   const all = mapCatsOf(); const cntOf = id=>(DB.mapPlaces||[]).filter(p=>p.catId===id).length;
   const mv = (c, sib, k)=>`<span class="mg-mv" onclick="event.stopPropagation()"><button class="mp-pc-e" ${k===0?'disabled':''} onclick="mapMgrMove('${c.id}',-1)" aria-label="ઉપર">▲</button><button class="mp-pc-e" ${k===sib.length-1?'disabled':''} onclick="mapMgrMove('${c.id}',1)" aria-label="નીચે">▼</button></span>`;
-  const e = mapMgr.edit;
-  if(e){
-    const c = e.id ? all.find(x=>x.id===e.id) : null;
-    if(e.id && !c){ mapMgr.edit=null; return mapMgrHTML(); }
-    const hasKids = c && mapKids(c.id).length;
-    const mains = all.filter(x=>!x.parentId && x.id!==e.id);
-    const defPar = c ? (c.parentId||'') : (e.par||'');
-    const ttl = c ? 'વિભાગ એડિટ' : (e.par ? 'નવો પેટા વિભાગ' : 'નવો મુખ્ય વિભાગ');
-    return pageTopHTML('mapMgrBack()','') + `<div class="mg-title"><span class="mg-ti" style="background:rgba(59,130,246,.18)">${c?mapCatIco(c):'📁'}</span><h2>${ttl}</h2></div>
-    <div class="card mg-form">
-      <div class="field"><label>વિભાગનું નામ</label><input type="text" id="f_mc_name" value="${c?esc(c.name):''}" placeholder="દા.ત. તળાવ, સરોવર, કુંડ"></div>
-      <div class="field"><label>આઇકન (ઇમોજી)</label><div class="mc-icrow"><input type="text" id="f_mc_icon" maxlength="8" value="${c&&c.icon?esc(c.icon):''}" placeholder="${c?mapCatIco(c):'📍'}"><button class="mp-pc-e" type="button" onclick="document.getElementById('f_mc_icon').value=''" aria-label="આપમેળે">↺</button></div><div class="mc-icgrid">${MC_ICONS.map(x=>`<button type="button" onclick="document.getElementById('f_mc_icon').value='${x}'">${x}</button>`).join('')}</div><div class="ink-dim fs-12" style="margin-top:6px;">ખાલી રાખશો તો નામ પ્રમાણે આપમેળે આઇકન આવશે.</div></div>
-      <div class="field"><label>મુખ્ય વિભાગ</label><select id="f_mc_par" ${hasKids?'disabled':''}><option value="">આ પોતે મુખ્ય વિભાગ છે</option>${mains.map(m=>`<option value="${m.id}" ${m.id===defPar?'selected':''}>${esc(m.name)} ની અંદર (પેટા વિભાગ)</option>`).join('')}</select>${hasKids?'<div class="ink-dim fs-12" style="margin-top:6px;">આમાં પેટા વિભાગ છે, એટલે આ બીજાની અંદર ન મૂકી શકાય.</div>':''}</div>
-      <div class="mg-act">${c?`<button class="btn btn-danger" onclick="mapMgrDelete('${c.id}')">ડિલીટ</button>`:''}<button class="btn btn-primary btn-block" onclick="mapMgrSave()">સેવ કરો</button></div>
-    </div>`;
-  }
   const mains = all.filter(c=>!c.parentId);
   const sub = (m)=>all.filter(x=>x.parentId===m.id);
   const tot = (m)=>cntOf(m.id)+sub(m).reduce((q,x)=>q+cntOf(x.id),0);
@@ -6827,17 +6821,7 @@ function openMapCatManage(){
     <div class="sheet-actions" style="margin-top:12px;"><button class="btn btn-primary btn-block" onclick="mapFromManage=true; openMapCatForm(null)">+ નવો મુખ્ય વિભાગ</button></div>`);
 }
 const MC_ICONS = ['💧','🌊','🏞️','🛕','🕌','⛪','🦁','🐘','🦚','🐅','🌳','⛰️','🏖️','⚓','🏛️','🏰','🏯','🗿','🏺','⭐','🏭','🎓','📚','🎪','🎉','🎭','💃','🎵','🪔','🌾','🧵','🍽️','✈️','🚆','🌉','⛲','🔬','🏥','📋','📍'];
-function openMapCatForm(id, par){
-  const c = id ? (DB.mapCats||[]).find(x=>x.id===id) : null;
-  const hasKids = c && mapKids(c.id).length;
-  const mains = mapCatsOf().filter(x=>!x.parentId && x.id!==id);
-  const defPar = c ? (c.parentId||'') : (par||'');
-  openSheet(`<h3>${c?'વિભાગ એડિટ':(par?'નવો પેટા વિભાગ':'નવો મુખ્ય વિભાગ')}</h3>
-    <div class="field"><label>વિભાગનું નામ</label><input type="text" id="f_mc_name" value="${c?esc(c.name):''}" placeholder="દા.ત. તળાવ, સરોવર, કુંડ"></div>
-    <div class="field"><label>આઇકન (ઇમોજી)</label><div class="mc-icrow"><input type="text" id="f_mc_icon" maxlength="8" value="${c&&c.icon?esc(c.icon):''}" placeholder="${c?mapCatIco(c):'📍'}"><button class="mp-pc-e" type="button" onclick="document.getElementById('f_mc_icon').value=''" aria-label="આપમેળે">↺</button></div><div class="mc-icgrid">${MC_ICONS.map(e=>`<button type="button" onclick="document.getElementById('f_mc_icon').value='${e}'">${e}</button>`).join('')}</div><div class="ink-dim fs-12" style="margin-top:4px;">ખાલી રાખશો તો નામ પ્રમાણે આપમેળે આઇકન આવશે.</div></div>
-    <div class="field"><label>મુખ્ય વિભાગ</label><select id="f_mc_par" ${hasKids?'disabled':''}><option value="">આ પોતે મુખ્ય વિભાગ છે</option>${mains.map(m=>`<option value="${m.id}" ${m.id===defPar?'selected':''}>${esc(m.name)} ની અંદર (પેટા વિભાગ)</option>`).join('')}</select>${hasKids?'<div class="ink-dim fs-12" style="margin-top:4px;">આમાં પેટા વિભાગ છે, એટલે આ બીજાની અંદર ન મૂકી શકાય.</div>':''}</div>
-    <div class="sheet-actions">${c?`<button class="btn btn-danger" onclick="deleteMapCat('${id}')">ડિલીટ</button>`:''}<button class="btn btn-primary btn-block" onclick="saveMapCat(${c?`'${id}'`:'null'})">સેવ કરો</button></div>`);
-}
+function openMapCatForm(id, par){ mapMgrEditOpen(id, par); }
 function saveMapCat(id){
   const name = val('f_mc_name'); const parentId = (document.getElementById('f_mc_par')||{}).value || '';
   if(!name){ toast('વિભાગનું નામ લખો','error'); return; }
