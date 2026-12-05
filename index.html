@@ -1003,6 +1003,32 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 .tr2-b.b-t i{background:rgba(77,163,255,.2);} .tr2-b.b-p i{background:rgba(61,214,140,.18);} .tr2-b.b-c i{background:rgba(255,140,60,.18);}
 .tr2-b.b-r i{background:rgba(179,139,255,.18);} .tr2-b.b-pdf i{background:rgba(255,100,100,.16);} .tr2-b.b-rv i{background:rgba(20,184,166,.18);}
 .tr2-b.b-lk i{background:rgba(64,156,255,.16);}
+
+/* ===== v-58: બેક બટન અને સ્વિચ ===== */
+.tb-round.pg-bk,.tb-round.pg-more{display:inline-flex; align-items:center; justify-content:center; padding:0; line-height:1;}
+.set-sub-head{display:flex; align-items:center; gap:12px; margin:6px 0 14px;}
+.set-sub-head h2{margin:0; font-size:19px; line-height:1.3; min-width:0; word-break:break-word;}
+.set-sub-head .pg-bk{flex:0 0 auto;}
+.switch{width:50px; height:30px; flex:0 0 auto;}
+.switch .slider{background:#48484A !important; border:none;}
+.switch .slider:before{height:24px; width:24px; left:3px; bottom:3px; background:#C7C7CC; box-shadow:0 1px 3px rgba(0,0,0,.35);}
+.switch input:checked + .slider{background:#34C759 !important;}
+.switch input:checked + .slider:before{transform:translateX(20px); background:#fff;}
+:root:not([data-theme="dark"]) .switch .slider{background:#D1D1D6 !important;}
+:root:not([data-theme="dark"]) .switch .slider:before{background:#fff;}
+
+/* ===== v-59: ડાર્ક મોડ સુધારા ===== */
+.drawer-top{display:none;}
+.drawer-panel{padding-top:calc(18px + env(safe-area-inset-top)) !important;}
+.reorder-hint{font-size:12.5px; line-height:1.5; color:var(--ink-dim); background:var(--surface2); border-radius:14px; padding:10px 12px; margin:0 0 10px;}
+.mq-opt.sel{border:1.5px solid #4DA3FF !important; background:rgba(77,163,255,.16) !important; color:var(--ink) !important;}
+.mq-opt.sel .ltr{background:#4DA3FF !important; color:#fff !important;}
+.mq-bar i{background:#4DA3FF !important;}
+.app-banner{background:var(--surface3) !important; color:var(--ink) !important; border:1px solid var(--border); border-radius:20px; padding:10px 12px;}
+.app-banner .btn-primary{background:#4DA3FF !important; color:#fff !important; border:none;}
+.app-banner .btn-secondary{background:var(--surface2) !important; color:var(--ink) !important; border:none;}
+.app-banner.warn{background:#7A3E00 !important; color:#fff !important;} .app-banner.danger{background:#7A1A14 !important; color:#fff !important;}
+:root:not([data-theme="dark"]) .app-banner{background:var(--surface) !important; box-shadow:0 6px 20px rgba(0,0,0,.14);}
 </style>
 </head>
 <body>
@@ -1021,7 +1047,7 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
   <main class="main" id="main"></main>
   <nav class="bottomnav" id="bottomnav"></nav>
 </div>
-<div class="drawer" id="drawer"><div class="drawer-bg" onclick="closeDrawer()"></div><aside class="drawer-panel"><div class="drawer-top"><button class="tb-round" onclick="closeDrawer()" aria-label="બંધ">✕</button></div><div id="drawerBody"></div></aside></div>
+<div class="drawer" id="drawer"><div class="drawer-bg" onclick="closeDrawer()"></div><aside class="drawer-panel"><div class="drawer-top"></div><div id="drawerBody"></div></aside></div>
 
 <div class="sheet-overlay hidden" id="sheetOverlay" onclick="closeSheetOutside(event)">
   <div class="sheet" id="sheet">
@@ -1085,8 +1111,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION = '2026.12.05-57';
-const APP_BUILT = '2026-12-05T14:10:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.12.05-59';
+const APP_BUILT = '2026-12-05T18:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -1206,7 +1232,7 @@ function pageTopHTML(backCode, btnsHTML, crumbHTML){
   return `${(backCode||btnsHTML)?`<div class="pg-top">${backCode?`<div class="pg-back">${backButtonHTML(backCode)}</div>`:''}${btnsHTML?`<div class="pg-btns">${btnsHTML}</div>`:''}</div>`:''}${crumbHTML||''}`;
 }
 function backButtonHTML(onclickCode){
-  return `<button class="tb-round pg-bk" aria-label="પાછા" onclick="${onclickCode}">←</button>`;
+  return `<button class="tb-round pg-bk" aria-label="પાછા" onclick="${onclickCode}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>`;
 }
 let __pgItems = [];
 function pgMoreBtn(items){ __pgItems = items; return `<button class="tb-round pg-more" aria-label="વધુ" onclick="pgMoreOpen()">⋯</button>`; }
@@ -2122,7 +2148,18 @@ function filterListBySearch(inputId, wrapId){
   });
 }
 function filterSectionsList(){ filterListBySearch('sectionSearchInput','sectionsListWrap'); }
-function filterSubjectsList(){ filterListBySearch('subjectSearchInput','subjectsListWrap'); }
+function filterSubjectsList(){ filterListBySearch('subjectSearchInput','subjectsListWrap'); filterListBySearch('subjectSearchInput','sfListWrap'); }
+function sfSortList(arr, key){
+  const mode = getSortPref('subjects', key);
+  if(mode==='default') return arr;
+  if(mode==='name') return [...arr].sort((a,b)=>a.name.localeCompare(b.name,'gu',{numeric:true}));
+  const pctOf = (f)=>{ const t = sfSubjectsDeep(f).reduce((a,x)=>a.concat(subjectTopics(x.id)),[]); return t.length ? t.filter(y=>y.status==='completed').length/t.length : 0; };
+  if(mode==='topics_desc') return [...arr].sort((a,b)=>pctOf(b)-pctOf(a));
+  if(mode==='topics_asc') return [...arr].sort((a,b)=>pctOf(a)-pctOf(b));
+  return arr;
+}
+function reorderHint(label){ return label ? `<div class="reorder-hint">ℹ️ આ પેજ હાલ “${label}” પ્રમાણે ગોઠવાયેલું છે, એટલે ક્રમ બદલાવ પેજ પર ત્યારે દેખાશે જ્યારે ઉપર “ક્રમ પ્રમાણે” પસંદ કરશો.</div>` : ''; }
+function sortLabelOf(level, key){ const m = getSortPref(level, key); if(m==='default') return ''; const o = (SORT_OPTIONS[level]||[]).find(x=>x[0]===m); return o ? o[1] : ''; }
 function filterTopicsList(){ filterListBySearch('topicSearchInput','topicsListWrap'); }
 function progressCardHeader(pct, titleHTML, editOnClick, subHTML){
   return `<div class="fc2-head">
@@ -2218,9 +2255,11 @@ function renderSectionDetail(sectionId){
   const crumb = `<div class="mq-crumb">📁 <a onclick="sfOpen(null)" style="cursor:pointer;${path.length?'text-decoration:underline;':''}">${esc(sec.name)}</a>${path.map((f,i)=>' › '+(i<path.length-1?`<a onclick="sfOpen('${f.id}')" style="cursor:pointer;text-decoration:underline;">${esc(f.name)}</a>`:esc(f.name))).join('')}</div>`;
   const hdr = pageTopHTML(cur ? `sfOpen(${cur.parentId?`'${cur.parentId}'`:'null'})` : "sectionDetailId=null; renderMain();",
      pgMoreBtn([...(sectionSubjects(sec.id).length>1?[['↕️','ક્રમ બદલો',`openSectionSubjectReorder('${sec.id}')`]]:[]),['✅','પસંદ કરો (બતાવો/છુપાવો)','exPickOpen()'],['📁','નવું ફોલ્ડર',`openSFolderForm(null,'${sec.id}')`]]) + `<button class="btn btn-sm btn-primary pg-add" onclick="openSubjectForm(null,'${(getActiveExam()||{}).id||sec.examId}','${sec.id}')">+ વિષય</button>`, crumb);
-  const mid = folders.length ? `<div style="margin-top:6px;">${folders.map(sfFolderCard).join('')}</div>` : '';
-  if(subs.length) return subjectListHTML(subs, sec.id, hdr, mid);
-  return `<div class="hs-sticky hs-mid">${hdr}</div>${mid}${folders.length?'':emptyRow(cur?'આ ફોલ્ડર ખાલી છે':'કોઈ વિષય ઉમેર્યો નથી')}`;
+  const pageKey = sec.id + (subjFolderId ? ':'+subjFolderId : '');
+  const mid = folders.length ? `<div id="sfListWrap" style="margin-top:6px;">${sfSortList(folders, pageKey).map(sfFolderCard).join('')}</div>` : '';
+  if(subs.length) return subjectListHTML(subs, pageKey, hdr, mid);
+  if(folders.length) return `<div class="hs-sticky hs-mid">${hdr}${filterSortToolbarHTML('subjects','subjectSearchInput','filterSubjectsList', pageKey)}</div>${mid}`;
+  return `<div class="hs-sticky hs-mid">${hdr}</div>${emptyRow(cur?'આ ફોલ્ડર ખાલી છે':'કોઈ વિષય ઉમેર્યો નથી')}`;
 }
 function sfFolderOptions(sectionId, selId, excludeId){
   const ban = excludeId ? new Set(sfDescIds(excludeId)) : new Set();
@@ -2338,25 +2377,20 @@ function topicReorderListHTML(subjectId){
 }
 function openTopicReorder(subjectId){
   openSheet(`
-    <h3>ટોપિકનો ક્રમ બદલો</h3>
+    <h3>ટોપિકનો ક્રમ બદલો</h3>${reorderHint(sortLabelOf('topics', subjectId))}
     <div class="scroll-list-sm" id="reorderList">${topicReorderListHTML(subjectId)}</div>
   `);
 }
 function moveSubject(id, dir){
-  const list = DB.subjects;
-  const s = list.find(x=>x.id===id);
-  if(!s) return;
-  const groupIdx = [];
-  list.forEach((x,i)=>{ if(x.examId===s.examId && (x.sectionId||null)===(s.sectionId||null)) groupIdx.push(i); });
-  const pos = groupIdx.findIndex(i=>list[i].id===id);
-  const swapPos = pos + dir;
-  if(swapPos<0 || swapPos>=groupIdx.length) return;
-  const i1 = groupIdx[pos], i2 = groupIdx[swapPos];
-  const tmp = list[i1]; list[i1] = list[i2]; list[i2] = tmp;
+  const s0 = DB.subjects.find(x=>x.id===id); if(!s0) return;
+  const vis = sectionSubjects(s0.sectionId).filter(x=>(x.folderId||null)===(s0.folderId||null));
+  const pos = vis.findIndex(x=>x.id===id), nb = vis[pos+dir]; if(pos<0 || !nb) return;
+  const i1 = DB.subjects.indexOf(s0), i2 = DB.subjects.indexOf(nb);
+  DB.subjects[i1] = nb; DB.subjects[i2] = s0;
   save(); renderMain();
 }
 function sectionSubjectReorderListHTML(sectionId){
-  const subs = sectionSubjects(sectionId);
+  const subs = sectionSubjects(sectionId).filter(x=>(x.folderId||null)===(subjFolderId||null));
   return subs.map((s,i)=>`
       <div class="item cursor-default">
         <span>${esc(s.name)}</span>
@@ -2368,21 +2402,16 @@ function sectionSubjectReorderListHTML(sectionId){
 }
 function openSectionSubjectReorder(sectionId){
   openSheet(`
-    <h3>વિષયોનો ક્રમ બદલો</h3>
+    <h3>વિષયોનો ક્રમ બદલો</h3>${reorderHint(sortLabelOf('subjects', sectionId + (subjFolderId ? ':'+subjFolderId : '')))}
     <div class="scroll-list-sm" id="reorderList">${sectionSubjectReorderListHTML(sectionId)}</div>
   `);
 }
 function moveSection(id, dir){
-  const list = DB.sections;
-  const s = list.find(x=>x.id===id);
-  if(!s) return;
-  const groupIdx = [];
-  list.forEach((x,i)=>{ if(x.examId===s.examId) groupIdx.push(i); });
-  const pos = groupIdx.findIndex(i=>list[i].id===id);
-  const swapPos = pos + dir;
-  if(swapPos<0 || swapPos>=groupIdx.length) return;
-  const i1 = groupIdx[pos], i2 = groupIdx[swapPos];
-  const tmp = list[i1]; list[i1] = list[i2]; list[i2] = tmp;
+  const s0 = DB.sections.find(x=>x.id===id); if(!s0) return;
+  const ex = getActiveExam(); const vis = examSections(ex ? ex.id : s0.examId);
+  const pos = vis.findIndex(x=>x.id===id), nb = vis[pos+dir]; if(pos<0 || !nb) return;
+  const i1 = DB.sections.indexOf(s0), i2 = DB.sections.indexOf(nb);
+  DB.sections[i1] = nb; DB.sections[i2] = s0;
   save(); renderMain();
 }
 function sectionReorderListHTML(examId){
@@ -2398,7 +2427,7 @@ function sectionReorderListHTML(examId){
 }
 function openSectionReorder(examId){
   openSheet(`
-    <h3>વિભાગોનો ક્રમ બદલો</h3>
+    <h3>વિભાગોનો ક્રમ બદલો</h3>${reorderHint(sortLabelOf('sections', null))}
     <div class="scroll-list-sm" id="reorderList">${sectionReorderListHTML(examId)}</div>
   `);
 }
@@ -2487,16 +2516,11 @@ function topicMetaHTML(t){
   return parts.length ? `<div class="tm-wrap">${parts.join('')}</div>` : '';
 }
 function moveTopic(id, dir){
-  const list = DB.topics;
-  const t = list.find(x=>x.id===id);
-  if(!t) return;
-  const groupIdx = [];
-  list.forEach((x,i)=>{ if(x.subjectId===t.subjectId) groupIdx.push(i); });
-  const pos = groupIdx.findIndex(i=>list[i].id===id);
-  const swapPos = pos + dir;
-  if(swapPos<0 || swapPos>=groupIdx.length) return;
-  const i1 = groupIdx[pos], i2 = groupIdx[swapPos];
-  const tmp = list[i1]; list[i1] = list[i2]; list[i2] = tmp;
+  const t0 = DB.topics.find(x=>x.id===id); if(!t0) return;
+  const vis = subjectTopics(t0.subjectId);
+  const pos = vis.findIndex(x=>x.id===id), nb = vis[pos+dir]; if(pos<0 || !nb) return;
+  const i1 = DB.topics.indexOf(t0), i2 = DB.topics.indexOf(nb);
+  DB.topics[i1] = nb; DB.topics[i2] = t0;
   save(); renderMain();
 }
 function cycleTopicStatus(id){
@@ -3481,10 +3505,11 @@ function renderSettings(){
   if(!setPage) return pfHeadHTML() + `<h2>સેટિંગ્સ</h2>
     <div class="card" style="padding:4px 14px;">${SET_ROWS.map(r=>`<div class="set-row" onclick="setOpen('${r[0]}')"><span class="set-ico">${r[1]}</span><span class="set-txt"><b>${r[2]}</b><small>${esc(String(r[3]()))}</small></span><span class="set-arr">›</span></div>`).join('')}
       <div class="set-row" onclick="guard('બધો ડેટા રીસેટ કરવા માટે', resetAllData)"><span class="set-ico">⚠️</span><span class="set-txt"><b style="color:var(--danger);">બધો ડેટા રીસેટ</b><small>કાયમ માટે ભૂંસાય છે</small></span><span class="set-arr">›</span></div></div>`;
-  if(String(setPage).indexOf('notif_')===0){ const sp = NF_PAGES[setPage]||['🔔','નોટિફિકેશન']; return pageTopHTML("setPage='notif'; renderMain();", '', '') + `<h2>${sp[0]} ${sp[1]}</h2>` + setPageBody(setPage); }
+  if(String(setPage).indexOf('notif_')===0){ const sp = NF_PAGES[setPage]||['🔔','નોટિફિકેશન']; return setSubHead("setPage='notif'; renderMain();", `${sp[0]} ${sp[1]}`) + setPageBody(setPage); }
   const row = SET_ROWS.find(r=>r[0]===setPage);
-  return pageTopHTML("setPage=null; renderMain();", '', '') + `<h2>${row?row[1]+' '+row[2]:''}</h2>` + setPageBody(setPage);
+  return setSubHead("setPage=null; renderMain();", row?row[1]+' '+row[2]:'') + setPageBody(setPage);
 }
+function setSubHead(code, title){ return `<div class="set-sub-head">${backButtonHTML(code)}<h2>${title}</h2></div>`; }
 function setPageBody(p){
   if(p==='theme') return card('થીમ', `<div class="item cursor-default"><span>ડાર્ક મોડ</span><label class="switch"><input type="checkbox" ${DB.settings.theme==='dark'?'checked':''} onchange="toggleTheme(this.checked)"><span class="slider"></span></label></div>`);
   if(String(p).indexOf('notif')===0) return nfPageBody(p);
@@ -4374,9 +4399,9 @@ function mqTestCardHTML(t, showPath){
     ${tlTopicChips(t)}
     ${mqRevLineHTML(t)}
     <div class="tr2-acts g4">
-      ${B('b-t','⏱','ટેસ્ટ', `openMqSet('${t.id}','test')`)}
-      ${B('b-p','✍','પ્રેક્ટિસ', `openMqSet('${t.id}','practice')`)}
-      ${B('b-c','🔥','ચેલેન્જ', `openMqSet('${t.id}','survive')`)}
+      ${B('b-t','⏱','ટેસ્ટ', `openMqSet('${t.id}','test')`, (mqModeInfo(t,'test')||{}).n)}
+      ${B('b-p','✍','પ્રેક્ટિસ', `openMqSet('${t.id}','practice')`, (mqModeInfo(t,'practice')||{}).n)}
+      ${B('b-c','🔥','ચેલેન્જ', `openMqSet('${t.id}','survive')`, (mqModeInfo(t,'survive')||{}).n)}
       ${B('b-r','📖','વાંચન', `mqStart('${t.id}','read')`)}
       ${B('b-pdf','📄','PDF', `openMqPdf('${t.id}')`)}
       ${B('b-rv','🔁','રિવિઝન', `openQTestRevisionSheet('${t.id}')`)}
@@ -4883,8 +4908,8 @@ function mqReorderListHTML(){
     <button class="btn btn-sm btn-secondary" ${i===list.length-1?'disabled':''} onclick="mqMoveItem('${x.id}',1)">▼</button></span></div>`).join('');
 }
 function mqReorderOpen(){
-  if(getQSort()!=='manual'){ setQSort('manual'); }
-  openSheet(`<h3>ક્રમ બદલો</h3><div class="scroll-list-sm" id="reorderList">${mqReorderListHTML()}</div>`);
+  const qm = getQSort(); const ql = (MQ_SORTS.find(x=>x[0]===qm)||[])[1];
+  openSheet(`<h3>ક્રમ બદલો</h3>${qm!=='manual'?reorderHint(ql):''}<div class="scroll-list-sm" id="reorderList">${mqReorderListHTML()}</div>`);
 }
 function mqMoveItem(id, dir){
   const {arr, list} = mqSiblingsArr();
