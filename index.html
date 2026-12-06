@@ -1202,7 +1202,7 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
     <div class="lg-sp"></div>
     <button class="lg-btn" id="lgBtn" onclick="loginGoogle()"><svg width="22" height="22" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span id="lgBtnT">Google સાથે આગળ વધો</span></button>
     <div class="lg-err" id="lgErr"></div>
-    <div class="lg-foot">આગળ વધીને તમે તમારા ડેટાનો તમારા જ Google Drive માં બેકઅપ લેવા સંમત થાઓ છો. તમારો ડેટા ફક્ત તમારા ફોન અને તમારા Drive માં રહે છે.</div>
+    <div class="lg-foot">આગળ વધીને તમે તમારા ડેટાનો તમારા જ Google Drive માં બેકઅપ લેવા સંમત થાઓ છો. તમારો ડેટા ફક્ત તમારા ફોન અને તમારા Drive માં રહે છે. <a href="privacy.html" style="color:inherit;text-decoration:underline">ગોપનીયતા નીતિ</a></div>
   </div>
 </div>
 <script>try{ if(!JSON.parse(localStorage.getItem('examPathGd_v1')||'{}').email) document.getElementById('loginGate').classList.add('on'); }catch(e){ document.getElementById('loginGate').classList.add('on'); }</script>
@@ -1273,8 +1273,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION = '2026.12.06-73';
-const APP_BUILT = '2026-12-06T08:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION='2026.12.06-75';
+const APP_BUILT = '2026-12-06T09:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -8193,7 +8193,7 @@ async function gdCachePhoto(url){
   if(!url) return;
   try{ const r = await fetch(url); const b = await r.blob(); const d = await new Promise(function(res, rej){ const f = new FileReader(); f.onload = function(){ res(f.result); }; f.onerror = rej; f.readAsDataURL(b); }); if(d && d.length < 400000){ gdSet({photoData:d}); try{ populateBrand(); }catch(e){} } }catch(e){}
 }
-function loginGateShow(msg){ const g = document.getElementById('loginGate'); if(!g) return; const n = document.getElementById('lgName'); if(n) n.textContent = (DB && DB.settings && DB.settings.brandName) || 'ExamPath'; const e = document.getElementById('lgErr'); if(e) e.textContent = msg||''; g.classList.add('on'); }
+function loginGateShow(msg){ const g = document.getElementById('loginGate'); if(!g) return; const e = document.getElementById('lgErr'); if(e) e.textContent = msg||''; g.classList.add('on'); }
 function loginGateHide(){ const g = document.getElementById('loginGate'); if(g) g.classList.remove('on'); }
 function loginGateCheck(){ if(gdState().email) loginGateHide(); else loginGateShow(); }
 
@@ -8204,6 +8204,11 @@ async function loginGoogle(){
     await gdToken(true);
     if(!gdState().email) throw new Error('noemail');
     gdSet({auto:true});
+    try{
+      const em = gdState().email; const own = localStorage.getItem('examPathOwner') || '';
+      if(own && own !== em){ DB = defaultData(); _dataLocked = false; save(); examDetailId = null; applyTheme(); populateExamSwitcher(); }
+      localStorage.setItem('examPathOwner', em);
+    }catch(e){}
     loginGateHide(); try{ populateBrand(); }catch(e){}
     gdCachePhoto(gdState().picture);
     const nm = (gdState().name||'').split(' ')[0]; renderMain(); toast('સ્વાગત છે'+(nm?', '+nm:'')+' 👋');
@@ -8214,8 +8219,16 @@ async function loginGoogle(){
   }
   btn.disabled = false; if(t) t.textContent = 'Google સાથે આગળ વધો';
 }
-function signOutAsk(){
-  if(!confirm('સાઇન આઉટ કરવું છે?\n\nતમારો ડેટા આ ફોનમાં અને તમારા Drive બેકઅપમાં સલામત રહેશે. ફરી વાપરવા Google લૉગિન કરવું પડશે.')) return;
+async function signOutAsk(){
+  if(!confirm('સાઇન આઉટ કરવું છે?\n\nપહેલા તમારો ડેટા તમારા Drive માં સેવ થશે, પછી આ ફોનમાંથી દૂર થશે (બીજા એકાઉન્ટનો ડેટા ભેળસેળ ન થાય એ માટે). ફરી એ જ Google થી લૉગિન કરશો તો ડેટા પાછો આવી જશે.')) return;
+  if(DB.exams.length || (DB.qtests||[]).length){
+    let ok = false;
+    try{ toast('☁️ Drive માં સેવ કરી રહ્યો છું…'); ok = await gdBackup(true, true, true); }catch(e){}
+    if(!ok && !confirm('Drive માં બેકઅપ થઈ શક્યું નથી (ઇન્ટરનેટ/લૉગિન). છતાં સાઇન આઉટ કરવું? છેલ્લા ફેરફાર ખોવાઈ શકે છે.')) return;
+  }
+  try{ localStorage.removeItem('examPathOwner'); }catch(e){}
+  DB = defaultData(); _dataLocked = false; save(); examDetailId = null; applyTheme(); populateBrand(); populateExamSwitcher();
+  gdSet({last:0, size:0});
   gdDisconnect(true);
 }
 function gdDisconnect(out){
@@ -8356,6 +8369,7 @@ async function init(){
   buildNav();
   populateBrand();
   loginGateCheck();
+  try{ const _e = gdState().email; if(_e && !localStorage.getItem('examPathOwner')) localStorage.setItem('examPathOwner', _e); }catch(e){}
   populateExamSwitcher();
   showTab('dashboard');
   [0,150,500,1200,2500].forEach(ms=>setTimeout(fixDocScroll, ms));
