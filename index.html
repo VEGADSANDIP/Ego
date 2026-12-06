@@ -1176,6 +1176,25 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 .sg-acc{gap:14px !important; justify-content:flex-start !important;}
 .sg-av{width:46px; height:46px; border-radius:50%; background:var(--surface3,var(--surface2)); display:flex; align-items:center; justify-content:center; overflow:hidden; font-weight:800; font-size:18px; flex-shrink:0;} .sg-av img{width:100%; height:100%; object-fit:cover;}
 .sg-who{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;} .sg-who b{font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;} .sg-who small{font-size:13px; color:var(--ink-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+
+/* v-76 settings polish */
+.tb-round.pg-bk,:root:not([data-theme="dark"]) .tb-round.pg-bk{background:var(--surface2) !important; color:var(--ink) !important;}
+.sb-bot{justify-content:flex-start;}
+.pf-av{cursor:pointer;}
+.sg-r.sg-danger .sg-i,.sg-r.sg-danger .sg-t b{color:var(--danger) !important;}
+.sg-r.sg-st{cursor:default;}
+.sg-r.sg-st:active{background:var(--surface);}
+.sg-sw{margin-left:auto; flex-shrink:0; display:flex;}
+.sg-t{flex:1;}
+.sg-val{margin-left:auto; font-size:14.5px; color:var(--ink-dim); text-align:right; max-width:58%; word-break:break-word;}
+.sg-note{font-size:13.5px; line-height:1.75; color:var(--ink-dim); padding:14px 6px 0;}
+.sg-hero{display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; background:var(--surface); border-radius:20px; padding:28px 20px 22px; margin-bottom:14px;}
+.sg-hero .hi{width:68px; height:68px; border-radius:50%; background:var(--surface2); display:flex; align-items:center; justify-content:center; color:var(--ink); margin-bottom:6px;}
+.sg-hero b{font-size:19px; font-weight:600;} .sg-hero small{font-size:14px; color:var(--ink-dim); line-height:1.6;}
+.sg-hero .btn{margin-top:14px;}
+.sg-r input[type=time]{margin-left:auto; padding:8px 10px; border-radius:12px; border:1px solid var(--border); background:var(--surface2); color:var(--ink); font-size:15px; font-family:inherit;}
+.nf-av{background:var(--surface2) !important; padding:0 !important; color:var(--ink);} .nf-av b{background:none !important; display:flex; align-items:center; justify-content:center;} .nf-av.seen{opacity:.6;}
+.ss-top .pg-bk{width:46px; height:46px;}
 </style>
 </head>
 <body>
@@ -1273,8 +1292,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION='2026.12.06-75';
-const APP_BUILT = '2026-12-06T09:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION='2026.12.06-76';
+const APP_BUILT = '2026-12-06T13:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -3672,7 +3691,7 @@ function pfHeadHTML(noBtns){
   try{ const ex0 = getActiveExam(); if(ex0){ const ss = new Set(examSubjects(ex0.id).map(x=>x.id)); done = DB.topics.filter(t=>ss.has(t.subjectId) && t.status==='completed').length; nTests = mqExamTests(ex0.id).length; } }catch(e){}
   const nm = (DB.settings.brandName||'ExamPath');
   return `<div class="pf-head">
-    <div class="pf-av"><div class="pf-in">${DB.settings.photoData?`<img src="${DB.settings.photoData}" alt="">`:'📚'}</div></div>
+    <div class="pf-av"${noBtns?' onclick="closeDrawer(); openBrandForm()"':''}><div class="pf-in">${DB.settings.photoData?`<img src="${DB.settings.photoData}" alt="">`:'📚'}</div></div>
     <div class="pf-stats">
       <div><b>${DB.exams.length}</b><span>પરીક્ષા</span></div>
       <div><b>${done}</b><span>ટોપિક પૂર્ણ</span></div>
@@ -3681,7 +3700,7 @@ function pfHeadHTML(noBtns){
     </div>
   </div>
   <div class="pf-name">${esc(nm)}</div>
-  ${(function(){ const g = gdState(); if(g.email) return `<div class="pf-mail" onclick="setOpen('gdrive')">✉️ ${esc(g.email)}<span class="pf-ok">☁️ ઓટો બેકઅપ ${g.auto?'ચાલુ':'બંધ'}</span></div>`; if(gdClientId()) return `<button class="btn btn-primary btn-block pf-g" onclick="gdConnect()"><b style="font-size:16px;">G</b>&nbsp; Google થી લૉગિન (ઓટો બેકઅપ)</button>`; return ''; })()}
+  ${(function(){ const g = gdState(); if(g.email) return `<div class="pf-mail" onclick="showTab('settings');setOpen('gdrive')">${svgI('mail',16)}<span style="flex:1;min-width:0;">${esc(g.email)}</span></div>`; if(gdClientId()) return `<button class="btn btn-primary btn-block pf-g" onclick="gdConnect()"><b style="font-size:16px;">G</b>&nbsp; Google થી લૉગિન</button>`; return ''; })()}
   ${noBtns?'':`<div class="pf-btns"><button class="btn btn-secondary" onclick="openBrandForm()">પ્રોફાઇલ સંપાદિત કરો</button><button class="btn btn-secondary" onclick="nfOpenInbox()">🔔 નોટિફિકેશન</button></div>`}`;
 }
 const SI = {
@@ -3700,8 +3719,25 @@ const SI = {
   reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>',
   back:'<path d="M19 12H5M12 5l-7 7 7 7"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
-  edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'
+  edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13l3.5 7v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',
+  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+  quiz:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+  finger:'<path d="M12 11a2 2 0 0 0-2 2c0 3-.5 5-1.5 7M12 7a6 6 0 0 0-6 6c0 2 0 3-.5 5M8 4.5A9 9 0 0 1 20 13c0 2 .3 4 1 6M16 12c0 3 0 5-1 8M12 15c0 2-.3 3-1 5"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  check:'<path d="M5 12l5 5L20 7"/>',
+  alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+  flame:'<path d="M12 22c4 0 7-3 7-7 0-3-2-5-3-7-1 2-2 3-3 3 0-3-1-6-4-8 0 4-4 6-4 12 0 4 3 7 7 7z"/>',
+  trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+  down:'<path d="M12 3v12M7 10l5 5 5-5M5 20h14"/>'
 };
+const NF_SVG = {revToday:'reset',revOver:'alert',streak:'flame',noStudy:'book',countdown:'clock',milestone:'trophy',weekly:'chart',qRevToday:'reset',qRevOver:'alert',qIdle:'edit',gdBackup:'cloud',storage:'db',test:'check'};
 function svgI(n, sz){ return `<svg width="${sz||22}" height="${sz||22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SI[n]||''}</svg>`; }
 function setTheme(m){ DB.settings.theme = m; save(); applyTheme(); renderMain(); }
 function setScrHead(leftCode, title, rightHTML){
@@ -3709,7 +3745,7 @@ function setScrHead(leftCode, title, rightHTML){
 }
 function renderSidebar(){
   const dr = document.getElementById('drawerBody'); if(!dr) return;
-  dr.innerHTML = `<div class="sb-wrap"><div class="sb-top">${pfHeadHTML(true)}</div><div class="sb-bot"><button class="sb-round" onclick="showTab('settings')" aria-label="સેટિંગ્સ">${svgI('gear',24)}</button><button class="sb-pill" onclick="closeDrawer(); openBrandForm()">${svgI('edit',18)}<span>પ્રોફાઇલ એડિટ</span></button><button class="sb-round sb-w" onclick="closeDrawer(); nfOpenInbox()" aria-label="નોટિફિકેશન">${svgI('bell',22)}</button></div></div>`;
+  dr.innerHTML = `<div class="sb-wrap"><div class="sb-top">${pfHeadHTML(true)}</div><div class="sb-bot"><button class="sb-round" onclick="showTab('settings')" aria-label="સેટિંગ્સ">${svgI('gear',24)}</button></div></div>`;
 }
 function renderSettings(){
   const row = (ico, name, sub, go, extra)=>`<div class="sg-r" onclick="${go}"><span class="sg-i">${svgI(ico)}</span><span class="sg-t"><b${extra?` style="${extra}"`:''}>${name}</b>${sub?`<small>${esc(String(sub))}</small>`:''}</span></div>`;
@@ -3719,7 +3755,7 @@ function renderSettings(){
     const av = pfPhoto() ? `<img src="${pfPhoto()}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(Array.from((g.name||g.email||nm||'?').trim())[0]||'?').toUpperCase()}</span>`;
     const acct = `<div class="sg-acc" onclick="setOpen('gdrive')"><span class="sg-av">${av}</span><span class="sg-who"><b>${esc(g.name||DB.settings.brandName||'ExamPath')}</b><small>${esc(g.email||'')}</small></span></div>`;
     const tile = (m, lab, cls)=>`<button class="cm-t ${th===m?'on':''}" onclick="setTheme('${m}')"><span class="cm-p ${cls}"><i></i><i></i><u></u></span><span class="cm-l">${lab}</span></button>`;
-    return setScrHead('closeDrawer()','સેટિંગ્સ',`<button class="tb-round ss-b" onclick="setOpen('about')" aria-label="એપ વિશે">${svgI('info',20)}</button>`) + acct +
+    return setScrHead('closeDrawer()','સેટિંગ્સ','') + acct +
      `<div class="sg-lab">એકાઉન્ટ</div><div class="sg">
         ${row('user','પ્રોફાઇલ',DB.settings.brandName||'ExamPath',"openBrandForm()")}
         ${row('bell','નોટિફિકેશન',nfRowSub(),"setOpen('notif')")}
@@ -3734,29 +3770,29 @@ function renderSettings(){
         ${row('info','એપ વિશે','વર્ઝન '+APP_VERSION,"setOpen('about')")}
       </div>
       <div class="sg-lab">દેખાવ</div><div class="sg"><div class="sg-r sg-cm"><div class="sg-h"><span class="sg-i">${svgI('moon')}</span><b>કલર મોડ</b></div><div class="cm-row">${tile('light','લાઇટ','l')}${tile('dark','ડાર્ક','d')}${tile('system','સિસ્ટમ','s')}</div></div></div>
-      <div class="sg" style="margin-top:22px;">${row('out','સાઇન આઉટ','',"signOutAsk()",'color:var(--danger);')}</div>`;
+      <div class="sg" style="margin-top:22px;"><div class="sg-r sg-danger" onclick="signOutAsk()"><span class="sg-i">${svgI('out')}</span><span class="sg-t"><b>સાઇન આઉટ</b></span></div></div>`;
   }
   const inner = String(setPage).indexOf('notif_')===0
-    ? (function(){ const sp = NF_PAGES[setPage]||['🔔','નોટિફિકેશન']; return setSubHead("setPage='notif'; renderMain();", `${sp[0]} ${sp[1]}`) + setPageBody(setPage); })()
-    : (function(){ const rw = SET_ROWS.find(r=>r[0]===setPage); return setSubHead("setPage=null; renderMain();", rw?rw[1]+' '+rw[2]:'') + setPageBody(setPage); })();
+    ? (function(){ const sp = NF_PAGES[setPage]||['','નોટિફિકેશન']; return setSubHead("setPage='notif'; renderMain();", sp[1]) + setPageBody(setPage); })()
+    : (function(){ const rw = SET_ROWS.find(r=>r[0]===setPage); return setSubHead("setPage=null; renderMain();", rw?rw[2]:'') + setPageBody(setPage); })();
   return `<div class="ss-sub">${inner}</div>`;
 }
-function setSubHead(code, title){ return `<div class="set-sub-head">${backButtonHTML(code)}<h2>${title}</h2></div>`; }
+function setSubHead(code, title){ return `<div class="ss-top">${backButtonHTML(code)}</div><h1 class="ss-h">${title}</h1>`; }
 function setPageBody(p){
   if(p==='theme') return card('થીમ', `<div class="item cursor-default"><span>ડાર્ક મોડ</span><label class="switch"><input type="checkbox" ${DB.settings.theme==='dark'?'checked':''} onchange="toggleTheme(this.checked)"><span class="slider"></span></label></div>`);
   if(String(p).indexOf('notif')===0) return nfPageBody(p);
-  if(p==='lock') return card('પાસવર્ડ સુરક્ષા', lockCardHTML()) + `<div class="ink-dim fs-12">પાસવર્ડ એક્સપોર્ટ, ઇમ્પોર્ટ, સાફ-સફાઈ અને રીસેટ વખતે પૂછાય છે.</div>`;
-  if(p==='data') return card('સ્ટોરેજ 💾', storageCardHTML()) + card('📂 ડેટા કેટલી જગ્યા રોકે છે', `<div id="stTree">${stTreeHTML()}</div><div class="ink-dim fs-12 mt-8">ટેપ કરીને અંદર ખોલો. સાઇઝ આશરે (સેવ થતા લખાણ પ્રમાણે) છે.</div>`);
+  if(p==='lock') return lockPageHTML();
+  if(p==='data') return card('સ્ટોરેજ', storageCardHTML()) + card('ડેટા કેટલી જગ્યા રોકે છે', `<div id="stTree">${stTreeHTML()}</div><div class="ink-dim fs-12 mt-8">ટેપ કરીને અંદર ખોલો. સાઇઝ આશરે (સેવ થતા લખાણ પ્રમાણે) છે.</div>`);
   if(p==='gdrive') return gdPageHTML();
   if(p==='appfiles') return dmPageHTML();
   if(p==='share') return shMgrPageHTML();
   if(p==='xport') return xportPageHTML();
-  if(p==='maint') return card('જાળવણી 🧹', `
-     <button class="btn btn-secondary btn-block" style="margin-bottom:8px;" onclick="guard('ઇતિહાસ ટૂંકો કરવા માટે', openCompactSheet)">🧹 જૂનો ઇતિહાસ ટૂંકો કરો ${(DB.settings&&DB.settings.compactOn)?'(✓ ચાલુ)':''}</button>
+  if(p==='maint') return card('સફાઈ', `
+     <button class="btn btn-secondary btn-block" style="margin-bottom:8px;" onclick="guard('ઇતિહાસ ટૂંકો કરવા માટે', openCompactSheet)">જૂનો ઇતિહાસ ટૂંકો કરો ${(DB.settings&&DB.settings.compactOn)?'(✓ ચાલુ)':''}</button>
      <div class="ink-dim fs-12 mb-6">પૂર્ણ થયેલા જૂના રિવિઝન, અભ્યાસ-લોગ અને ટેસ્ટના જૂના પ્રયત્નો ટૂંકા કરે — ફક્ત "કેટલી વાર + છેલ્લી તારીખ" રહે.</div>
-     <button class="btn btn-secondary btn-block" style="margin-bottom:8px;" onclick="guard('જૂનો ડેટા સાફ કરવા માટે', cleanOrphanedData)">🧹 જૂનો છૂટો ડેટા સાફ કરો</button>
-     <div class="ink-dim fs-12">ડિલીટ થયેલા વિષય/ટોપિક સાથે જોડાયેલો, પણ પાછળ રહી ગયેલો ડેટા સાફ કરે — સેફ, બાકી કંઈ અસર નહીં થાય.</div>`) + `<button class="btn btn-danger btn-block" style="margin-top:12px;" onclick="guard('બધો ડેટા રીસેટ કરવા માટે', resetAllData)">⚠️ બધો ડેટા રીસેટ કરો</button>`;
-  if(p==='about') return card('વિશે', `<div class="ink-dim" style="font-size:13px;line-height:1.7;">ExamPath — સંપૂર્ણ ઓફલાઈન સ્ટડી ટ્રેકર.<br>તમામ ડેટા ફક્ત તમારા મોબાઈલમાં (બ્રાઉઝર સ્ટોરેજ) સેવ થાય છે — ક્યાંય ઈન્ટરનેટ પર મોકલવામાં આવતો નથી. નિયમિત બેકઅપ એક્સપોર્ટ કરવાની ભલામણ છે.</div><div class="item cursor-default mt-8"><span>વર્ઝન</span><b>${APP_VERSION}</b></div><div class="item cursor-default"><span>અપડેટ થયેલ</span><b>${esc(fmtBuilt())}</b></div><button class="btn btn-secondary btn-block mt-8" onclick="checkForUpdate(true)">🔄 નવું વર્ઝન તપાસો</button>`);
+     <button class="btn btn-secondary btn-block" style="margin-bottom:8px;" onclick="guard('જૂનો ડેટા સાફ કરવા માટે', cleanOrphanedData)">જૂનો છૂટો ડેટા સાફ કરો</button>
+     <div class="ink-dim fs-12">ડિલીટ થયેલા વિષય/ટોપિક સાથે જોડાયેલો, પણ પાછળ રહી ગયેલો ડેટા સાફ કરે — સેફ, બાકી કંઈ અસર નહીં થાય.</div>`) + `<button class="btn btn-danger btn-block" style="margin-top:12px;" onclick="guard('બધો ડેટા રીસેટ કરવા માટે', resetAllData)">બધો ડેટા રીસેટ કરો</button>`;
+  if(p==='about') return card('વિશે', `<div class="ink-dim" style="font-size:13px;line-height:1.7;">ExamPath — સંપૂર્ણ ઓફલાઈન સ્ટડી ટ્રેકર.<br>તમારો ડેટા તમારા મોબાઈલમાં સેવ થાય છે. તમે બેકઅપ લો ત્યારે જ તે તમારા પોતાના Google Drive ના ખાનગી ફોલ્ડરમાં જાય છે. નિયમિત Drive બેકઅપ લેવાની ભલામણ છે.</div><div class="item cursor-default mt-8"><span>વર્ઝન</span><b>${APP_VERSION}</b></div><div class="item cursor-default"><span>અપડેટ થયેલ</span><b>${esc(fmtBuilt())}</b></div><button class="btn btn-secondary btn-block mt-8" onclick="checkForUpdate(true)">નવું વર્ઝન તપાસો</button>`);
   return '';
 }
 function xportPageHTML(){
@@ -4192,11 +4228,21 @@ async function fpToggle(){
       const id = await fpEnroll();
       const cur = lockGet(); cur.fp = id; localStorage.setItem(LOCK_KEY, JSON.stringify(cur));
       toast('ફિંગરપ્રિન્ટ ચાલુ થયું 👆'); renderMain();
-    }catch(e){ toast('ફિંગરપ્રિન્ટ ચાલુ ન થયું (ફોનમાં ફિંગરપ્રિન્ટ/સ્ક્રીન લોક સેટ છે?)','error'); }
+    }catch(e){ toast('ફિંગરપ્રિન્ટ ચાલુ ન થયું (ફોનમાં ફિંગરપ્રિન્ટ/સ્ક્રીન લોક સેટ છે?)','error'); renderMain(); }
   });
 }
 let _fpOK = false;
 fpSupported().then(v=>{ _fpOK = v; if(v && currentTab==='settings') renderMain(); });
+function lockPageHTML(){
+  if(!lockHasPw()) return `<div class="sg-hero"><span class="hi">${svgI('lock',30)}</span><b>પાસવર્ડ સેટ નથી</b><small>4 કે 6 અંકનો પાસવર્ડ રાખો. ડિલીટ, રીસેટ અને Drive માંથી પાછું લાવતા પહેલાં પૂછાશે.</small><button class="btn btn-primary btn-block" onclick="lockSetupFlow('')">પાસવર્ડ સેટ કરો</button></div>`;
+  const l = lockGet();
+  return `<div class="sg-hero"><span class="hi">${svgI('lock',30)}</span><b>પાસવર્ડ ચાલુ છે</b><small>${l.len?l.len+' અંકનો પાસવર્ડ':'અક્ષરવાળો પાસવર્ડ'}</small></div>
+  <div class="sg">
+    <div class="sg-r" onclick="${lockIsPin()?'lockChangeFlow()':"guard('પાસવર્ડ બદલવા માટે', ()=>lockSetupFlow(''))"}"><span class="sg-i">${svgI('key')}</span><span class="sg-t"><b>${lockIsPin()?'પાસવર્ડ બદલો':'4/6 અંકનો પાસવર્ડ કરો'}</b></span></div>
+    ${(_fpOK && lockIsPin()) ? `<div class="sg-r sg-st"><span class="sg-i">${svgI('finger')}</span><span class="sg-t"><b>ફિંગરપ્રિન્ટ</b><small>પાસવર્ડની જગ્યાએ આંગળીથી ખોલો</small></span><span class="sg-sw">${nfSw(!!l.fp,'fpToggle()')}</span></div>` : ''}
+    <div class="sg-r sg-danger" onclick="lockRemoveSheet()"><span class="sg-i">${svgI('trash')}</span><span class="sg-t"><b>પાસવર્ડ દૂર કરો</b></span></div>
+  </div>`;
+}
 function lockCardHTML(){
   if(!lockHasPw()) return `<div class="item cursor-default"><span>🔓 પાસવર્ડ</span><span class="badge badge-warning">સેટ નથી</span></div>
       <button class="btn btn-primary btn-block mt-8" onclick="lockSetupFlow('')">🔒 પાસવર્ડ સેટ કરો (4 / 6 અંક)</button>`;
@@ -7853,7 +7899,7 @@ function nfCfg(){
 function nfTypeOn(id){ const c = nfCfg(); const t = NF_TYPES.find(x=>x[0]===id); if(!t) return false; return !!c.on && c.mods[t[1]]!==false && c.types[id]!==false; }
 function nfUnread(){ return nfCfg().inbox.filter(x=>!x.seen).length; }
 function nfBadge(){ const el = document.getElementById('tbBellN'); if(!el) return; const n = nfUnread(); el.textContent = n>9 ? '9+' : String(n); el.classList.toggle('on', n>0); }
-function nfRowSub(){ const c = nfCfg(); const n = nfUnread(); return (c.on ? 'ચાલુ' : 'બંધ') + (n ? ' · '+n+' નવી' : '') + ' · સિસ્ટમ: ' + (!('Notification' in window) ? 'સપોર્ટ નથી' : Notification.permission==='granted' ? '✅' : Notification.permission==='denied' ? '🚫' : '⚪'); }
+function nfRowSub(){ const c = nfCfg(); const n = nfUnread(); return (c.on ? 'ચાલુ' : 'બંધ') + (n ? ' · '+n+' નવી' : '') + ' · સિસ્ટમ: ' + (!('Notification' in window) ? 'સપોર્ટ નથી' : Notification.permission==='granted' ? 'ચાલુ' : Notification.permission==='denied' ? 'બ્લોક' : 'બાકી'); }
 function notificationStatusText(){
   if(!('Notification' in window)) return '❌ આ બ્રાઉઝર સપોર્ટ નથી કરતું';
   if(Notification.permission==='granted') return '✅ ચાલુ છે';
@@ -8013,56 +8059,54 @@ function nfTest(){ nfPush('test','✅','ટેસ્ટ નોટિફિકે
 function nfModSummary(m){ const ts = NF_TYPES.filter(t=>t[1]===m); const c = nfCfg(); const on = ts.filter(t=>c.mods[m]!==false && c.types[t[0]]!==false).length; return on+'/'+ts.length+' ચાલુ'; }
 function nfPageBody(p){
   const c = nfCfg();
+  const sw = (title, sub, on, code)=>`<div class="sg-r sg-st"><span class="sg-t"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span><span class="sg-sw">${nfSw(on, code)}</span></div>`;
   if(p==='notif'){
-    const row = (pg, ico, name, sub)=>`<div class="set-row" onclick="setOpen('${pg}')"><span class="set-ico">${ico}</span><span class="set-txt"><b>${name}</b><small>${sub}</small></span><span class="set-arr">›</span></div>`;
+    const row = (pg, ic, name, sub)=>`<div class="sg-r" onclick="setOpen('${pg}')"><span class="sg-i">${svgI(ic)}</span><span class="sg-t"><b>${name}</b><small>${sub}</small></span></div>`;
     const un = nfUnread();
-    return `<div class="card"><div class="item cursor-default"><span><b>બધા નોટિફિકેશન</b><br><span class="ink-dim fs-12">મુખ્ય સ્વિચ — બંધ કરો તો કોઈ નહીં આવે</span></span>${nfSw(c.on, 'nfSetMaster(this.checked)')}</div></div>
-      <div class="card" style="padding:4px 14px;${c.on?'':'opacity:.55;'}">
-        ${row('notif_inbox','📥','ઇનબોક્સ', un ? un+' નવી · કુલ '+c.inbox.length : (c.inbox.length ? 'કુલ '+c.inbox.length+' · બધી વાંચેલી' : 'હજી કોઈ નથી'))}
-        ${row('notif_exam','📚','પરીક્ષા', nfModSummary('exam')+' · રિવિઝન, સ્ટ્રીક, કાઉન્ટડાઉન')}
-        ${row('notif_mq','🧠','MCQ ટેસ્ટ', nfModSummary('mq')+' · ટેસ્ટ રિવિઝન, પ્રેક્ટિસ')}
-        ${row('notif_app','🛠️','એપ', nfModSummary('app')+' · સ્ટોરેજ')}
-        ${row('notif_time','⏰','સમય અને શાંત કલાકો','સવાર '+c.m+' · સાંજ '+c.e+(c.quiet.on?' · શાંત '+c.quiet.from+'–'+c.quiet.to:''))}
-        ${row('notif_perm','⚙️','સ્ટેટસ અને પરવાનગી', (!('Notification' in window)) ? 'સપોર્ટ નથી' : Notification.permission==='granted' ? '✅ ફોન નોટિફિકેશન ચાલુ' : Notification.permission==='denied' ? '🚫 બ્લોક છે' : '⚪ પરવાનગી બાકી')}
+    return `<div class="sg">${sw('બધા નોટિફિકેશન','મુખ્ય સ્વિચ — બંધ કરો તો કોઈ નહીં આવે',c.on,'nfSetMaster(this.checked)')}</div>
+      <div class="sg" style="margin-top:14px;${c.on?'':'opacity:.55;'}">
+        ${row('notif_inbox','inbox','ઇનબોક્સ', un ? un+' નવી · કુલ '+c.inbox.length : (c.inbox.length ? 'કુલ '+c.inbox.length+' · બધી વાંચેલી' : 'હજી કોઈ નથી'))}
+        ${row('notif_exam','book','પરીક્ષા', nfModSummary('exam')+' · રિવિઝન, સ્ટ્રીક, કાઉન્ટડાઉન')}
+        ${row('notif_mq','quiz','MCQ ટેસ્ટ', nfModSummary('mq')+' · ટેસ્ટ રિવિઝન, પ્રેક્ટિસ')}
+        ${row('notif_app','wrench','એપ', nfModSummary('app')+' · સ્ટોરેજ')}
+        ${row('notif_time','clock','સમય અને શાંત કલાકો','સવાર '+c.m+' · સાંજ '+c.e+(c.quiet.on?' · શાંત '+c.quiet.from+'–'+c.quiet.to:''))}
+        ${row('notif_perm','shield','સ્ટેટસ અને પરવાનગી', (!('Notification' in window)) ? 'સપોર્ટ નથી' : Notification.permission==='granted' ? 'ફોન નોટિફિકેશન ચાલુ' : Notification.permission==='denied' ? 'બ્લોક છે' : 'પરવાનગી બાકી')}
       </div>`;
   }
   if(p==='notif_perm'){
     const has = 'Notification' in window;
-    return card('સિસ્ટમ નોટિફિકેશન', `
-      <div class="item cursor-default"><span>સ્ટેટસ</span><b>${notificationStatusText()}</b></div>
-      <div class="ink-dim fs-12 mt-8 mb-6">App ખુલ્લી હોય ત્યારે નોટિફિકેશન ઉપરથી Instagram જેવા બેનર તરીકે આવે છે અને ઇનબોક્સમાં જમા થાય છે (આ માટે પરવાનગી જરૂરી નથી). App બેકગ્રાઉન્ડમાં હોય ત્યારે ફોનના નોટિફિકેશન તરીકે આવે તે માટે પરવાનગી ચાલુ કરો. App સંપૂર્ણ બંધ હોય ત્યારે આવશે નહીં — ખુલે ત્યારે ઇનબોક્સમાં દેખાશે.</div>
-      ${(has && Notification.permission==='default') ? `<button class="btn btn-primary btn-block" onclick="requestNotificationPermission()">🔔 નોટિફિકેશન પરવાનગી આપો</button>` : ''}
-      <button class="btn btn-secondary btn-block" style="margin-top:8px;" onclick="nfTest()">✅ ટેસ્ટ નોટિફિકેશન મોકલો</button>`);
+    return `<div class="sg"><div class="sg-r sg-st"><span class="sg-t"><b>સ્ટેટસ</b></span><span class="sg-val">${esc(notificationStatusText().replace(/[\p{Extended_Pictographic}️]/gu,'').trim())}</span></div></div>
+      <div class="sg-note">App ખુલ્લી હોય ત્યારે નોટિફિકેશન ઉપરથી બેનર તરીકે આવે છે અને ઇનબોક્સમાં જમા થાય છે (આ માટે પરવાનગી જરૂરી નથી). App બેકગ્રાઉન્ડમાં હોય ત્યારે ફોનના નોટિફિકેશન તરીકે આવે તે માટે પરવાનગી ચાલુ કરો. App સંપૂર્ણ બંધ હોય ત્યારે આવશે નહીં — ખુલે ત્યારે ઇનબોક્સમાં દેખાશે.</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px;">
+      ${(has && Notification.permission==='default') ? `<button class="btn btn-primary btn-block" onclick="requestNotificationPermission()">નોટિફિકેશન પરવાનગી આપો</button>` : ''}
+      <button class="btn btn-secondary btn-block" onclick="nfTest()">ટેસ્ટ નોટિફિકેશન મોકલો</button></div>`;
   }
   if(p==='notif_inbox'){
     const L = c.inbox;
-    const top = L.length ? `<div style="display:flex;gap:8px;margin-bottom:6px;"><button class="btn btn-sm btn-secondary flex-1" onclick="nfMarkAll()">✓ બધું વાંચેલું</button><button class="btn btn-sm btn-secondary flex-1" onclick="nfClearAll()">🗑️ બધું સાફ</button></div>` : '';
-    if(!L.length) return emptyState('🔔','કોઈ નોટિફિકેશન નથી','નવી રિવિઝન, સ્ટ્રીક અને સિદ્ધિની સૂચના અહીં જમા થશે');
+    const top = L.length ? `<div style="display:flex;gap:8px;margin-bottom:6px;"><button class="btn btn-sm btn-secondary flex-1" onclick="nfMarkAll()">બધું વાંચેલું</button><button class="btn btn-sm btn-secondary flex-1" onclick="nfClearAll()">બધું સાફ</button></div>` : '';
+    if(!L.length) return `<div class="sg-hero"><span class="hi">${svgI('bell',30)}</span><b>કોઈ નોટિફિકેશન નથી</b><small>નવી રિવિઝન, સ્ટ્રીક અને સિદ્ધિની સૂચના અહીં જમા થશે</small></div>`;
     const dayOf = t=>{ const d = new Date(t - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10); return d; };
     const td = todayStr(); const yd = (()=>{ const d = new Date(td+'T00:00:00'); d.setDate(d.getDate()-1); return toLocalISODate(d); })();
     const groups = {t:[], y:[], o:[]};
     L.forEach(x=>{ const d = dayOf(x.t); (d===td?groups.t:d===yd?groups.y:groups.o).push(x); });
-    const rows = a=>a.map(x=>`<div class="nf-row" onclick="nfGo('${x.id}')"><div class="nf-av ${x.seen?'seen':''}"><b>${x.ico}</b></div><div class="nf-tx"><div class="b"><b>${esc(x.title)}</b> ${esc(x.body)}</div><div class="tm">${nfAgo(x.t)}</div></div>${x.seen?'':'<span class="nf-dot"></span>'}<button class="nf-del" onclick="event.stopPropagation();nfDel('${x.id}')" aria-label="કાઢો">✕</button></div>`).join('');
+    const rows = a=>a.map(x=>`<div class="nf-row" onclick="nfGo('${x.id}')"><div class="nf-av ${x.seen?'seen':''}"><b>${svgI(NF_SVG[x.type]||'bell',22)}</b></div><div class="nf-tx"><div class="b"><b>${esc(x.title)}</b> ${esc(x.body)}</div><div class="tm">${nfAgo(x.t)}</div></div>${x.seen?'':'<span class="nf-dot"></span>'}<button class="nf-del" onclick="event.stopPropagation();nfDel('${x.id}')" aria-label="કાઢો">✕</button></div>`).join('');
     setTimeout(function(){ const cc = nfCfg(); if(cc.inbox.some(x=>!x.seen)){ cc.inbox.forEach(x=>x.seen=true); save(); nfBadge(); } }, 1500);
     return top + (groups.t.length?`<div class="nf-grp">આજે</div>${rows(groups.t)}`:'') + (groups.y.length?`<div class="nf-grp">ગઈકાલે</div>${rows(groups.y)}`:'') + (groups.o.length?`<div class="nf-grp">અગાઉના</div>${rows(groups.o)}`:'');
   }
   if(p==='notif_exam' || p==='notif_mq' || p==='notif_app'){
     const m = p.slice(6); const mi = NF_MODS[m]; const modOn = c.mods[m]!==false;
-    const items = NF_TYPES.filter(t=>t[1]===m).map(t=>`<div class="nf-mod"><span class="set-ico">${t[2]}</span><span class="mid"><b>${t[3]}</b><small>${t[4]}</small></span>${nfSw(c.types[t[0]]!==false, `nfSetType('${t[0]}',this.checked)`)}</div>`).join('');
-    return `<div class="card"><div class="item cursor-default"><span><b>${mi[0]} ${mi[1]} — બધા</b><br><span class="ink-dim fs-12">આખા વિભાગની સ્વિચ</span></span>${nfSw(modOn, `nfSetMod('${m}',this.checked)`)}</div></div>
-      <div class="card" style="padding:4px 14px;${modOn?'':'opacity:.5;pointer-events:none;'}">${items}</div>`;
+    const items = NF_TYPES.filter(t=>t[1]===m).map(t=>`<div class="sg-r sg-st"><span class="sg-i">${svgI(NF_SVG[t[0]]||'bell')}</span><span class="sg-t"><b>${t[3]}</b><small>${t[4]}</small></span><span class="sg-sw">${nfSw(c.types[t[0]]!==false, `nfSetType('${t[0]}',this.checked)`)}</span></div>`).join('');
+    return `<div class="sg">${sw(mi[1]+' — બધા','આખા વિભાગની સ્વિચ',modOn,`nfSetMod('${m}',this.checked)`)}</div>
+      <div class="sg" style="margin-top:14px;${modOn?'':'opacity:.5;pointer-events:none;'}">${items}</div>`;
   }
   if(p==='notif_time'){
-    return card('સમય', `
-      <div class="nf-time"><span><b>સવારનો સમય</b><br><span class="ink-dim fs-12">રિવિઝન, કાઉન્ટડાઉન, સ્ટોરેજ</span></span><input type="time" value="${c.m}" onchange="nfSetTime('m',this.value)"></div>
-      <div class="nf-time"><span><b>સાંજનો સમય</b><br><span class="ink-dim fs-12">સ્ટ્રીક, અભ્યાસ/પ્રેક્ટિસ, સાપ્તાહિક સારાંશ</span></span><input type="time" value="${c.e}" onchange="nfSetTime('e',this.value)"></div>`)
-      + card('શાંત કલાકો 🌙', `
-      <div class="item cursor-default"><span>શાંત કલાકો ચાલુ</span>${nfSw(c.quiet.on, 'nfSetQuiet(this.checked)')}</div>
-      <div style="${c.quiet.on?'':'opacity:.5;pointer-events:none;'}">
-        <div class="nf-time"><span>ક્યારથી</span><input type="time" value="${c.quiet.from}" onchange="nfSetTime('from',this.value)"></div>
-        <div class="nf-time"><span>ક્યાં સુધી</span><input type="time" value="${c.quiet.to}" onchange="nfSetTime('to',this.value)"></div>
-      </div>
-      <div class="ink-dim fs-12 mt-8">આ સમય દરમિયાન કોઈ નોટિફિકેશન નહીં આવે; સમય પૂરો થયે બાકી હોય તે આવશે.</div>`);
+    const tr = (lab, sub, key, v)=>`<div class="sg-r sg-st"><span class="sg-t"><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</span><input type="time" value="${v}" onchange="nfSetTime('${key}',this.value)"></div>`;
+    return `<div class="sg-lab" style="margin-top:4px;">સમય</div>
+      <div class="sg">${tr('સવારનો સમય','રિવિઝન, કાઉન્ટડાઉન, સ્ટોરેજ','m',c.m)}${tr('સાંજનો સમય','સ્ટ્રીક, અભ્યાસ/પ્રેક્ટિસ, સાપ્તાહિક સારાંશ','e',c.e)}</div>
+      <div class="sg-lab">શાંત કલાકો</div>
+      <div class="sg">${sw('શાંત કલાકો ચાલુ','',c.quiet.on,'nfSetQuiet(this.checked)')}</div>
+      <div class="sg" style="margin-top:14px;${c.quiet.on?'':'opacity:.5;pointer-events:none;'}">${tr('ક્યારથી','','from',c.quiet.from)}${tr('ક્યાં સુધી','','to',c.quiet.to)}</div>
+      <div class="sg-note">આ સમય દરમિયાન કોઈ નોટિફિકેશન નહીં આવે; સમય પૂરો થયે બાકી હોય તે આવશે.</div>`;
   }
   return '';
 }
@@ -8072,7 +8116,7 @@ const GD_CLIENT_ID = '976919288019-8i3804niqv7rc5499d3lga9omfmrh7al.apps.googleu
 const GD_SCOPE = 'https://www.googleapis.com/auth/drive.appdata openid email profile';
 const GD_LS = 'examPathGd_v1';
 var gd = {tok:null, exp:0, busy:false, err:'', dirty:true, lastStr:'', need:false, msg:''};
-function gdState(){ try{ const o = JSON.parse(localStorage.getItem(GD_LS)||'{}'); o.auto = true; return o; }catch(e){ return {auto:true}; } }
+function gdState(){ try{ const o = JSON.parse(localStorage.getItem(GD_LS)||'{}'); o.auto = false; return o; }catch(e){ return {auto:false}; } }
 function gdSet(p){ try{ localStorage.setItem(GD_LS, JSON.stringify(Object.assign(gdState(), p))); }catch(e){} }
 function gdClientId(){ return GD_CLIENT_ID; }
 async function gdWho(){
@@ -8087,7 +8131,7 @@ function gdMarkDirty(){ gd.dirty = true; }
 function gdUI(){ if(currentTab==='settings' && (!setPage || setPage==='gdrive')) renderMain(); }
 function gdFmt(ts){ if(!ts) return '—'; try{ return new Date(ts).toLocaleString('en-IN', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}); }catch(e){ return ''; } }
 function gdMB(n){ return (n/1048576).toFixed(2)+' MB'; }
-function gdRowSub(){ const s = gdState(); if(!gdClientId()) return 'સેટઅપ બાકી'; if(!s.hint) return 'જોડાયેલ નથી'; return (s.auto?'ઓટો ચાલુ':'ઓટો બંધ')+' · છેલ્લું: '+gdFmt(s.last); }
+function gdRowSub(){ const s = gdState(); if(!gdClientId()) return 'સેટઅપ બાકી'; if(!s.hint) return 'જોડાયેલ નથી'; return s.last ? 'છેલ્લું બેકઅપ: '+gdFmt(s.last) : 'હજી બેકઅપ લીધું નથી'; }
 function gdLoadLib(){ return new Promise(function(res, rej){
   if(window.google && google.accounts && google.accounts.oauth2) return res();
   const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = function(){ res(); }; s.onerror = function(){ rej(new Error('offline')); }; document.head.appendChild(s);
@@ -8219,13 +8263,25 @@ async function loginGoogle(){
   }
   btn.disabled = false; if(t) t.textContent = 'Google સાથે આગળ વધો';
 }
-async function signOutAsk(){
-  if(!confirm('સાઇન આઉટ કરવું છે?\n\nપહેલા તમારો ડેટા તમારા Drive માં સેવ થશે, પછી આ ફોનમાંથી દૂર થશે (બીજા એકાઉન્ટનો ડેટા ભેળસેળ ન થાય એ માટે). ફરી એ જ Google થી લૉગિન કરશો તો ડેટા પાછો આવી જશે.')) return;
-  if(DB.exams.length || (DB.qtests||[]).length){
+function signOutAsk(){
+  const has = !!(DB.exams.length || (DB.qtests||[]).length); const g = gdState();
+  openSheet(`<h3>સાઇન આઉટ</h3>
+    <div class="ink-dim fs-12 mb-6" style="line-height:1.7;">સાઇન આઉટ કરતાં આ ફોનમાંથી તમારો ડેટા દૂર થશે.${has?` Drive માં છેલ્લું બેકઅપ: <b>${g.last?gdFmt(g.last):'હજી નથી'}</b>. એ જ Google થી ફરી લૉગિન કરશો તો બેકઅપ પાછું આવશે.`:''}</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+      ${has?`<button class="btn btn-primary btn-block" onclick="signOutDo(true)">બેકઅપ લો અને સાઇન આઉટ કરો</button>`:''}
+      <button class="btn btn-danger btn-block" onclick="signOutDo(false)">${has?'બેકઅપ વગર સાઇન આઉટ':'સાઇન આઉટ કરો'}</button>
+      <button class="btn btn-secondary btn-block" onclick="closeSheet()">રદ કરો</button>
+    </div>`);
+}
+async function signOutDo(withBackup){
+  const has = !!(DB.exams.length || (DB.qtests||[]).length);
+  if(has && !withBackup && !confirm('બેકઅપ વગર સાઇન આઉટ કરશો તો છેલ્લા બેકઅપ પછીના ફેરફાર ખોવાઈ જશે. ચોક્કસ સાઇન આઉટ કરવું?')) return;
+  if(has && withBackup){
     let ok = false;
-    try{ toast('☁️ Drive માં સેવ કરી રહ્યો છું…'); ok = await gdBackup(true, true, true); }catch(e){}
-    if(!ok && !confirm('Drive માં બેકઅપ થઈ શક્યું નથી (ઇન્ટરનેટ/લૉગિન). છતાં સાઇન આઉટ કરવું? છેલ્લા ફેરફાર ખોવાઈ શકે છે.')) return;
+    try{ toast('Drive માં સેવ કરી રહ્યો છું…'); ok = await gdBackup(true, true, true); }catch(e){}
+    if(!ok){ toast(gd.err || 'બેકઅપ થઈ શક્યું નથી — ઇન્ટરનેટ/લૉગિન તપાસો', 'error'); return; }
   }
+  closeSheet();
   try{ localStorage.removeItem('examPathOwner'); }catch(e){}
   DB = defaultData(); _dataLocked = false; save(); examDetailId = null; applyTheme(); populateBrand(); populateExamSwitcher();
   gdSet({last:0, size:0});
@@ -8282,18 +8338,15 @@ function gdRestoreDo(id){
 }
 function gdPageHTML(){
   const s = gdState();
-  let h = '';
-  h += card('☁️ સ્ટેટસ', `
-    <div class="item cursor-default"><span>જોડાણ</span><b>${s.hint?'✅ જોડાયેલ':'⚪ જોડાયેલ નથી'}</b></div>
-    ${s.email?`<div class="item cursor-default"><span>Google ઇમેઇલ</span><b style="font-size:12.5px;word-break:break-all;text-align:right;">${esc(s.email)}</b></div>`:''}
-    <div class="item cursor-default"><span>છેલ્લું બેકઅપ</span><b>${s.last? gdFmt(s.last)+' · '+gdMB(s.size||0) : '—'}</b></div>
-    ${gd.busy?'<div class="ink-dim fs-12 mt-8">⏳ કામ ચાલુ છે…</div>':''}
-    ${gd.err?`<div class="fs-12 mt-8" style="color:var(--danger);">${esc(gd.err)}</div>`:''}
-    <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
-      <button class="btn btn-primary btn-block" onclick="gdBackup(true,true)">☁️ હમણાં બેકઅપ લો</button>
-      <button class="btn btn-secondary btn-block" onclick="gdRestoreOpen()">📥 Drive માંથી પાછું લાવો</button>
-    </div>`);
-  h += `<div class="ink-dim fs-12" style="line-height:1.7;padding:2px 4px;">• તમારા ફેરફાર આપમેળે તમારા Google Drive માં સેવ થાય છે (ફક્ત તમને દેખાય તેવા છુપાયેલા એપ-ફોલ્ડરમાં), રોજનું એક બેકઅપ, છેલ્લા 14 દિવસ.<br>• નવા ફોન પર એ જ Google થી લૉગિન કરશો તો ડેટા આપમેળે પાછો આવી જશે.<br>• ડેટા ઊડી જાય તો ઉપરથી "Drive માંથી પાછું લાવો" દબાવો.</div>`;
+  const st = (lab, v)=>`<div class="sg-r sg-st"><span class="sg-t"><b>${lab}</b></span><span class="sg-val">${v}</span></div>`;
+  let h = `<div class="sg">${st('જોડાણ', s.hint?'જોડાયેલ':'જોડાયેલ નથી')}${s.email?st('Google ઇમેઇલ', esc(s.email)):''}${st('છેલ્લું બેકઅપ', s.last? gdFmt(s.last)+' · '+gdMB(s.size||0) : 'હજી નથી')}</div>`;
+  if(gd.busy) h += `<div class="sg-note">કામ ચાલુ છે…</div>`;
+  if(gd.err) h += `<div class="sg-note" style="color:var(--danger);">${esc(gd.err)}</div>`;
+  h += `<div class="sg" style="margin-top:14px;">
+    <div class="sg-r" onclick="gdBackup(true,true)"><span class="sg-i">${svgI('cloud')}</span><span class="sg-t"><b>હમણાં બેકઅપ લો</b><small>તમારા Google Drive માં સેવ થશે</small></span></div>
+    <div class="sg-r" onclick="gdRestoreOpen()"><span class="sg-i">${svgI('down')}</span><span class="sg-t"><b>Drive માંથી પાછું લાવો</b><small>જૂનું બેકઅપ પસંદ કરીને</small></span></div>
+  </div>`;
+  h += `<div class="sg-note">• બેકઅપ આપમેળે થતું નથી — તમે ઇચ્છો ત્યારે ઉપરથી "હમણાં બેકઅપ લો" દબાવો.<br>• સાઇન આઉટ કરતી વખતે પણ બેકઅપ લેવાનો વિકલ્પ મળશે.<br>• બેકઅપ તમારા Drive ના છુપાયેલા એપ-ફોલ્ડરમાં રોજનું એક, છેલ્લા 14 દિવસ સુધી રહે છે.<br>• નવા ફોન પર એ જ Google થી લૉગિન કરશો તો છેલ્લું બેકઅપ આપમેળે પાછું આવશે.</div>`;
   return h;
 }
 document.addEventListener('click', function(){ gdTick(true); }, {passive:true});
@@ -8397,13 +8450,14 @@ if('serviceWorker' in navigator){
 /* v-65: sheet title icon */
 (function(){
   const COL=['59,130,246','34,197,94','249,115,22','139,92,246','236,72,153','234,179,8','20,184,166','239,68,68'];
-  const KW=[['ડિલીટ','🗑️',7],['એડિટ','✏️',0],['વિષય','📘',0],['વિભાગ','📁',5],['ટોપિક','📝',1],['ટેસ્ટ','🧠',3],['પસંદ','✅',1],['પરીક્ષા','🎓',3],['ક્રમ','↕️',6],['રિવિઝન','🔁',3]];
+  const KW=[['સાઇન આઉટ','🚪',7],['ડિલીટ','🗑️',7],['એડિટ','✏️',0],['વિષય','📘',0],['વિભાગ','📁',5],['ટોપિક','📝',1],['ટેસ્ટ','🧠',3],['પસંદ','✅',1],['પરીક્ષા','🎓',3],['ક્રમ','↕️',6],['રિવિઝન','🔁',3]];
   const EM=/[\p{Extended_Pictographic}\uFE0F\u200D]+/u;
   function fix(h){
     if(!h||h.classList.contains('sh-t')) return;
     let t=h.textContent.trim(), ico='', col=0;
     const m=t.match(/^([\p{Extended_Pictographic}\uFE0F\u200D]+)\s*/u), m2=t.match(/\s*([\p{Extended_Pictographic}\uFE0F\u200D]+)$/u);
     if(m){ico=m[1]; t=t.slice(m[0].length);} else if(m2){ico=m2[1]; t=t.slice(0,t.length-m2[0].length);}
+    if(t==='પ્રોફાઈલ'){ h.classList.add('sh-t'); return; }
     for(const k of KW){ if(t.includes(k[0])){ if(!ico) ico=k[1]; col=k[2]; break; } }
     if(!ico){ico='✨'; col=0;}
     h.classList.add('sh-t'); h.innerHTML='<span class="sh-ti" style="background:rgba('+COL[col]+',.18)">'+ico+'</span><span>'+t.replace(/</g,'&lt;')+'</span>';
