@@ -1273,8 +1273,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION = '2026.12.05-71';
-const APP_BUILT = '2026-12-06T02:10:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION = '2026.12.06-73';
+const APP_BUILT = '2026-12-06T08:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -3729,7 +3729,6 @@ function renderSettings(){
       </div>
       <div class="sg-lab">એપ</div><div class="sg">
         ${row('db','ડેટા અને સ્ટોરેજ',(function(){ const u=storageUsage(); return storageMB(u.chars)+' વપરાયું'; })(),"setOpen('data')")}
-        ${row('xport','એક્સપોર્ટ / ઇમ્પોર્ટ','બેકઅપ · પરીક્ષા · ટેસ્ટ · નકશો',"setOpen('xport')")}
         ${row('app','એપનું નામ / આઇકન','ઇન્સ્ટોલ ફાઇલો',"setOpen('appfiles')")}
         ${row('broom','જાળવણી','ઇતિહાસ ટૂંકો, છૂટો ડેટા સાફ',"setOpen('maint')")}
         ${row('info','એપ વિશે','વર્ઝન '+APP_VERSION,"setOpen('about')")}
@@ -8073,9 +8072,9 @@ const GD_CLIENT_ID = '976919288019-8i3804niqv7rc5499d3lga9omfmrh7al.apps.googleu
 const GD_SCOPE = 'https://www.googleapis.com/auth/drive.appdata openid email profile';
 const GD_LS = 'examPathGd_v1';
 var gd = {tok:null, exp:0, busy:false, err:'', dirty:true, lastStr:'', need:false, msg:''};
-function gdState(){ try{ const o = JSON.parse(localStorage.getItem(GD_LS)||'{}'); if(o.auto===undefined) o.auto = true; return o; }catch(e){ return {auto:true}; } }
+function gdState(){ try{ const o = JSON.parse(localStorage.getItem(GD_LS)||'{}'); o.auto = true; return o; }catch(e){ return {auto:true}; } }
 function gdSet(p){ try{ localStorage.setItem(GD_LS, JSON.stringify(Object.assign(gdState(), p))); }catch(e){} }
-function gdClientId(){ try{ const v = localStorage.getItem('examPathGdClient'); if(v) return v; }catch(e){} return GD_CLIENT_ID; }
+function gdClientId(){ return GD_CLIENT_ID; }
 async function gdWho(){
   const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo?_='+Date.now(), {headers:{Authorization:'Bearer '+gd.tok}, cache:'no-store'});
   if(!r.ok) return;
@@ -8177,7 +8176,7 @@ async function gdBackup(interactive, force, quiet){
 function gdTick(tap){
   const s = gdState();
   if(!s.auto || !s.hint || !gdClientId() || !gd.dirty || gd.busy) return;
-  if(Date.now() - (s.last||0) < 10*60000) return;
+  if(Date.now() - (s.last||0) < 2*60000) return;
   if(!navigator.onLine) return;
   const valid = gd.tok && Date.now() < gd.exp-60000;
   if(valid){ gdBackup(false, false); return; }
@@ -8197,19 +8196,21 @@ async function gdCachePhoto(url){
 function loginGateShow(msg){ const g = document.getElementById('loginGate'); if(!g) return; const n = document.getElementById('lgName'); if(n) n.textContent = (DB && DB.settings && DB.settings.brandName) || 'ExamPath'; const e = document.getElementById('lgErr'); if(e) e.textContent = msg||''; g.classList.add('on'); }
 function loginGateHide(){ const g = document.getElementById('loginGate'); if(g) g.classList.remove('on'); }
 function loginGateCheck(){ if(gdState().email) loginGateHide(); else loginGateShow(); }
+
 async function loginGoogle(){
   const btn = document.getElementById('lgBtn'), t = document.getElementById('lgBtnT'), er = document.getElementById('lgErr');
   if(btn.disabled) return; btn.disabled = true; if(t) t.textContent = 'થોડી રાહ જુઓ…'; if(er) er.textContent = '';
   try{
     await gdToken(true);
     if(!gdState().email) throw new Error('noemail');
+    gdSet({auto:true});
     loginGateHide(); try{ populateBrand(); }catch(e){}
     gdCachePhoto(gdState().picture);
     const nm = (gdState().name||'').split(' ')[0]; renderMain(); toast('સ્વાગત છે'+(nm?', '+nm:'')+' 👋');
-    if(!DB.exams.length){ try{ const fl = (await gdList(false)).filter(function(f){ return /^exampath-/.test(f.name); }); if(fl.length) gdRestoreOpen(); }catch(e){} }
+    if(!DB.exams.length && !(DB.qtests||[]).length){ gdAutoRestore(); }
   }catch(e){
     const m = String(e && e.message || e);
-    if(er) er.textContent = m==='noemail' ? 'ઇમેઇલ મળ્યો નથી — ફરી પ્રયત્ન કરો' : (m==='offline' ? 'પહેલી વાર લૉગિન માટે ઇન્ટરનેટ જરૂરી છે' : gdErrText(e));
+    if(er) er.textContent = /access_denied|denied/i.test(m) ? 'Google એ લૉગિન મંજૂર કર્યું નથી. ફરી પ્રયત્ન કરો અને બધી પરવાનગીઓ મંજૂર કરો.' : m==='noemail' ? 'ઇમેઇલ મળ્યો નથી — ફરી પ્રયત્ન કરો' : (m==='offline' ? 'પહેલી વાર લૉગિન માટે ઇન્ટરનેટ જરૂરી છે' : gdErrText(e));
   }
   btn.disabled = false; if(t) t.textContent = 'Google સાથે આગળ વધો';
 }
@@ -8223,6 +8224,20 @@ function gdDisconnect(out){
   try{ populateBrand(); }catch(e){}
   if(currentTab==='settings'){ closeDrawer(); }
   loginGateShow(); toast('સાઇન આઉટ થયા'); renderMain();
+}
+async function gdAutoRestore(){
+  try{
+    const files = (await gdList(false)).filter(function(f){ return /^exampath-\d{4}-\d\d-\d\d\.json$/.test(f.name); });
+    if(!files.length) return;
+    toast('☁️ તમારો ડેટા Drive માંથી લાવી રહ્યો છું…');
+    const r = await gdApi('/drive/v3/files/'+files[0].id+'?alt=media', {});
+    const parsed = JSON.parse(await r.text());
+    if(!parsed || typeof parsed!=='object' || Array.isArray(parsed)) return;
+    DB = normalizeData(parsed); _dataLocked = false;
+    save(); applyTheme(); populateBrand(); populateExamSwitcher(); examDetailId = null;
+    gd.lastStr = ''; gdSet({hint:true, auto:true}); renderMain();
+    toast('✅ ડેટા પાછો આવી ગયો');
+  }catch(e){}
 }
 async function gdRestoreOpen(){
   try{
@@ -8253,31 +8268,24 @@ function gdRestoreDo(id){
   if(DB.exams.length || (DB.qtests||[]).length) guard('Drive માંથી ડેટા પાછો લાવવા માટે', _run); else _run();
 }
 function gdPageHTML(){
-  const s = gdState(), cid = gdClientId();
-  const connected = !!s.hint;
+  const s = gdState();
   let h = '';
   h += card('☁️ સ્ટેટસ', `
-    <div class="item cursor-default"><span>જોડાણ</span><b>${!cid?'⚪ સેટઅપ બાકી':connected?'✅ જોડાયેલ':'⚪ જોડાયેલ નથી'}</b></div>
+    <div class="item cursor-default"><span>જોડાણ</span><b>${s.hint?'✅ જોડાયેલ':'⚪ જોડાયેલ નથી'}</b></div>
     ${s.email?`<div class="item cursor-default"><span>Google ઇમેઇલ</span><b style="font-size:12.5px;word-break:break-all;text-align:right;">${esc(s.email)}</b></div>`:''}
     <div class="item cursor-default"><span>છેલ્લું બેકઅપ</span><b>${s.last? gdFmt(s.last)+' · '+gdMB(s.size||0) : '—'}</b></div>
     ${gd.busy?'<div class="ink-dim fs-12 mt-8">⏳ કામ ચાલુ છે…</div>':''}
     ${gd.err?`<div class="fs-12 mt-8" style="color:var(--danger);">${esc(gd.err)}</div>`:''}
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
-      ${cid ? (connected ? '' : `<button class="btn btn-primary btn-block" onclick="gdConnect()">🔗 Google થી જોડાઓ અને બેકઅપ લો</button>`) : ''}
-      ${cid && connected ? `<button class="btn btn-primary btn-block" onclick="gdBackup(true,true)">☁️ હમણાં બેકઅપ લો</button>` : ''}
-      ${cid ? `<button class="btn btn-secondary btn-block" onclick="gdRestoreOpen()">📥 Drive માંથી પાછું લાવો</button>` : ''}
+      <button class="btn btn-primary btn-block" onclick="gdBackup(true,true)">☁️ હમણાં બેકઅપ લો</button>
+      <button class="btn btn-secondary btn-block" onclick="gdRestoreOpen()">📥 Drive માંથી પાછું લાવો</button>
     </div>`);
-  if(cid && connected) h += card('ઓટો બેકઅપ', `
-    <div class="item cursor-default"><span><b>આપમેળે બેકઅપ</b><br><span class="ink-dim fs-12">ફેરફાર થાય તો દર ~10 મિનિટે (ઇન્ટરનેટ હોય ત્યારે)</span></span>${nfSw(s.auto, 'gdAuto(this.checked)')}</div>
-    <button class="btn btn-secondary btn-block" style="margin-top:8px;" onclick="gdDisconnect()">🔌 જોડાણ બંધ કરો</button>`);
-  h += card('⚙️ Client ID (સામાન્ય રીતે બદલવાની જરૂર નથી)', `<div class="ink-dim fs-12 mb-6">એપમાં Client ID પહેલેથી મૂકેલો છે. લૉગિન વખતે "invalid client" જેવી ભૂલ આવે તો જ સાચો ID અહીં ભરો.</div>
-    <div class="field"><input type="text" id="f_gdcid" value="${esc(cid)}" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off"></div>
-    <button class="btn btn-secondary btn-block" onclick="gdSaveClient()">સેવ કરો</button>`);
-  h += `<div class="ink-dim fs-12" style="line-height:1.7;padding:2px 4px;">• બેકઅપ ફક્ત તમારા Drive ના છુપાયેલા એપ-ફોલ્ડરમાં જાય છે; રોજનું એક (છેલ્લા 14 દિવસ).<br>• ડેટા ઉડી જાય તો: એપ ખોલો → સેટિંગ્સ → Google Drive બેકઅપ → "પાછું લાવો".<br>• ડેટા ખાલી કે ઘણો ઘટી ગયો હોય તો ઓટો બેકઅપ જૂનું બેકઅપ ઓવરરાઇટ નથી કરતું.<br>• ઇન્ટરનેટ વગર એપ સામાન્ય ચાલે છે.</div>`;
+  h += `<div class="ink-dim fs-12" style="line-height:1.7;padding:2px 4px;">• તમારા ફેરફાર આપમેળે તમારા Google Drive માં સેવ થાય છે (ફક્ત તમને દેખાય તેવા છુપાયેલા એપ-ફોલ્ડરમાં), રોજનું એક બેકઅપ, છેલ્લા 14 દિવસ.<br>• નવા ફોન પર એ જ Google થી લૉગિન કરશો તો ડેટા આપમેળે પાછો આવી જશે.<br>• ડેટા ઊડી જાય તો ઉપરથી "Drive માંથી પાછું લાવો" દબાવો.</div>`;
   return h;
 }
 document.addEventListener('click', function(){ gdTick(true); }, {passive:true});
-setInterval(gdTick, 60000);
+setInterval(gdTick, 30000);
+document.addEventListener('visibilitychange', function(){ if(document.hidden) gdTick(false); });
 setTimeout(function(){ try{ if(!DB.exams.length && !(DB.qtests||[]).length && gdClientId()) appBanner('gdrestore', '<span>☁️ ડેટા ખાલી છે. Drive માંથી પાછો લાવશો?</span><button class="btn btn-sm btn-primary" onclick="gdRestoreOpen()">પાછું લાવો</button><button class="btn btn-sm btn-secondary" onclick="bannerClose(\'gdrestore\')">ના</button>'); }catch(e){} }, 3000);
 function initHideOnScroll(){
   const main = document.getElementById('main'); if(!main) return;
