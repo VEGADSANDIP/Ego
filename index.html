@@ -1195,6 +1195,16 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 .sg-r input[type=time]{margin-left:auto; padding:8px 10px; border-radius:12px; border:1px solid var(--border); background:var(--surface2); color:var(--ink); font-size:15px; font-family:inherit;}
 .nf-av{background:var(--surface2) !important; padding:0 !important; color:var(--ink);} .nf-av b{background:none !important; display:flex; align-items:center; justify-content:center;} .nf-av.seen{opacity:.6;}
 .ss-top .pg-bk{width:46px; height:46px;}
+
+/* v-77 common look: nav, bell, back, more */
+.navbtn[data-tab] .navicon{background:transparent !important; color:var(--ink-dim) !important;}
+.navbtn.active[data-tab] .navicon{background:var(--surface3,var(--surface2)) !important; color:var(--ink) !important;}
+.navbtn[data-tab] .navicon svg{stroke-width:1.8 !important;}
+[data-theme="dark"] .navbtn[data-tab],[data-theme="dark"] .navbtn.active[data-tab]{color:var(--ink-dim);}
+.tb-bell,:root:not([data-theme="dark"]) .tb-bell{background:var(--surface2) !important; color:var(--ink) !important;}
+.tb-round.pg-more,:root:not([data-theme="dark"]) .tb-round.pg-more{background:var(--surface2) !important; color:var(--ink) !important;}
+.mp-nav .tb-round.pg-bk{width:40px; height:40px;}
+.nf-sh-foot{margin-top:12px;}
 </style>
 </head>
 <body>
@@ -1292,8 +1302,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION='2026.12.06-76';
-const APP_BUILT = '2026-12-06T13:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION='2026.12.06-77';
+const APP_BUILT = '2026-12-06T14:30:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -1839,7 +1849,7 @@ function openSheet(html, locked){
   document.body.style.overflow='hidden';
 }
 function closeSheet(){
-  sheetLocked = false;
+  sheetLocked = false; _nfSheet = false;
   document.getElementById('sheetOverlay').classList.add('hidden');
   document.body.style.overflow='';
 }
@@ -3741,7 +3751,7 @@ const NF_SVG = {revToday:'reset',revOver:'alert',streak:'flame',noStudy:'book',c
 function svgI(n, sz){ return `<svg width="${sz||22}" height="${sz||22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SI[n]||''}</svg>`; }
 function setTheme(m){ DB.settings.theme = m; save(); applyTheme(); renderMain(); }
 function setScrHead(leftCode, title, rightHTML){
-  return `<div class="ss-top"><button class="tb-round ss-b" onclick="${leftCode}" aria-label="પાછા">${svgI('back',20)}</button>${rightHTML||''}</div><h1 class="ss-h">${title}</h1>`;
+  return `<div class="ss-top">${backButtonHTML(leftCode)}${rightHTML||''}</div><h1 class="ss-h">${title}</h1>`;
 }
 function renderSidebar(){
   const dr = document.getElementById('drawerBody'); if(!dr) return;
@@ -6800,7 +6810,7 @@ function renderGujMap(){
     svgInner = sp.filter(p=>!p.sel).map(p=>p.html).join('') + sp.filter(p=>p.sel).map(p=>p.html).join('') + `<g>${sl}</g>`;
   }
   const talTitle = mapTal==='__none' ? 'તાલુકો નક્કી નથી' : mapTal;
-  const back = `<button class="mp-back" onclick="mapUp()" aria-label="પાછા">‹</button>`;
+  const back = backButtonHTML('mapUp()');
   let selLine = '';
   if(mapSt==='__IN') selLine = `<div class="mp-crumb"><div class="mp-crumb-t"><b>🇮🇳 ભારત</b></div></div>`;
   else if(mapSt==='Gujarat') selLine = `<div class="mp-crumb">${back}<div class="mp-crumb-t"><span onclick="mapShowIndia()">ભારત</span> › ${mapDist?`<span onclick="mapHome()">ગુજરાત</span> › ${mapTal?`<span onclick="mapTalClear()">${esc(mapDistName(mapDist))}</span> › <b>${esc(talTitle)}</b>`:`<b>${esc(mapDistName(mapDist))}</b>`}`:`<b>ગુજરાત</b>`}</div></div>`;
@@ -7943,7 +7953,8 @@ function nfPush(type, ico, title, body, go, force){
   save(); nfBadge();
   if(document.visibilityState==='visible' || force){ nfPop(it); }
   if(document.visibilityState!=='visible' || force){ showAppNotification(ico+' '+title, body, type); }
-  if(setPage==='notif_inbox' && currentTab==='settings') renderMain();
+  if(_nfSheet && !document.getElementById('sheetOverlay').classList.contains('hidden')) nfRefresh();
+  else if(setPage==='notif_inbox' && currentTab==='settings') renderMain();
 }
 function nfAgo(ts){
   const m = Math.floor((Date.now()-ts)/60000);
@@ -7955,6 +7966,7 @@ function nfAgo(ts){
 }
 function nfGo(id){
   const c = nfCfg(); const it = c.inbox.find(x=>x.id===id);
+  if(_nfSheet){ closeSheet(); _nfSheet = false; }
   if(it){ it.seen = true; save(); nfBadge(); }
   document.querySelectorAll('.nf-pop').forEach(el=>{ if(el.dataset.id===id) el.remove(); });
   const f = it && NF_GO[it.go]; if(f){ try{ f(); }catch(e){} } else if(it && !it.go){ nfOpenInbox(); }
@@ -7977,7 +7989,12 @@ function nfPop(it){
   el.addEventListener('touchend', function(e){ const t=e.changedTouches[0]; const dx=t.clientX-sx, dy=t.clientY-sy; el.style.transition=''; if(dy<-30||Math.abs(dx)>70){ kill(); return; } el.style.transform=''; el.style.opacity=''; arm(); }, {passive:true});
   el.onclick = function(){ if(moved) return; kill(); nfGo(it.id); };
 }
-function nfOpenInbox(){ showTab('settings'); setPage = 'notif_inbox'; renderMain(); }
+var _nfSheet = false;
+function nfSheetHTML(){
+  return `<h3>નોટિફિકેશન</h3>${nfPageBody('notif_inbox')}<div class="sg nf-sh-foot"><div class="sg-r" onclick="closeSheet(); showTab('settings'); setPage='notif'; renderMain();"><span class="sg-i">${svgI('gear')}</span><span class="sg-t"><b>નોટિફિકેશન સેટિંગ</b></span></div></div>`;
+}
+function nfOpenInbox(){ _nfSheet = true; openSheet(nfSheetHTML()); }
+function nfRefresh(){ if(_nfSheet && !document.getElementById('sheetOverlay').classList.contains('hidden')){ const c = document.getElementById('sheetContent'); const st = c.scrollTop; c.innerHTML = nfSheetHTML(); c.scrollTop = st; } else renderMain(); }
 
 /* ---- સમય નિયમો ---- */
 function nfNowMin(){ const d = new Date(); return d.getHours()*60 + d.getMinutes(); }
@@ -8052,9 +8069,9 @@ function nfSetMod(m, v){ nfCfg().mods[m] = !!v; save(); renderMain(); }
 function nfSetType(id, v){ nfCfg().types[id] = !!v; save(); }
 function nfSetTime(k, v){ const c = nfCfg(); if(!v) return; if(k==='m'||k==='e') c[k] = v; else c.quiet[k] = v; save(); }
 function nfSetQuiet(v){ nfCfg().quiet.on = !!v; save(); renderMain(); }
-function nfMarkAll(){ nfCfg().inbox.forEach(x=>x.seen = true); save(); nfBadge(); renderMain(); }
-function nfClearAll(){ nfCfg().inbox = []; save(); nfBadge(); renderMain(); }
-function nfDel(id){ const c = nfCfg(); c.inbox = c.inbox.filter(x=>x.id!==id); save(); nfBadge(); renderMain(); }
+function nfMarkAll(){ nfCfg().inbox.forEach(x=>x.seen = true); save(); nfBadge(); nfRefresh(); }
+function nfClearAll(){ nfCfg().inbox = []; save(); nfBadge(); nfRefresh(); }
+function nfDel(id){ const c = nfCfg(); c.inbox = c.inbox.filter(x=>x.id!==id); save(); nfBadge(); nfRefresh(); }
 function nfTest(){ nfPush('test','✅','ટેસ્ટ નોટિફિકેશન','આ એક ટેસ્ટ નોટિફિકેશન છે — આવું જ દેખાશે','', true); }
 function nfModSummary(m){ const ts = NF_TYPES.filter(t=>t[1]===m); const c = nfCfg(); const on = ts.filter(t=>c.mods[m]!==false && c.types[t[0]]!==false).length; return on+'/'+ts.length+' ચાલુ'; }
 function nfPageBody(p){
@@ -8447,22 +8464,15 @@ if('serviceWorker' in navigator){
   window[n] = function(){ const a = arguments, t = this; guard('ડિલીટ કરવા માટે', ()=>o.apply(t, a)); };
 });
 
-/* v-65: sheet title icon */
+/* v-77: sheet title — ફક્ત લખાણ, આઇકન નહીં */
 (function(){
-  const COL=['59,130,246','34,197,94','249,115,22','139,92,246','236,72,153','234,179,8','20,184,166','239,68,68'];
-  const KW=[['સાઇન આઉટ','🚪',7],['ડિલીટ','🗑️',7],['એડિટ','✏️',0],['વિષય','📘',0],['વિભાગ','📁',5],['ટોપિક','📝',1],['ટેસ્ટ','🧠',3],['પસંદ','✅',1],['પરીક્ષા','🎓',3],['ક્રમ','↕️',6],['રિવિઝન','🔁',3]];
-  const EM=/[\p{Extended_Pictographic}\uFE0F\u200D]+/u;
   function fix(h){
     if(!h||h.classList.contains('sh-t')) return;
-    let t=h.textContent.trim(), ico='', col=0;
-    const m=t.match(/^([\p{Extended_Pictographic}\uFE0F\u200D]+)\s*/u), m2=t.match(/\s*([\p{Extended_Pictographic}\uFE0F\u200D]+)$/u);
-    if(m){ico=m[1]; t=t.slice(m[0].length);} else if(m2){ico=m2[1]; t=t.slice(0,t.length-m2[0].length);}
-    if(t==='પ્રોફાઈલ'){ h.classList.add('sh-t'); return; }
-    for(const k of KW){ if(t.includes(k[0])){ if(!ico) ico=k[1]; col=k[2]; break; } }
-    if(!ico){ico='✨'; col=0;}
-    h.classList.add('sh-t'); h.innerHTML='<span class="sh-ti" style="background:rgba('+COL[col]+',.18)">'+ico+'</span><span>'+t.replace(/</g,'&lt;')+'</span>';
+    let t=h.textContent.trim();
+    t=t.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u,'').replace(/[\p{Extended_Pictographic}\uFE0F\u200D\s]+$/u,'');
+    h.classList.add('sh-t'); h.textContent=t;
   }
-  function run(){ const c=document.getElementById('sheetContent'); if(!c) return; const h=c.querySelector('h3, .sheet-title'); if(h && !h.closest('.sheet-actions')) fix(h); }
+  function run(){ const c=document.getElementById('sheetContent'); if(!c) return; const h=c.querySelector('h3, .sheet-title'); if(h && !h.closest('.sheet-actions') && !h.children.length) fix(h); }
   document.addEventListener('DOMContentLoaded',()=>{ const c=document.getElementById('sheetContent'); if(c) new MutationObserver(run).observe(c,{childList:true,subtree:true}); });
 })();
 </script>
