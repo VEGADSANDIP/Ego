@@ -1225,6 +1225,17 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 .tr2-b i,.tr2-b.b-t i,.tr2-b.b-p i,.tr2-b.b-c i,.tr2-b.b-r i,.tr2-b.b-pdf i,.tr2-b.b-rv i,.tr2-b.b-lk i,.tr2-b.b-edit i,.tr2-b.b-sub i,.tr2-b.b-rev i,.tr2-b.b-test i,.tr2-b.b-new i{background:var(--surface2) !important; color:var(--ink) !important;}
 .tr2-b i svg{width:22px; height:22px;}
 .drawer{z-index:100;}
+
+/* ડીપ સર્ચ પરિણામ */
+.ds-hide{display:none !important;}
+.ds-hint{font-size:12px;color:var(--ink-dim);margin:6px 4px 8px;}
+.ds-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:none;border-radius:16px;padding:11px 12px;margin:0 0 8px;font-family:inherit;cursor:pointer;}
+.ds-ic{width:36px;height:36px;border-radius:12px;background:var(--surface2);display:grid;place-items:center;flex:none;font-style:normal;}
+.ds-tx{flex:1;min-width:0;display:block;}
+.ds-tx b{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere;}
+.ds-tx small{display:block;color:var(--ink-dim);font-size:12px;margin-top:2px;overflow-wrap:anywhere;}
+.ds-ty{font-style:normal;font-size:11px;color:var(--ink-dim);background:var(--surface2);padding:3px 9px;border-radius:999px;flex:none;}
+.ds-row mark{background:rgba(255,255,255,.22);color:inherit;border-radius:4px;padding:0 1px;}
 </style>
 </head>
 <body>
@@ -1322,8 +1333,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION='2026.12.07-83';
-const APP_BUILT = '2026-12-07T17:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION='2026.12.07-85';
+const APP_BUILT = '2026-12-07T19:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -2379,8 +2390,69 @@ function filterListBySearch(inputId, wrapId){
     el.style.display = (!q || (el.dataset.search||'').includes(q)) ? '' : 'none';
   });
 }
-function filterSectionsList(){ filterListBySearch('sectionSearchInput','sectionsListWrap'); }
-function filterSubjectsList(){ filterListBySearch('subjectSearchInput','subjectsListWrap'); filterListBySearch('subjectSearchInput','sfListWrap'); }
+/* ===================== ડીપ સર્ચ (એક કોમન — અભ્યાસ અને MCQ બંને) ===================== */
+function dsMatch(name, q){ const n = (name||'').toLowerCase(); return q.split(/\s+/).filter(Boolean).every(w=>n.includes(w)); }
+function dsHL(name, q){
+  const w = q.split(/\s+/).filter(Boolean)[0]; const i = w ? name.toLowerCase().indexOf(w) : -1;
+  if(i<0) return esc(name);
+  return esc(name.slice(0,i)) + '<mark>' + esc(name.slice(i, i+w.length)) + '</mark>' + esc(name.slice(i+w.length));
+}
+const DS_TYPES = {'વિભાગ':['folder',0], 'ફોલ્ડર':['folder',1], 'વિષય':['book',2], 'ટોપિક':['list',3], 'ટેસ્ટ':['quiz',3]};
+function dsRun(inputId, getData){
+  const inp = document.getElementById(inputId); if(!inp) return;
+  const head = inp.closest('.hs-sticky'); if(!head) return;
+  const q = inp.value.trim().toLowerCase();
+  let box = document.getElementById('dsRes');
+  if(!q){
+    if(box) box.remove();
+    for(let n=head.nextElementSibling; n; n=n.nextElementSibling) n.classList.remove('ds-hide');
+    return;
+  }
+  if(!box){ box = document.createElement('div'); box.id = 'dsRes'; head.after(box); }
+  for(let n=head.nextElementSibling; n; n=n.nextElementSibling) if(n!==box) n.classList.add('ds-hide');
+  const d = getData();
+  const res = d.items.filter(x=>dsMatch(x.name, q)).sort((a,b)=>DS_TYPES[a.type][1]-DS_TYPES[b.type][1]);
+  const shown = res.slice(0, 80);
+  box.innerHTML = `<div class="ds-hint">“${esc(d.scope)}” ની અંદર · ${res.length} પરિણામ</div>`
+    + (shown.length ? shown.map(x=>`<button class="ds-row" onclick="${x.go}"><i class="ds-ic">${svgI(DS_TYPES[x.type][0],18)}</i><span class="ds-tx"><b>${dsHL(x.name, q)}</b>${x.path.length?`<small>${x.path.map(esc).join(' › ')}</small>`:''}</span><em class="ds-ty">${x.type}</em></button>`).join('') : emptyRow('કંઈ મળ્યું નથી'))
+    + (res.length>shown.length ? `<div class="ds-hint">પહેલા ${shown.length} બતાવ્યા — શબ્દ વધુ લખીને ઘટાડો</div>` : '');
+}
+function dsStudyItems(){
+  const ex = getActiveExam(); const items = [];
+  if(!ex) return {scope:'', items};
+  const secs = sectionDetailId ? DB.sections.filter(x=>x.id===sectionDetailId) : examSections(ex.id);
+  const scopeF = (sectionDetailId && subjFolderId) ? new Set(sfDescIds(subjFolderId)) : null;
+  const addSubj = (s, base)=>{
+    items.push({type:'વિષય', name:s.name, path:base, go:`navigateToSubjectTopics('${s.id}',null)`});
+    subjectTopics(s.id).forEach(t=>items.push({type:'ટોપિક', name:t.name, path:[...base, s.name], go:`navigateToSubjectTopics('${s.id}','${t.id}')`}));
+  };
+  secs.forEach(sec=>{
+    if(!sectionDetailId) items.push({type:'વિભાગ', name:sec.name, path:[], go:`navigateToSection('${sec.id}')`});
+    sfAll().filter(f=>f.sectionId===sec.id && !stHiddenFolder(ex.id, f) && (!scopeF || (scopeF.has(f.id) && f.id!==subjFolderId))).forEach(f=>{
+      items.push({type:'ફોલ્ડર', name:f.name, path:[sec.name, ...sfPath(f.id).slice(0,-1).map(x=>x.name)], go:`dsGoFolder('${f.id}')`}); });
+    DB.subjects.filter(s=>s.sectionId===sec.id && !stHiddenSubj(ex.id, s) && (!scopeF || scopeF.has(s.folderId))).forEach(s=>{
+      addSubj(s, [sec.name, ...(s.folderId ? sfPath(s.folderId).map(x=>x.name) : [])]); });
+  });
+  if(!sectionDetailId) DB.subjects.filter(s=>s.examId===ex.id && !s.sectionId && !stHiddenSubj(ex.id, s)).forEach(s=>addSubj(s, []));
+  const cur = subjFolderId ? sfAll().find(x=>x.id===subjFolderId) : null;
+  const sec = sectionDetailId ? DB.sections.find(x=>x.id===sectionDetailId) : null;
+  return {scope: cur ? cur.name : (sec ? sec.name : ex.name), items};
+}
+function dsGoFolder(id){
+  const f = sfAll().find(x=>x.id===id); if(!f) return;
+  topicDetailId = null; sectionDetailId = f.sectionId; subjFolderId = f.id; showTab('exams'); mainTop();
+}
+function dsMqItems(){
+  const ex = mqExamId(); const items = [];
+  let folders = mqExamFolders(ex), tests = mqExamTests(ex);
+  if(mqFolderId){ const ids = new Set(mqCollectFolderIds(mqFolderId)); folders = folders.filter(f=>ids.has(f.id) && f.id!==mqFolderId); tests = tests.filter(t=>ids.has(t.folderId)); }
+  folders.forEach(f=>items.push({type: !f.parentId ? 'વિભાગ' : (f.kind==='subject' ? 'વિષય' : 'ફોલ્ડર'), name:f.name, path:mqFolderPath(f.id).slice(0,-1), go:`mqOpenFolder('${f.id}')`}));
+  tests.forEach(t=>items.push({type:'ટેસ્ટ', name:t.name, path:mqFolderPath(t.folderId), go:`mqGoToTest('${t.id}')`}));
+  const cur = DB.qfolders.find(f=>f.id===mqFolderId);
+  return {scope: cur ? cur.name : 'બધા વિભાગ', items};
+}
+function filterSectionsList(){ dsRun('sectionSearchInput', dsStudyItems); }
+function filterSubjectsList(){ dsRun('subjectSearchInput', dsStudyItems); }
 function sfSortList(arr, key){
   const mode = getSortPref('subjects', key);
   const ixs=(l)=>[...l].sort((a,b)=>sfAll().indexOf(a)-sfAll().indexOf(b));
@@ -4642,12 +4714,7 @@ const MQ_SORTS = [['manual','ક્રમ પ્રમાણે'],['name','ન�
 function mqSortKey(){ return mqFolderId || 'root'; }
 function getQSort(){ const m = DB.settings && DB.settings.qSortBy; return (m && m[mqSortKey()]) || 'manual'; }
 function setQSort(v){ DB.settings.qSortBy = DB.settings.qSortBy || {}; DB.settings.qSortBy[mqSortKey()] = v; save(); renderMain(); }
-function mqSearchInput(v){
-  mqQuery = v;
-  const wrap = document.getElementById('mqListWrap'); if(!wrap) return;
-  wrap.innerHTML = mqListHTML();
-  bookSetFinal(wrap);
-}
+function mqSearchInput(v){ dsRun('mqSearchInput', dsMqItems); }
 function mqEarliestDue(testIds){
   const set = new Set(testIds);
   const d = (DB.qrevs||[]).filter(r=>set.has(r.testId) && r.status==='pending').map(r=>r.dueDate).sort();
@@ -5187,30 +5254,22 @@ function mqPickGo(id, mode){
   else openMqSet(id, mode);
 }
 function mqListHTML(){
-  const q = (mqQuery||'').trim().toLowerCase();
   const mode = getQSort();
-  let folders, tests;
-  if(q){
-    folders = mqExamFolders(mqExamId()).filter(f=>f.name.toLowerCase().includes(q));
-    tests = mqExamTests(mqExamId()).filter(t=>(t.name.toLowerCase().includes(q) || mqFolderPath(t.folderId).join(' ').toLowerCase().includes(q)));
-  } else {
-    folders = mqFolders(mqFolderId); tests = mqTests(mqFolderId);
-  }
+  let folders = mqFolders(mqFolderId), tests = mqTests(mqFolderId);
   folders = folders.map(f=>({f, k:mqFolderInfo(f)})).sort((a,b)=>mqCmp(mode,a.k,b.k)).map(x=>x.f);
   tests = tests.map(t=>({t, k:mqTestInfo(t)})).sort((a,b)=>mqCmp(mode,a.k,b.k)).map(x=>x.t);
   if(!folders.length && !tests.length){
-    if(q) return emptyRow('કોઈ ટેસ્ટ કે ફોલ્ડર મળ્યું નથી');
     const cur = DB.qfolders.find(f=>f.id===mqFolderId);
     if(!cur) return emptyState('🧠','કોઈ MCQ ટેસ્ટ નથી','પહેલાં વિભાગ બનાવો → ફોલ્ડર → વિષય → પછી ટેસ્ટ ઉમેરો','+ વિભાગ ઉમેરો',"openQFolderForm(null,'section')");
     if(mqIsSubj(cur)) return emptyState('📘','આ વિષય ખાલી છે','PDF માંથી કોપી કરેલા પ્રશ્નો પેસ્ટ કરો','+ ટેસ્ટ ઉમેરો','openQTestForm(null)');
     return emptyState('📁','આ ફોલ્ડર ખાલી છે','ફોલ્ડર કે વિષય ઉમેરો (ટેસ્ટ વિષયની અંદર જ ઉમેરાય)','+ વિષય ઉમેરો',"openQFolderForm(null,'subject')");
   }
-  const topLvl = !mqFolderId && !q;
+  const topLvl = !mqFolderId;
   if(topLvl) return `<div class="subject-list">${folders.map(f=>mqFolderBookHTML(f)).join('')}</div>`;
   const fo = folders.filter(f=>!mqIsSubj(f)), su = folders.filter(f=>mqIsSubj(f));
   return (fo.length ? `<div style="margin-top:6px;">${fo.map(f=>mqFolderBookHTML(f)).join('')}</div>` : '')
     + (su.length ? `<div class="subject-list" id="mqSubjWrap">${su.map(f=>mqFolderBookHTML(f)).join('')}</div>` : '')
-    + tests.map(t=>mqTestCardHTML(t, !!q)).join('');
+    + tests.map(t=>mqTestCardHTML(t, false)).join('');
 }
 function renderMockQuiz(seg){
   const exam = getActiveExam();
@@ -5219,7 +5278,7 @@ function renderMockQuiz(seg){
   const path = mqFolderPath(mqFolderId);
   const cur_sort = getQSort();
   const toolbar = `<div class="flex-gap-6 mb-6">
-    <input type="text" class="fs-search" id="mqSearchInput" value="${esc(mqQuery)}" placeholder="🔍 શોધો..." oninput="mqSearchInput(this.value)">
+    <input type="text" class="fs-search" id="mqSearchInput" value="" placeholder="🔍 શોધો..." oninput="mqSearchInput(this.value)">
     ${sortBtnHTML(MQ_SORTS, cur_sort, v=>setQSort(v))}</div>`;
   const nSib = cur ? (mqIsSubj(cur) ? mqTests(cur.id).length : mqFolders(cur.id).length) : mqFolders(null).length;
   const mItems = [...(nSib>1?[['↕️','ક્રમ બદલો','mqReorderOpen()']]:[]), ['✅','પસંદ કરો (બતાવો/છુપાવો)','mqPickOpen()'], ['📋','AI પ્રોમ્પ્ટ (ટેસ્ટ બનાવવા)','aiPromptOpen()']];
@@ -8484,9 +8543,6 @@ function gdPageHTML(){
   h += `<div class="sg-note">• બેકઅપ આપમેળે થતું નથી — તમે ઇચ્છો ત્યારે ઉપરથી "હમણાં બેકઅપ લો" દબાવો.<br>• સાઇન આઉટ કરતી વખતે પણ બેકઅપ લેવાનો વિકલ્પ મળશે.<br>• બેકઅપ તમારા Drive ના છુપાયેલા એપ-ફોલ્ડરમાં રોજનું એક, છેલ્લા 14 દિવસ સુધી રહે છે.<br>• નવા ફોન પર એ જ Google થી લૉગિન કરશો તો છેલ્લું બેકઅપ આપમેળે પાછું આવશે.</div>`;
   return h;
 }
-document.addEventListener('click', function(){ gdTick(true); }, {passive:true});
-setInterval(gdTick, 30000);
-document.addEventListener('visibilitychange', function(){ if(document.hidden) gdTick(false); });
 setTimeout(function(){ try{ if(!DB.exams.length && !(DB.qtests||[]).length && gdClientId()) appBanner('gdrestore', '<span>☁️ ડેટા ખાલી છે. Drive માંથી પાછો લાવશો?</span><button class="btn btn-sm btn-primary" onclick="gdRestoreOpen()">પાછું લાવો</button><button class="btn btn-sm btn-secondary" onclick="bannerClose(\'gdrestore\')">ના</button>'); }catch(e){} }, 3000);
 function initHideOnScroll(){
   const main = document.getElementById('main'); if(!main) return;
@@ -8564,10 +8620,7 @@ async function init(){
   nfBadge(); checkNotifications();
   setInterval(checkNotifications, 60000);
   try{ storageCheck(JSON.stringify(DB).length); refreshStorageEstimate(); }catch(e){}
-  setTimeout(()=>checkForUpdate(false), 4000);
   if(DB.settings.compactOn){ try{ compactHistory(); save(); }catch(e){} } else setTimeout(compactStartupPrompt, 2500);
-  setInterval(()=>checkForUpdate(false), 30*60*1000);
-  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkForUpdate(false); });
 }
 window.addEventListener('DOMContentLoaded', init);
 if('serviceWorker' in navigator){
