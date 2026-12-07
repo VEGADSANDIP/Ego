@@ -1215,6 +1215,16 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 .sort-rd{margin-left:auto; flex:none; width:22px; height:22px; border-radius:50%; border:2px solid var(--ink-dim); box-sizing:border-box; position:relative;}
 .sort-rd.on{border-color:var(--ink);} .sort-rd.on::after{content:''; position:absolute; inset:3px; border-radius:50%; background:var(--ink);}
 .tm-c.tm-nx{color:var(--ink);} .tm-c.tm-nx.od{color:var(--danger); background:color-mix(in srgb, var(--danger) 14%, var(--surface2));}
+
+/* v-80 topic meta stacked, settings avatar head */
+.tm-wrap{flex-direction:column; align-items:flex-start; gap:8px;}
+.tm-c{max-width:100%;}
+.ss-top .tb-av{width:46px; height:46px; padding:0; overflow:hidden;}
+
+/* v-81 action icons: સાદા સફેદ લાઇન આઇકન (ટોપિક + ટેસ્ટ કાર્ડ), drawer above settings */
+.tr2-b i,.tr2-b.b-t i,.tr2-b.b-p i,.tr2-b.b-c i,.tr2-b.b-r i,.tr2-b.b-pdf i,.tr2-b.b-rv i,.tr2-b.b-lk i,.tr2-b.b-edit i,.tr2-b.b-sub i,.tr2-b.b-rev i,.tr2-b.b-test i,.tr2-b.b-new i{background:var(--surface2) !important; color:var(--ink) !important;}
+.tr2-b i svg{width:22px; height:22px;}
+.drawer{z-index:100;}
 </style>
 </head>
 <body>
@@ -1312,8 +1322,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION='2026.12.06-79';
-const APP_BUILT = '2026-12-06T17:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION='2026.12.07-81';
+const APP_BUILT = '2026-12-07T15:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -1437,6 +1447,8 @@ function backButtonHTML(onclickCode){
 }
 let __pgItems = [];
 function pgMoreBtn(items){ __pgItems = items; return `<button class="tb-round pg-more" aria-label="વધુ" onclick="pgMoreOpen()">⋯</button>`; }
+const ACT_ICO = {'b-edit':'edit','b-sub':'list','b-rev':'reset','b-test':'quiz','b-new':'plusbox','b-t':'clock','b-p':'edit','b-c':'flame','b-r':'book','b-pdf':'file','b-rv':'reset','b-lk':'link'};
+function actIconHTML(cls, fallback){ return ACT_ICO[cls] ? svgI(ACT_ICO[cls], 22) : (fallback||''); }
 const PGI = {'🗂':'folder','📥':'down','📄':'file','❓':'help','↕️':'updown','✅':'checkc','📁':'folder','📋':'list','✏️':'edit'};
 function editBtnHTML(code){ return `<button class="fc2-e" aria-label="એડિટ" onclick="event.stopPropagation(); ${code}">${svgI('edit',15)}</button>`; }
 /* ફિલ્ટર/ક્રમ — નીચેથી ખુલતી શીટ (પરીક્ષા અને ટેસ્ટ બંને માટે એક જ) */
@@ -2723,7 +2735,7 @@ function topicRow(t){
   const stL = t.status==='completed' ? 'પૂર્ણ' : (t.status==='studying' ? 'ચાલુ' : 'બાકી');
   const highlight = (highlightTopicId===t.id) ? ' row-highlight' : '';
   const nSub = subtopicsForTopic(t.id).length, nTest = tlTestsOfTopic(t.id).length;
-  const B = (cls, ico, label, code, n)=>`<button class="tr2-b ${cls}" onclick="${code}"><i>${ico}${n?`<em>${n}</em>`:''}</i><span>${label}</span></button>`;
+  const B = (cls, ico, label, code, n)=>`<button class="tr2-b ${cls}" onclick="${code}"><i>${actIconHTML(cls, ico)}${n?`<em>${n}</em>`:''}</i><span>${label}</span></button>`;
   return `<div class="card topic-row tr2${highlight}" data-search="${esc(t.name.toLowerCase())}" id="topic-${t.id}">
     <div class="tr2-head">
       <span class="topic-name tr2-name">${esc(t.name)}</span>
@@ -3775,12 +3787,18 @@ const SI = {
   folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   list:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
   chevd:'<path d="M6 9l6 6 6-6"/>',
+  plusbox:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>'
 };
 const NF_SVG = {revToday:'reset',revOver:'alert',streak:'flame',noStudy:'book',countdown:'clock',milestone:'trophy',weekly:'chart',qRevToday:'reset',qRevOver:'alert',qIdle:'edit',gdBackup:'cloud',storage:'db',test:'check'};
 function svgI(n, sz){ return `<svg width="${sz||22}" height="${sz||22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SI[n]||''}</svg>`; }
 function setTheme(m){ DB.settings.theme = m; save(); applyTheme(); renderMain(); }
+function setAvHead(title){
+  const ph = pfPhoto();
+  return `<div class="ss-top"><button class="tb-round tb-av" onclick="openSidebar()" aria-label="પ્રોફાઇલ"><span class="brand-avatar">${ph?`<img src="${ph}" alt="photo" referrerpolicy="no-referrer">`:'<span class="av-in">📚</span>'}</span></button></div><h1 class="ss-h">${title}</h1>`;
+}
 function setScrHead(leftCode, title, rightHTML){
   return `<div class="ss-top">${backButtonHTML(leftCode)}${rightHTML||''}</div><h1 class="ss-h">${title}</h1>`;
 }
@@ -3796,7 +3814,7 @@ function renderSettings(){
     const av = pfPhoto() ? `<img src="${pfPhoto()}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(Array.from((g.name||g.email||nm||'?').trim())[0]||'?').toUpperCase()}</span>`;
     const acct = `<div class="sg-acc" onclick="setOpen('gdrive')"><span class="sg-av">${av}</span><span class="sg-who"><b>${esc(g.name||DB.settings.brandName||'ExamPath')}</b><small>${esc(g.email||'')}</small></span></div>`;
     const tile = (m, lab, cls)=>`<button class="cm-t ${th===m?'on':''}" onclick="setTheme('${m}')"><span class="cm-p ${cls}"><i></i><i></i><u></u></span><span class="cm-l">${lab}</span></button>`;
-    return setScrHead('closeDrawer()','સેટિંગ્સ','') + acct +
+    return setAvHead('સેટિંગ્સ') + acct +
      `<div class="sg-lab">એકાઉન્ટ</div><div class="sg">
         ${row('user','પ્રોફાઇલ',DB.settings.brandName||'ExamPath',"openBrandForm()")}
         ${row('bell','નોટિફિકેશન',nfRowSub(),"setOpen('notif')")}
@@ -4700,7 +4718,7 @@ function mqTestCardHTML(t, showPath){
   const path = showPath ? mqFolderPath(t.folderId).join(' › ') : '';
   const hl = (highlightQTestId===t.id) ? ' row-highlight' : '';
   const nl = (t.topicIds||[]).length;
-  const B = (cls, ico, label, code, n)=>`<button class="tr2-b ${cls}" onclick="${code}"><i>${ico}${n?`<em>${n}</em>`:''}</i><span>${label}</span></button>`;
+  const B = (cls, ico, label, code, n)=>`<button class="tr2-b ${cls}" onclick="${code}"><i>${actIconHTML(cls, ico)}${n?`<em>${n}</em>`:''}</i><span>${label}</span></button>`;
   const ov = mqOverall(t);
   const chips = [`<span>❓ ${t.questions.length} પ્રશ્નો</span>`];
   if(ov.times) chips.push(`<span class="ch-total">🧠 કુલ ${ov.times} વાર${ov.pct!=null?` · ${ov.pct}%`:''}</span>`);
