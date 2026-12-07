@@ -1312,8 +1312,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION='2026.12.06-78';
-const APP_BUILT = '2026-12-06T16:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION='2026.12.06-79';
+const APP_BUILT = '2026-12-06T17:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -5204,7 +5204,7 @@ function renderMockQuiz(seg){
     <input type="text" class="fs-search" id="mqSearchInput" value="${esc(mqQuery)}" placeholder="🔍 શોધો..." oninput="mqSearchInput(this.value)">
     ${sortBtnHTML(MQ_SORTS, cur_sort, v=>setQSort(v))}</div>`;
   const nSib = cur ? (mqIsSubj(cur) ? mqTests(cur.id).length : mqFolders(cur.id).length) : mqFolders(null).length;
-  const mItems = [...(nSib>1?[['↕️','ક્રમ બદલો','mqReorderOpen()']]:[]), ['✅','પસંદ કરો (બતાવો/છુપાવો)','mqPickOpen()']];
+  const mItems = [...(nSib>1?[['↕️','ક્રમ બદલો','mqReorderOpen()']]:[]), ['✅','પસંદ કરો (બતાવો/છુપાવો)','mqPickOpen()'], ['📋','AI પ્રોમ્પ્ટ (ટેસ્ટ બનાવવા)','aiPromptOpen()']];
   if(cur && !mqIsSubj(cur)) mItems.push(['📁','નવું ફોલ્ડર',"openQFolderForm(null,'folder')"]);
   const addBtn = !cur ? `<button class="btn btn-sm btn-primary pg-add" onclick="openQFolderForm(null,'section')">+ વિભાગ</button>`
     : (mqIsSubj(cur) ? `<button class="btn btn-sm btn-primary pg-add" onclick="openQTestForm(null)">+ ટેસ્ટ</button>`
@@ -5315,6 +5315,88 @@ function deleteQFolderReal(id){
 }
 
 /* ---- ટેસ્ટ ઉમેરો / એડિટ ---- */
+
+/* ===================== AI પ્રોમ્પ્ટ (MCQ ટેસ્ટ બનાવવા) ===================== */
+const AIP_KINDS = {
+  gen:['સામાન્ય જ્ઞાન / વિજ્ઞાન / ઇતિહાસ', 'આ વિષયમાં: વ્યક્તિ, સ્થળ, વર્ષ-તારીખ, શોધ/સંશોધક, સ્થાપના, આંકડા, યાદી ક્રમ, વ્યાખ્યા, કારણ-પરિણામ જેવા પરીક્ષામાં પૂછાય તેવા તથ્યો પર પ્રશ્નો બનાવો. વર્ષ/આંકડાના વિકલ્પો એક જ પ્રકારના અને નજીક-નજીકના રાખો.'],
+  math:['ગણિત / રીઝનીંગ', 'આ વિષયમાં: પેજમાં આપેલા સૂત્ર, રીત અને ઉદાહરણ પર આધારિત ગણતરીના/તર્કના પ્રશ્નો બનાવો (સંખ્યાઓ બદલીને નવા ઉદાહરણ બનાવી શકાય, પણ રીત પેજની જ હોવી જોઈએ). દરેક ગણતરી બે વાર ચકાસો. આંકડાના વિકલ્પો સરખા એકમમાં અને નજીક-નજીકના રાખો. સૂત્ર ફક્ત યાદ કરવાનું હોય તો પણ પ્રશ્ન બનાવો.'],
+  gram:['વ્યાકરણ (ગુજરાતી / અંગ્રેજી)', 'આ વિષયમાં: નિયમ, વ્યાખ્યા અને પેજમાં આપેલા ઉદાહરણ-શબ્દો પર પ્રશ્નો બનાવો. ઉદાહરણમાં ફક્ત પેજમાંના શબ્દો/વાક્યો વાપરો. સાચા જવાબ માટે એક જ નિયમ લાગુ પડવો જોઈએ, બે અર્થઘટન શક્ય હોય તેવો પ્રશ્ન ન બનાવો.'],
+  tech:['કંડક્ટર / મોટર વાહન / ટેકનિકલ', 'આ વિષયમાં: નિયમ, કલમ/ધારા નંબર, દંડ-રકમ, સમય-મર્યાદા, ફોર્મ/દસ્તાવેજના નામ, ટિકિટ-ભાડા-ETM-ડ્યુટીની પ્રક્રિયા, પૂરા નામ (Full form) અને ક્રમબદ્ધ પગલાં પર પ્રશ્નો બનાવો. કલમ નંબર, રકમ અને દિવસ/મહિના જેવા આંકડા પેજ મુજબ બરાબર લખો.']
+};
+var __aipKind = 'gen';
+function aiPromptText(kind, name){
+  const k = AIP_KINDS[kind] || AIP_KINDS.gen;
+  return [
+'તમે ગુજરાત Class 3 સરકારી નોકરીની પરીક્ષાઓ (GSSSB, પોલીસ, કંડક્ટર વગેરે) માટેના નિષ્ણાત MCQ પ્રશ્નપત્ર બનાવનાર છો. હું વાંચેલા ટોપિકના રિવિઝન માટે ક્વિઝ બનાવું છું. હું ટોપિકના પેજનો ફોટો (અથવા ટેક્સ્ટ) આપીશ. ફક્ત તેના પરથી MCQ ક્વિઝ બનાવો.',
+'',
+'વિષયનો પ્રકાર: ' + k[0],
+'',
+'નિયમો:',
+'',
+'1. ભાષા ગુજરાતી રાખો. સરકારી/અંગ્રેજી શબ્દો (GSRTC, ETM, GPS, RTO વગેરે) જેમ છે તેમ રાખો.',
+'',
+'2. ફક્ત પરીક્ષામાં પૂછાવાની શક્યતા હોય તેવા મુદ્દા પર પ્રશ્ન બનાવો: નામ, આંકડા, તારીખ/વર્ષ, કલમ/નંબર, યાદી અને ક્રમ, વ્યાખ્યા, નિયમ, પૂરા નામ, તફાવત, સૂત્ર-રીત. દરેક પ્રશ્ન એવો હોવો જોઈએ કે તેનો એક જ સ્પષ્ટ અને પેજ સાથે મેળ ખાતો સાચો જવાબ હોય.',
+'',
+'3. આ બાબતો પર પ્રશ્ન ન બનાવો: સામાન્ય સમજૂતી કે પ્રસ્તાવના, પ્રેરણાદાયી/ભરતીના લખાણ, ઉદાહરણની વાર્તા, ચિત્રોના કેપ્શન, પેજ નંબર, ખાલી ફોર્મ લાઈનો, હાથથી લખેલી અસ્પષ્ટ નોંધ, અને જ્યાં સાચો જવાબ તર્કથી નક્કી ન થઈ શકે કે બે જવાબ શક્ય હોય.',
+'',
+'4. પ્રશ્નોની સંખ્યા પરીક્ષાલાયક મુદ્દાઓની સંખ્યા પર રાખો: ઓછા મુદ્દા હોય તો 5 થી 10, મધ્યમ પેજ માટે 10 થી 20, ઘણી વિગત/આંકડા/યાદી/કોષ્ટક હોય તો 20 થી 35. ફક્ત સંખ્યા પૂરી કરવા માટે નકામા પ્રશ્ન ન ઉમેરો. એક જ મુદ્દા પર બે પ્રશ્ન ન રાખો.',
+'',
+'5. પ્રશ્નમાં "ફોટામાં", "પેજ મુજબ", "ઉપર આપેલ" જેવા શબ્દો ન વાપરો. દરેક પ્રશ્ન એકલો વાંચતાં પણ સંપૂર્ણ સમજાય તેવો રાખો. વિવિધતા માટે સીધા પ્રશ્ન ઉપરાંત "નીચેનામાંથી કયું સાચું/ખોટું છે?" પ્રકારના પ્રશ્ન પણ રાખો.',
+'',
+'6. પ્રશ્ન કે વિકલ્પોમાં કોઈ હિન્ટ ન આપો. સાચો જવાબ પ્રશ્નના શબ્દો, વિકલ્પની લંબાઈ, કૌંસ કે વધારાની વિગત, અથવા શબ્દરચના પરથી ખબર ન પડવો જોઈએ. ચારેય વિકલ્પો સરખી લંબાઈ, સરખા પ્રકાર અને સરખી શૈલીના રાખો. "બધા સાચા", "એકેય નહીં", "A અને B બંને" જેવા વિકલ્પ ન રાખો.',
+'જેમ કે',
+' Q: ગુજરાતનું પ્રથમ સરોવર કયું છે?',
+' (A) સહસ્ત્રલિંગ સરોવર (B) કાંકરિયા સરોવર',
+' (C) નળ સરોવર (D) સુદર્શન સરોવર (જૂનાગઢ)  -- આમાં D માં કૌંસ છે એટલે hint મળે છે, આવું ન કરવું',
+'',
+'7. ખોટા વિકલ્પો (distractor) માનવા લાયક રાખો: શક્ય હોય ત્યાં પેજમાં જ આવેલા બીજા નામ/આંકડા/મુદ્દા ખોટા વિકલ્પ તરીકે વાપરો, જેથી ગૂંચવણ થાય પણ અતાર્કિક ન લાગે. પેજમાં ન હોય તેવો કોઈ નવો તથ્ય સાચા જવાબ તરીકે ન મૂકો.',
+'',
+'8. સાચો જવાબ A, B, C, D માં સરખી રીતે ફેરવીને મૂકો. એક જ અક્ષર સતત 2 થી વધુ વાર ન આવે.',
+'',
+'9. ' + k[1],
+'',
+'10. ફક્ત ફોટા/ટેક્સ્ટમાં આપેલી માહિતી પરથી પ્રશ્નો બનાવો. તમારી પોતાની માહિતી ઉમેરશો નહીં. ફોટામાં કોઈ આંકડો કે શબ્દ અસ્પષ્ટ હોય તો તેનો પ્રશ્ન ન બનાવો.',
+'',
+'11. આઉટપુટ આપતાં પહેલાં દરેક પ્રશ્નનો જવાબ પેજ સાથે બે વાર ચકાસો. જેની ખાતરી ન હોય તે પ્રશ્ન કાઢી નાખો. પ્રશ્ન નંબર 1 થી છેલ્લા સુધી ક્રમશઃ રાખો, કોઈ નંબર ન ચૂકાય. જવાબ ચાવીમાં જેટલા પ્રશ્નો હોય તેટલા જ જવાબ હોવા જોઈએ.',
+'',
+'12. આઉટપુટ ફક્ત નીચેના 3 ભાગમાં આપો, દરેક ભાગ અલગ કોડ બ્લોકમાં. પ્રસ્તાવના, નોંધ, સમજૂતી, ચકાસણીની વિગત કે બીજું કોઈ લખાણ ન લખો.',
+'',
+'આઉટપુટ ફોર્મેટ:',
+'',
+'ટેસ્ટનું નામ:',
+'(કોડ બ્લોકમાં ફક્ત ટેસ્ટનું નામ)',
+'',
+'પ્રશ્નો:',
+'(કોડ બ્લોકમાં આ ફોર્મેટમાં)',
+'1) પ્રશ્ન...',
+'(A) ... (B) ...',
+'(C) ... (D) ...',
+'2) પ્રશ્ન...',
+'(A) ... (B) ...',
+'(C) ... (D) ...',
+'',
+'જવાબ ચાવી:',
+'(કોડ બ્લોકમાં આ ફોર્મેટમાં, એક જ લાઈનમાં)',
+'1-D 2-A 3-A 4-C ...',
+'',
+'ટેસ્ટનું નામ: ' + (name ? name : '(અહીં તમારો ટોપિક લખો)')
+  ].join('\n');
+}
+function aiCopy(txt, okMsg){
+  const ok = ()=>toast(okMsg || 'પ્રોમ્પ્ટ કોપી થયો — AI માં પેસ્ટ કરો');
+  const fb = ()=>{ try{ const ta = document.createElement('textarea'); ta.value = txt; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); ok(); }catch(e){ toast('કોપી ન થયું','error'); } };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fb); else fb();
+}
+function aiPromptOpen(){
+  const nm = (document.getElementById('aipName')||{}).value || '';
+  openSheet(`<h3>AI પ્રોમ્પ્ટ</h3>
+    <div class="ink-dim fs-12 mb-6" style="line-height:1.7;">કોપી કરીને AI માં પેસ્ટ કરો, પછી ટોપિકના પેજનો ફોટો આપો. વિષયનો પ્રકાર પસંદ કરો:</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px;">${Object.keys(AIP_KINDS).map(k=>`<button class="btn btn-sm ${k===__aipKind?'btn-primary':'btn-secondary'}" onclick="__aipKind='${k}'; aiPromptOpen();">${AIP_KINDS[k][0]}</button>`).join('')}</div>
+    <div class="field"><label>ટોપિકનું નામ (વૈકલ્પિક — ટેસ્ટના નામ માટે)</label><input type="text" id="aipName" value="${esc(nm)}" oninput="aiPromptRefresh()"></div>
+    <textarea class="mq-ta" id="aipText" readonly style="height:170px;font-size:12.5px;">${esc(aiPromptText(__aipKind, nm))}</textarea>
+    <div class="sheet-actions" style="margin-top:12px;"><button class="btn btn-primary btn-block" onclick="aiCopy(document.getElementById('aipText').value)">પ્રોમ્પ્ટ કોપી કરો</button></div>`);
+}
+function aiPromptRefresh(){ const t = document.getElementById('aipText'); if(t) t.value = aiPromptText(__aipKind, (document.getElementById('aipName')||{}).value || ''); }
 function openQTestForm(id){
   if(id) qtPresetTopic = null;
   const t = id ? DB.qtests.find(x=>x.id===id) : null;
@@ -5331,6 +5413,7 @@ function openQTestForm(id){
     <h3>${t?'ટેસ્ટ એડિટ':'નવી MCQ ટેસ્ટ'} 🧠</h3>
     ${t ? `<div class="field"><label>ટેસ્ટનું નામ</label><input type="text" id="f_qtname" value="${t?esc(t.name):(qtPresetTopic?esc((DB.topics.find(x=>x.id===qtPresetTopic)||{}).name||''):'')}" placeholder="જેમ કે: Test 65">${qtPresetTopic&&!t?'<div class="ink-dim fs-12">નામ ટોપિક મુજબ આપોઆપ થશે (એક કરતાં વધારે હોય તો પાર્ટ 1, 2…)</div>':''}</div>` : `<input type="hidden" id="f_qtname" value="">`}${topicField}
     <input type="hidden" id="f_qtfolder" value="${t ? (t.folderId||'') : (mqFolderId||'')}">
+    ${t?'':`<button class="btn btn-secondary btn-block" style="margin-bottom:10px;" onclick="aiCopy(aiPromptText(__aipKind, ''))">AI પ્રોમ્પ્ટ કોપી કરો</button>`}
     <div class="field"><label>પ્રશ્નો (PDF માંથી કોપી કરીને પેસ્ટ કરો)</label>
       <textarea class="mq-ta" id="f_qttext" oninput="mqPreview()" placeholder="1) પ્રશ્ન...&#10;(A) ... (B) ...&#10;(C) ... (D) ...">${t?esc(mqQuestionsText(t.questions)):''}</textarea></div>
     <div class="field"><label>જવાબ ચાવી (દા.ત. DACBBC… અથવા 1-D 2-A 3-A…)</label>
