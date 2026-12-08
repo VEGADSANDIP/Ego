@@ -1236,6 +1236,27 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 .ds-tx small{display:block;color:var(--ink-dim);font-size:12px;margin-top:2px;overflow-wrap:anywhere;}
 .ds-ty{font-style:normal;font-size:11px;color:var(--ink-dim);background:var(--surface2);padding:3px 9px;border-radius:999px;flex:none;}
 .ds-row mark{background:rgba(255,255,255,.22);color:inherit;border-radius:4px;padding:0 1px;}
+
+/* ફિલ્ટર શીટ */
+.fl-btn{gap:7px !important;justify-content:center !important;}
+.fl-n{background:var(--ink);color:var(--bg);border-radius:999px;font-size:11px;min-width:18px;height:18px;display:inline-grid;place-items:center;padding:0 5px;font-style:normal;}
+.fl-sec{font-size:12px;font-weight:700;color:var(--ink-dim);margin:14px 4px 8px;}
+.fl-row{display:flex;align-items:center;gap:10px;margin:0 0 8px;}
+.fl-lab{flex:0 0 92px;font-size:14px;font-weight:600;}
+.fl-seg{flex:1;display:flex;background:var(--surface2);border-radius:14px;padding:3px;gap:3px;}
+.fl-seg button{flex:1;border:none;background:transparent;color:var(--ink);font-size:13px;font-weight:600;font-family:inherit;border-radius:11px;padding:9px 6px;cursor:pointer;}
+.fl-seg button.on{background:var(--ink);color:var(--bg);}
+.fl-lab2{font-size:13px;font-weight:600;margin:12px 4px 6px;}
+.fl-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.fl-chips button{border:none;background:var(--surface2);color:var(--ink);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;}
+.fl-chips button.on{background:var(--ink);color:var(--bg);}
+.fl-foot{display:flex;gap:10px;margin-top:18px;}
+.fl-foot .btn{flex:1;}
+
+/* નવી ટેસ્ટ શીટ — નાનું કોપી બટન */
+.qt-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.qt-hd h3{margin:0 !important;}
+.qt-copy{width:38px;height:38px;border-radius:50%;border:none;background:var(--surface2);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none;}
 </style>
 </head>
 <body>
@@ -1333,8 +1354,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION='2026.12.07-85';
-const APP_BUILT = '2026-12-07T19:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION='2026.12.08-87';
+const APP_BUILT = '2026-12-08T09:30:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -1462,18 +1483,6 @@ const ACT_ICO = {'b-edit':'edit','b-sub':'list','b-rev':'reset','b-test':'quiz',
 function actIconHTML(cls, fallback){ return ACT_ICO[cls] ? svgI(ACT_ICO[cls], 22) : (fallback||''); }
 const PGI = {'🗂':'folder','📥':'down','📄':'file','❓':'help','↕️':'updown','✅':'checkc','📁':'folder','📋':'list','✏️':'edit'};
 function editBtnHTML(code){ return `<button class="fc2-e" aria-label="એડિટ" onclick="event.stopPropagation(); ${code}">${svgI('edit',15)}</button>`; }
-/* ફિલ્ટર/ક્રમ — નીચેથી ખુલતી શીટ (પરીક્ષા અને ટેસ્ટ બંને માટે એક જ) */
-var __sortCtx = null;
-function sortBtnHTML(opts, cur, pick){
-  __sortCtx = {opts, cur, pick};
-  const l = (opts.find(o=>o[0]===cur) || opts[0])[1];
-  return `<button class="fs-sort fs-sortbtn" onclick="sortSheetOpen()" aria-label="ક્રમ ગોઠવો"><span>${esc(l)}</span>${svgI('chevd',16)}</button>`;
-}
-function sortSheetOpen(){
-  const c = __sortCtx; if(!c) return;
-  openSheet(`<h3>ક્રમ ગોઠવો</h3>` + c.opts.map((o,i)=>`<button class="pg-mi" onclick="sortSheetPick(${i})"><span>${esc(o[1])}</span><span class="sort-rd ${o[0]===c.cur?'on':''}"></span></button>`).join(''));
-}
-function sortSheetPick(i){ const c = __sortCtx; closeSheet(); if(c) c.pick(c.opts[i][0]); }
 function pgMoreOpen(){
   openSheet(`<h3>વધુ વિકલ્પો</h3>` + __pgItems.map(x=>`<button class="pg-mi" onclick="closeSheet(); ${x[2]}"><span class="pg-mi-i">${PGI[x[0]]?svgI(PGI[x[0]],21):x[0]}</span><span>${x[1]}</span></button>`).join(''));
 }
@@ -2028,6 +2037,7 @@ function renderMain(){
     try{ afterRender('settings'); }catch(e){}
     return;
   } else { const ss = document.getElementById('setScreen'); if(ss) ss.classList.remove('on'); }
+  flPageSync();
   const map = {dashboard:renderDashboard, exams:renderExams, mock:renderMock, map:renderGujMap, calendar:renderCalendar, settings:renderSettings};
   const mainEl = document.getElementById('main');
   const _oldTr = [...mainEl.querySelectorAll('.hs-sticky')].map(e=>e._tr||0);
@@ -2301,7 +2311,7 @@ function renderExamDetail(examId){
      ${pageTopHTML(null, (sections.length>1?pgMoreBtn([['↕️','ક્રમ બદલો',`openSectionReorder('${examId}')`]]):'') + `<button class="btn btn-sm btn-primary pg-add" onclick="openSectionForm(null,'${examId}')">+ વિભાગ</button>`, '')}
      ${sections.length ? filterSortToolbarHTML('sections','sectionSearchInput','filterSectionsList') : ''}
    </div>
-   ${sections.length ? `<div class="subject-list" id="sectionsListWrap">${sortSectionsList(sections).map(sec=>sectionSlideCard(sec)).join('')}</div>` : emptyRow('કોઈ વિભાગ ઉમેર્યો નથી')}
+   ${sections.length ? `<div class="subject-list" id="sectionsListWrap">${sortSectionsList(sections).map(sec=>sectionSlideCard(sec)).join('') || flEmptyHTML()}</div>` : emptyRow('કોઈ વિભાગ ઉમેર્યો નથી')}
    ${(()=>{
      const ungrouped = DB.subjects.filter(s=>s.examId===examId && !s.sectionId);
      if(!ungrouped.length) return '';
@@ -2330,58 +2340,187 @@ function filterSortToolbarHTML(level, searchInputId, filterFnName, key){
   const opts = SORT_OPTIONS[level];
   return `<div class="flex-gap-6 mb-6">
     <input type="text" class="fs-search" id="${searchInputId}" placeholder="🔍 શોધો..." oninput="${filterFnName}()">
-    ${sortBtnHTML(opts, current, v=>setSortPref(level, v, key||null))}
+    ${flBtnHTML(flStudyCtx(level, key))}
   </div>`;
 }
-function setSortPref(level, value, key){
+function setSortPref(level, value, key){ setSortPrefRaw(level, value, key); renderMain(); }
+function setSortPrefRaw(level, value, key){
   if(!DB.settings.sortPrefs) DB.settings.sortPrefs = {sections:'default', subjects:{}, topics:{}};
   const sp = DB.settings.sortPrefs;
   if(level==='sections'){ sp.sections = value; }
   else if(level==='subjects'){ if(!sp.subjects || typeof sp.subjects!=='object') sp.subjects = {}; sp.subjects[key||'none'] = value; }
   else if(level==='topics'){ if(!sp.topics || typeof sp.topics!=='object') sp.topics = {}; sp.topics[key] = value; }
-  save(); renderMain();
+  save();
 }
-function sortSectionsList(sections){
-  const mode = getSortPref('sections');
-  if(mode==='default') return sections;
-  if(mode==='name') return [...sections].sort((a,b)=>a.name.localeCompare(b.name,'gu',{numeric:true}));
-  const withPct = sections.map(sec=>{
-    const subs = sectionSubjects(sec.id);
-    let total=0, done=0;
-    subs.forEach(s=>{ const topics=subjectTopics(s.id); total+=topics.length; done+=topics.filter(t=>t.status==='completed').length; });
-    return {sec, pct: total?done/total*100:0};
-  });
-  if(mode==='pct_desc') return withPct.sort((a,b)=>b.pct-a.pct).map(x=>x.sec);
-  if(mode==='pct_asc') return withPct.sort((a,b)=>a.pct-b.pct).map(x=>x.sec);
-  return sections;
-}
-function sortSubjectsList(subs, sectionKey){
-  const mode = getSortPref('subjects', sectionKey);
-  if(mode==='default') return subs;
-  if(mode==='name') return [...subs].sort((a,b)=>a.name.localeCompare(b.name,'gu',{numeric:true}));
-  const withStats = subs.map(s=>{
-    const topics = subjectTopics(s.id);
-    const topicsPct = topics.length ? topics.filter(t=>t.status==='completed').length/topics.length*100 : 0;
-    const revs = DB.revisions.filter(r=>r.subjectId===s.id);
-    const rb = revBase([s.id]); const revPct = (revs.length+rb) ? (revs.filter(r=>r.status==='completed').length+rb)/(revs.length+rb)*100 : 0;
-    return {s, topicsPct, revPct};
-  });
-  if(mode==='topics_desc') return withStats.sort((a,b)=>b.topicsPct-a.topicsPct).map(x=>x.s);
-  if(mode==='topics_asc') return withStats.sort((a,b)=>a.topicsPct-b.topicsPct).map(x=>x.s);
-  if(mode==='revision_desc') return withStats.sort((a,b)=>b.revPct-a.revPct).map(x=>x.s);
-  if(mode==='revision_asc') return withStats.sort((a,b)=>a.revPct-b.revPct).map(x=>x.s);
-  return subs;
-}
+function sortSectionsList(sections){ return stSortEnt(flApply('ent', sections), getSortPref('sections')); }
+function sortSubjectsList(subs, sectionKey){ return stSortEnt(flApply('ent', subs), getSortPref('subjects', sectionKey)); }
 function sortTopicsList(topics, subjectKey){
+  topics = flApply('topic', topics);
   const mode = getSortPref('topics', subjectKey);
   if(mode==='default') return topics;
-  if(mode==='name') return [...topics].sort((a,b)=>a.name.localeCompare(b.name,'gu',{numeric:true}));
+  const nm = (a,b)=>a.name.localeCompare(b.name,'gu',{numeric:true});
+  if(mode==='name') return [...topics].sort(nm);
+  if(mode==='name_desc') return [...topics].sort((a,b)=>nm(b,a));
   const rank = {completed:0, studying:1, not_started:2};
   const rankRev = {completed:2, studying:1, not_started:0};
   if(mode==='status_done_first') return [...topics].sort((a,b)=>rank[a.status]-rank[b.status]);
   if(mode==='status_pending_first') return [...topics].sort((a,b)=>rankRev[a.status]-rankRev[b.status]);
+  if(mode==='study_desc') return [...topics].sort((a,b)=>topicStudyInfo(b).n-topicStudyInfo(a).n);
+  if(mode==='study_asc') return [...topics].sort((a,b)=>topicStudyInfo(a).n-topicStudyInfo(b).n);
+  if(mode==='rev_due') return [...topics].sort((a,b)=>{ const x=flNextDue(a), y=flNextDue(b); return x==null&&y==null?0:(x==null?1:(y==null?-1:x.localeCompare(y))); });
   return topics;
 }
+/* ===================== ફિલ્ટર + ક્રમ એન્જિન (અભ્યાસ અને MCQ — બધે એક જ) ===================== */
+var FL = {page:'', f:{}, ctx:null};
+function flPageSync(){
+  const ex = getActiveExam();
+  const pid = [currentTab, ex&&ex.id, sectionDetailId, subjFolderId, topicDetailId, mqFolderId].join('|');
+  if(pid!==FL.page){ FL.page = pid; FL.f = {}; }
+}
+function flActiveN(){ return Object.values(FL.f).filter(v=>v!=null && (!Array.isArray(v) || v.length)).length; }
+function flPass(defs, x){
+  for(const d of defs){
+    const v = FL.f[d.id]; if(v==null || (Array.isArray(v) && !v.length)) continue;
+    if(d.kind==='pair'){ if(v==='y' && !d.ta(x)) return false; if(v==='n' && !d.tb(x)) return false; }
+    else if(!v.some(o=>d.test(x,o))) return false;
+  }
+  return true;
+}
+function flApply(kind, arr){ if(!flActiveN()) return arr; const defs = FL_DEFS[kind](); return arr.filter(x=>flPass(defs, x)); }
+function flPassItem(x){
+  if(!x.fk || !flActiveN() || !FL.ctx || FL.ctx.defKind!==x.fk) return true;
+  return flPass(FL_DEFS[x.fk](), x.ref);
+}
+const flDays = (d)=> d ? Math.floor((new Date(todayStr()) - new Date(d))/86400000) : null;
+const flPair = (id,a,b,p,tb)=>({id, kind:'pair', a, b, ta:p, tb: tb || (x=>!p(x))});
+const flChips = (id,label,opts,test)=>({id, kind:'chips', label, opts, test});
+function flNextDue(t){ return DB.revisions.filter(r=>r.topicId===t.id && r.status==='pending' && r.dueDate).map(r=>r.dueDate).sort()[0] || null; }
+function flEntKind(e){ return DB.sections.indexOf(e)>=0 ? 'section' : (sfAll().indexOf(e)>=0 ? 'folder' : 'subject'); }
+function stStat(e){
+  const k = flEntKind(e);
+  const subs = k==='section' ? sectionSubjects(e.id) : (k==='folder' ? sfSubjectsDeep(e) : [e]);
+  const ids = new Set(subs.map(x=>x.id));
+  const topics = subs.reduce((a,x)=>a.concat(subjectTopics(x.id)), []);
+  const done = topics.filter(t=>t.status==='completed').length;
+  const revs = DB.revisions.filter(r=>ids.has(r.subjectId)); const rb = revBase([...ids]);
+  const rTot = revs.length + rb, rDone = revs.filter(r=>r.status==='completed').length + rb;
+  return {k, n:topics.length, pct: topics.length ? done/topics.length*100 : 0, revPct: rTot ? rDone/rTot*100 : 0, pend: revs.filter(r=>r.status==='pending').length};
+}
+function stSortEnt(arr, mode){
+  if(mode==='default') return arr;
+  const nm = (a,b)=>a.name.localeCompare(b.name,'gu',{numeric:true});
+  if(mode==='name') return [...arr].sort(nm);
+  if(mode==='name_desc') return [...arr].sort((a,b)=>nm(b,a));
+  const K = {pct_desc:['pct',-1], topics_desc:['pct',-1], pct_asc:['pct',1], topics_asc:['pct',1], revision_desc:['revPct',-1], revision_asc:['revPct',1], count_desc:['n',-1], count_asc:['n',1]}[mode];
+  if(!K) return arr;
+  return arr.map(e=>({e, s:stStat(e)})).sort((a,b)=>(a.s[K[0]]-b.s[K[0]])*K[1]).map(x=>x.e);
+}
+/* ---- ફિલ્ટરની વ્યાખ્યા ---- */
+function flDefsEnt(withType){
+  const d = [
+    flChips('prog','પ્રગતિ',[['0','શરૂ નથી'],['mid','ચાલુ'],['100','પૂર્ણ']], (e,v)=>{ const s=stStat(e); return v==='0' ? s.pct===0 : (v==='100' ? s.n>0 && s.pct===100 : s.pct>0 && s.pct<100); }),
+    flPair('rev','રિવિઝન બાકી','બધું પૂર્ણ', e=>stStat(e).pend>0),
+    flPair('empty','ખાલી','ભરેલા', e=>stStat(e).n===0)
+  ];
+  if(withType) d.push(flChips('type','પ્રકાર',[['folder','ફોલ્ડર'],['subject','વિષય']], (e,v)=>flEntKind(e)===v));
+  return d;
+}
+function flDefsTopic(){
+  const given = t=>tlTestsOfTopic(t.id).some(x=>mqOverall(x).times>0);
+  return [
+    flChips('st','સ્થિતિ',[['not_started','બાકી'],['studying','ચાલુ'],['completed','પૂર્ણ']], (t,v)=>t.status===v),
+    flChips('due','રિવિઝન સમય',[['today','આજે'],['od','મોડું'],['w7','7 દિવસમાં']], (t,v)=>{ const d=flNextDue(t); if(!d) return false; const n=flDays(d); return v==='today' ? n===0 : (v==='od' ? n>0 : n<0 && n>=-7); }),
+    flPair('revdone','રિવિઝન કર્યું','ક્યારેય નહીં', t=>topicRevInfo(t).n>0),
+    flPair('read','વાંચેલો','ન વાંચેલો', t=>topicStudyInfo(t).n>0),
+    flPair('tlink','ટેસ્ટ લિંક છે','લિંક નથી', t=>tlTestsOfTopic(t.id).length>0),
+    flPair('tgiven','ટેસ્ટ આપી','નથી આપી', given),
+    flPair('sub','સબ-ટોપિક છે','નથી', t=>subtopicsForTopic(t.id).length>0),
+    flChips('cnt','વાંચેલા વાર',[['1','1 વાર'],['2','2 વાર'],['3','3+ વાર']], (t,v)=>{ const n=topicStudyInfo(t).n; return v==='3' ? n>=3 : n===+v; }),
+    flChips('last','છેલ્લે અભ્યાસ',[['w1','આ અઠવાડિયે'],['w2','2 અઠવાડિયાથી નહીં']], (t,v)=>{ const l=topicStudyInfo(t).last, n=flDays(l); return v==='w1' ? (n!=null && n<=7) : (n==null || n>14); })
+  ];
+}
+function flTestLast(t){ return (t.attempts||[]).map(a=>a.date).concat(t.chal&&t.chal.date?[t.chal.date]:[]).filter(Boolean).sort().pop() || null; }
+function flDefsTest(){
+  const pend = t=>(DB.qrevs||[]).filter(r=>r.testId===t.id && r.status==='pending');
+  return [
+    flPair('given','આપેલી','ન આપેલી', t=>mqOverall(t).times>0),
+    flPair('qrev','રિવિઝન બાકી','રિવિઝન પૂર્ણ', t=>pend(t).length>0),
+    flPair('od','મોડું રિવિઝન','મોડું નથી', t=>pend(t).some(r=>r.dueDate && r.dueDate<todayStr())),
+    flPair('link','ટોપિક લિંક છે','લિંક નથી', t=>(t.topicIds||[]).length>0),
+    flPair('key','જવાબ ચાવી છે','ચાવી નથી', t=>t.questions.some(q=>q.ans!=null)),
+    flChips('mode','પ્રકાર',[['test','ટેસ્ટ'],['practice','પ્રેક્ટિસ'],['survive','ચેલેન્જ']], (t,v)=>!!mqModeInfo(t,v)),
+    flChips('score','સ્કોર',[['lt40','40% થી ઓછો'],['mid','40–70%'],['ge70','70% થી વધુ'],['p100','100%']], (t,v)=>{ const p=mqOverall(t).pct; if(p==null) return false; return v==='lt40' ? p<40 : (v==='mid' ? p>=40 && p<70 : (v==='ge70' ? p>=70 : p>=100)); }),
+    flChips('qn','પ્રશ્ન',[['a','25 સુધી'],['b','26–50'],['c','50+']], (t,v)=>{ const n=t.questions.length; return v==='a' ? n<=25 : (v==='b' ? n>25 && n<=50 : n>50); }),
+    flChips('when','છેલ્લે આપેલી',[['d0','આજે'],['d7','7 દિવસ'],['d30','30 દિવસ'],['old','30+ દિવસથી નહીં']], (t,v)=>{ const l=flTestLast(t); if(!l) return false; const n=flDays(l); return v==='d0' ? n<=0 : (v==='d7' ? n<=7 : (v==='d30' ? n<=30 : n>30)); })
+  ];
+}
+function flDefsQf(withType){
+  const T = f=>mqFolderTestsDeep(f.id);
+  const d = [
+    flPair('F_all','બધી ટેસ્ટ આપી','કોઈ આપી નથી', f=>{ const t=T(f); return t.length>0 && t.every(x=>mqOverall(x).times>0); }, f=>!T(f).some(x=>mqOverall(x).times>0)),
+    flPair('F_rev','રિવિઝન બાકી','બધું પૂર્ણ', f=>{ const ids=new Set(T(f).map(x=>x.id)); return (DB.qrevs||[]).some(r=>ids.has(r.testId) && r.status==='pending'); }),
+    flPair('F_empty','ખાલી','ભરેલા', f=>T(f).length===0)
+  ];
+  if(withType) d.push(flChips('F_type','પ્રકાર',[['folder','ફોલ્ડર'],['subject','વિષય']], (f,v)=>(mqIsSubj(f)?'subject':'folder')===v));
+  return d;
+}
+var FL_DEFS = {ent:()=>flDefsEnt(true), topic:flDefsTopic, test:flDefsTest, qfolder:()=>flDefsQf(true)};
+/* ---- ક્રમ (દિશા સાથે — એક લાઇનમાં બંને) ---- */
+const FL_SORT = {
+  ent:[{label:'નામ',o:[['name','A→Z'],['name_desc','Z→A']]},{label:'પ્રગતિ %',o:[['topics_desc','વધુ'],['topics_asc','ઓછી']]},{label:'રિવિઝન %',o:[['revision_desc','વધુ'],['revision_asc','ઓછી']]},{label:'ટોપિક સંખ્યા',o:[['count_desc','વધુ'],['count_asc','ઓછી']]}],
+  section:[{label:'નામ',o:[['name','A→Z'],['name_desc','Z→A']]},{label:'પ્રગતિ %',o:[['pct_desc','વધુ'],['pct_asc','ઓછી']]},{label:'ટોપિક સંખ્યા',o:[['count_desc','વધુ'],['count_asc','ઓછી']]}],
+  topic:[{label:'નામ',o:[['name','A→Z'],['name_desc','Z→A']]},{label:'સ્થિતિ',o:[['status_done_first','પૂર્ણ પહેલા'],['status_pending_first','બાકી પહેલા']]},{label:'વાંચેલા વાર',o:[['study_desc','વધુ'],['study_asc','ઓછા']]},{label:'રિવિઝન',o:[['rev_due','મોડું પહેલા']]}],
+  test:[{label:'નામ',o:[['name','A→Z'],['name_desc','Z→A']]},{label:'તારીખ',o:[['new','નવી'],['old','જૂની']]},{label:'સ્કોર',o:[['score_desc','વધુ'],['score_asc','ઓછો']]},{label:'પ્રયત્ન',o:[['tries_desc','વધુ'],['tries_asc','ઓછા']]},{label:'રિવિઝન',o:[['rev_due','બાકી પહેલા']]}],
+  qfolder:[{label:'નામ',o:[['name','A→Z'],['name_desc','Z→A']]},{label:'તારીખ',o:[['new','નવી'],['old','જૂની']]},{label:'આપેલી %',o:[['attempted','વધુ'],['unattempted','ઓછી']]},{label:'સ્કોર',o:[['score_desc','વધુ'],['score_asc','ઓછો']]},{label:'રિવિઝન',o:[['rev_due','બાકી પહેલા']]}]
+};
+SORT_OPTIONS.sections.push(['name_desc','નામ Z→A'],['count_desc','ટોપિક વધુ'],['count_asc','ટોપિક ઓછા']);
+SORT_OPTIONS.subjects.push(['name_desc','નામ Z→A'],['count_desc','ટોપિક વધુ'],['count_asc','ટોપિક ઓછા']);
+SORT_OPTIONS.topics.push(['name_desc','નામ Z→A'],['study_desc','વધુ વાર વાંચેલા'],['study_asc','ઓછા વાર વાંચેલા'],['rev_due','રિવિઝન મોડું પહેલા']);
+function flStudyCtx(level, key){
+  const ex = getActiveExam(), topics = level==='topics';
+  const count = ()=>{
+    if(level==='sections') return flApply('ent', examSections(ex.id)).length;
+    if(topics) return flApply('topic', subjectTopics(topicDetailId)).length;
+    if(!sectionDetailId) return flApply('ent', DB.subjects.filter(x=>x.examId===ex.id && !x.sectionId)).length;
+    return flApply('ent', DB.subjects.filter(x=>x.sectionId===sectionDetailId && (x.folderId||null)===(subjFolderId||null))).length + flApply('ent', sfChildren(sectionDetailId, subjFolderId)).length;
+  };
+  return {defKind: topics?'topic':'ent', defs: topics ? flDefsTopic() : flDefsEnt(level==='subjects'), sorts: topics ? FL_SORT.topic : (level==='sections' ? FL_SORT.section : FL_SORT.ent),
+    cur:getSortPref(level, key), def:'default', setSort:v=>setSortPrefRaw(level, v, key||null), count};
+}
+function flMqCtx(cur){
+  const kind = (cur && mqIsSubj(cur)) ? 'test' : 'qfolder';
+  return {defKind:kind, defs: kind==='test' ? flDefsTest() : flDefsQf(!!cur), sorts:FL_SORT[kind], cur:getQSort(), def:'manual', setSort:setQSortRaw,
+    count:()=>flApply('qfolder', mqFolders(mqFolderId)).length + flApply('test', mqTests(mqFolderId)).length};
+}
+function flBtnHTML(ctx){
+  FL.ctx = ctx;
+  const n = flActiveN() + (ctx.cur!==ctx.def ? 1 : 0);
+  return `<button class="fs-sort fs-sortbtn fl-btn" onclick="flSheetOpen()" aria-label="ફિલ્ટર">${svgI('filter',18)}<span>ફિલ્ટર</span>${n?`<b class="fl-n">${n}</b>`:''}</button>`;
+}
+function flSheetHTML(){
+  const c = FL.ctx; if(!c) return '';
+  const seg = (arr)=>`<span class="fl-seg">${arr.join('')}</span>`;
+  let h = `<h3>ફિલ્ટર અને ક્રમ</h3><div class="fl-sec">ક્રમ</div>`;
+  c.sorts.forEach((r,i)=>{ h += `<div class="fl-row"><span class="fl-lab">${r.label}</span>${seg(r.o.map((o,j)=>`<button class="${c.cur===o[0]?'on':''}" onclick="flSort(${i},${j})">${o[1]}</button>`))}</div>`; });
+  h += `<div class="fl-sec">ફિલ્ટર</div>`;
+  c.defs.forEach(d=>{
+    const v = FL.f[d.id];
+    if(d.kind==='pair') h += `<div class="fl-row">${seg([`<button class="${v==='y'?'on':''}" onclick="flPairSet('${d.id}','y')">${d.a}</button>`, `<button class="${v==='n'?'on':''}" onclick="flPairSet('${d.id}','n')">${d.b}</button>`])}</div>`;
+    else h += `<div class="fl-lab2">${d.label}</div><div class="fl-chips">${d.opts.map(o=>`<button class="${(v||[]).includes(o[0])?'on':''}" onclick="flChipSet('${d.id}','${o[0]}')">${o[1]}</button>`).join('')}</div>`;
+  });
+  return h + `<div class="fl-foot"><button class="btn btn-secondary" onclick="flClear(true)">સાફ કરો</button><button class="btn btn-primary" onclick="closeSheet()">${c.count()} પરિણામ બતાવો</button></div>`;
+}
+function flSheetOpen(){ if(FL.ctx) openSheet(flSheetHTML()); }
+function flRefresh(){
+  renderMain();
+  const o = document.getElementById('sheetOverlay');
+  if(o && !o.classList.contains('hidden')){ const sc = document.getElementById('sheetContent'); const st = sc.scrollTop; sc.innerHTML = flSheetHTML(); sc.scrollTop = st; }
+}
+function flSort(i, j){ const c = FL.ctx; if(!c) return; const m = c.sorts[i].o[j][0]; c.setSort(c.cur===m ? c.def : m); flRefresh(); }
+function flPairSet(id, v){ FL.f[id] = FL.f[id]===v ? null : v; flRefresh(); }
+function flChipSet(id, v){ const a = FL.f[id] || []; FL.f[id] = a.includes(v) ? a.filter(x=>x!==v) : a.concat(v); flRefresh(); }
+function flClear(withSort){ FL.f = {}; if(withSort && FL.ctx && FL.ctx.cur!==FL.ctx.def) FL.ctx.setSort(FL.ctx.def); flRefresh(); }
+function flEmptyHTML(){ return `<div class="empty-row">ફિલ્ટરથી કંઈ મળ્યું નથી<br><button class="btn btn-sm btn-secondary" style="margin-top:10px" onclick="flClear(false)">ફિલ્ટર સાફ કરો</button></div>`; }
 function filterListBySearch(inputId, wrapId){
   const q = (val(inputId)||'').trim().toLowerCase();
   const wrap = document.getElementById(wrapId);
@@ -2411,9 +2550,9 @@ function dsRun(inputId, getData){
   if(!box){ box = document.createElement('div'); box.id = 'dsRes'; head.after(box); }
   for(let n=head.nextElementSibling; n; n=n.nextElementSibling) if(n!==box) n.classList.add('ds-hide');
   const d = getData();
-  const res = d.items.filter(x=>dsMatch(x.name, q)).sort((a,b)=>DS_TYPES[a.type][1]-DS_TYPES[b.type][1]);
+  const res = d.items.filter(x=>dsMatch(x.name, q) && flPassItem(x)).sort((a,b)=>DS_TYPES[a.type][1]-DS_TYPES[b.type][1]);
   const shown = res.slice(0, 80);
-  box.innerHTML = `<div class="ds-hint">“${esc(d.scope)}” ની અંદર · ${res.length} પરિણામ</div>`
+  box.innerHTML = `<div class="ds-hint">“${esc(d.scope)}” ની અંદર · ${res.length} પરિણામ${flActiveN()?' · ફિલ્ટર ચાલુ':''}</div>`
     + (shown.length ? shown.map(x=>`<button class="ds-row" onclick="${x.go}"><i class="ds-ic">${svgI(DS_TYPES[x.type][0],18)}</i><span class="ds-tx"><b>${dsHL(x.name, q)}</b>${x.path.length?`<small>${x.path.map(esc).join(' › ')}</small>`:''}</span><em class="ds-ty">${x.type}</em></button>`).join('') : emptyRow('કંઈ મળ્યું નથી'))
     + (res.length>shown.length ? `<div class="ds-hint">પહેલા ${shown.length} બતાવ્યા — શબ્દ વધુ લખીને ઘટાડો</div>` : '');
 }
@@ -2423,13 +2562,13 @@ function dsStudyItems(){
   const secs = sectionDetailId ? DB.sections.filter(x=>x.id===sectionDetailId) : examSections(ex.id);
   const scopeF = (sectionDetailId && subjFolderId) ? new Set(sfDescIds(subjFolderId)) : null;
   const addSubj = (s, base)=>{
-    items.push({type:'વિષય', name:s.name, path:base, go:`navigateToSubjectTopics('${s.id}',null)`});
-    subjectTopics(s.id).forEach(t=>items.push({type:'ટોપિક', name:t.name, path:[...base, s.name], go:`navigateToSubjectTopics('${s.id}','${t.id}')`}));
+    items.push({type:'વિષય', name:s.name, path:base, go:`navigateToSubjectTopics('${s.id}',null)`, fk:'ent', ref:s});
+    subjectTopics(s.id).forEach(t=>items.push({type:'ટોપિક', name:t.name, path:[...base, s.name], go:`navigateToSubjectTopics('${s.id}','${t.id}')`, fk:'topic', ref:t}));
   };
   secs.forEach(sec=>{
-    if(!sectionDetailId) items.push({type:'વિભાગ', name:sec.name, path:[], go:`navigateToSection('${sec.id}')`});
+    if(!sectionDetailId) items.push({type:'વિભાગ', name:sec.name, path:[], go:`navigateToSection('${sec.id}')`, fk:'ent', ref:sec});
     sfAll().filter(f=>f.sectionId===sec.id && !stHiddenFolder(ex.id, f) && (!scopeF || (scopeF.has(f.id) && f.id!==subjFolderId))).forEach(f=>{
-      items.push({type:'ફોલ્ડર', name:f.name, path:[sec.name, ...sfPath(f.id).slice(0,-1).map(x=>x.name)], go:`dsGoFolder('${f.id}')`}); });
+      items.push({type:'ફોલ્ડર', name:f.name, path:[sec.name, ...sfPath(f.id).slice(0,-1).map(x=>x.name)], go:`dsGoFolder('${f.id}')`, fk:'ent', ref:f}); });
     DB.subjects.filter(s=>s.sectionId===sec.id && !stHiddenSubj(ex.id, s) && (!scopeF || scopeF.has(s.folderId))).forEach(s=>{
       addSubj(s, [sec.name, ...(s.folderId ? sfPath(s.folderId).map(x=>x.name) : [])]); });
   });
@@ -2446,22 +2585,18 @@ function dsMqItems(){
   const ex = mqExamId(); const items = [];
   let folders = mqExamFolders(ex), tests = mqExamTests(ex);
   if(mqFolderId){ const ids = new Set(mqCollectFolderIds(mqFolderId)); folders = folders.filter(f=>ids.has(f.id) && f.id!==mqFolderId); tests = tests.filter(t=>ids.has(t.folderId)); }
-  folders.forEach(f=>items.push({type: !f.parentId ? 'વિભાગ' : (f.kind==='subject' ? 'વિષય' : 'ફોલ્ડર'), name:f.name, path:mqFolderPath(f.id).slice(0,-1), go:`mqOpenFolder('${f.id}')`}));
-  tests.forEach(t=>items.push({type:'ટેસ્ટ', name:t.name, path:mqFolderPath(t.folderId), go:`mqGoToTest('${t.id}')`}));
+  folders.forEach(f=>items.push({type: !f.parentId ? 'વિભાગ' : (f.kind==='subject' ? 'વિષય' : 'ફોલ્ડર'), name:f.name, path:mqFolderPath(f.id).slice(0,-1), go:`mqOpenFolder('${f.id}')`, fk:'qfolder', ref:f}));
+  tests.forEach(t=>items.push({type:'ટેસ્ટ', name:t.name, path:mqFolderPath(t.folderId), go:`mqGoToTest('${t.id}')`, fk:'test', ref:t}));
   const cur = DB.qfolders.find(f=>f.id===mqFolderId);
   return {scope: cur ? cur.name : 'બધા વિભાગ', items};
 }
 function filterSectionsList(){ dsRun('sectionSearchInput', dsStudyItems); }
 function filterSubjectsList(){ dsRun('subjectSearchInput', dsStudyItems); }
 function sfSortList(arr, key){
+  arr = flApply('ent', arr);
   const mode = getSortPref('subjects', key);
-  const ixs=(l)=>[...l].sort((a,b)=>sfAll().indexOf(a)-sfAll().indexOf(b));
-  if(mode==='default') return ixs(arr);
-  if(mode==='name') return [...arr].sort((a,b)=>a.name.localeCompare(b.name,'gu',{numeric:true}));
-  const pctOf = (f)=>{ const t = sfSubjectsDeep(f).reduce((a,x)=>a.concat(subjectTopics(x.id)),[]); return t.length ? t.filter(y=>y.status==='completed').length/t.length : 0; };
-  if(mode==='topics_desc') return [...arr].sort((a,b)=>pctOf(b)-pctOf(a));
-  if(mode==='topics_asc') return [...arr].sort((a,b)=>pctOf(a)-pctOf(b));
-  return arr;
+  if(mode==='default') return [...arr].sort((a,b)=>sfAll().indexOf(a)-sfAll().indexOf(b));
+  return stSortEnt(arr, mode);
 }
 function reorderHint(label){ return label ? `<div class="reorder-hint">ℹ️ આ પેજ હાલ “${label}” પ્રમાણે ગોઠવાયેલું છે, એટલે ક્રમ બદલાવ પેજ પર ત્યારે દેખાશે જ્યારે ઉપર “ક્રમ પ્રમાણે” પસંદ કરશો.</div>` : ''; }
 function sortLabelOf(level, key){ const m = getSortPref(level, key); if(m==='default') return ''; const o = (SORT_OPTIONS[level]||[]).find(x=>x[0]===m); return o ? o[1] : ''; }
@@ -2561,9 +2696,10 @@ function renderSectionDetail(sectionId){
   const hdr = pageTopHTML(cur ? `sfOpen(${cur.parentId?`'${cur.parentId}'`:'null'})` : "sectionDetailId=null; renderMain();",
      pgMoreBtn([...(sectionSubjects(sec.id).filter(x=>(x.folderId||null)===(subjFolderId||null)).length + sfChildren(sec.id, subjFolderId||null).length>1?[['↕️','ક્રમ બદલો',`openSectionSubjectReorder('${sec.id}')`]]:[]),['✅','પસંદ કરો (બતાવો/છુપાવો)','exPickOpen()'],['📁','નવું ફોલ્ડર',`openSFolderForm(null,'${sec.id}')`]]) + `<button class="btn btn-sm btn-primary pg-add" onclick="openSubjectForm(null,'${(getActiveExam()||{}).id||sec.examId}','${sec.id}')">+ વિષય</button>`, crumb);
   const pageKey = sec.id + (subjFolderId ? ':'+subjFolderId : '');
-  const mid = folders.length ? `<div id="sfListWrap" style="margin-top:6px;">${sfSortList(folders, pageKey).map(sfFolderCard).join('')}</div>` : '';
+  const flF = sfSortList(folders, pageKey);
+  const mid = flF.length ? `<div id="sfListWrap" style="margin-top:6px;">${flF.map(sfFolderCard).join('')}</div>` : '';
   if(subs.length) return subjectListHTML(subs, pageKey, hdr, mid);
-  if(folders.length) return `<div class="hs-sticky hs-mid">${hdr}${filterSortToolbarHTML('subjects','subjectSearchInput','filterSubjectsList', pageKey)}</div>${mid}`;
+  if(folders.length) return `<div class="hs-sticky hs-mid">${hdr}${filterSortToolbarHTML('subjects','subjectSearchInput','filterSubjectsList', pageKey)}</div>${mid || flEmptyHTML()}`;
   return `<div class="hs-sticky hs-mid">${hdr}</div>${emptyRow(cur?'આ ફોલ્ડર ખાલી છે':'કોઈ વિષય ઉમેર્યો નથી')}`;
 }
 function sfFolderOptions(sectionId, selId, excludeId){
@@ -2609,7 +2745,7 @@ function deleteSFolder(id){
 function subjectListHTML(subs, sectionKey, headerHTML, midHTML){
   headerHTML = headerHTML || '';
   if(!subs.length) return headerHTML + emptyRow('કોઈ વિષય ઉમેર્યો નથી');
-  return `<div class="hs-sticky hs-mid">${headerHTML}${filterSortToolbarHTML('subjects','subjectSearchInput','filterSubjectsList', sectionKey)}</div>${midHTML||''}<div class="subject-list" id="subjectsListWrap">${sortSubjectsList(subs, sectionKey).map(s=>subjectSlideCard(s)).join('')}</div>`;
+  return `<div class="hs-sticky hs-mid">${headerHTML}${filterSortToolbarHTML('subjects','subjectSearchInput','filterSubjectsList', sectionKey)}</div>${midHTML||''}<div class="subject-list" id="subjectsListWrap">${sortSubjectsList(subs, sectionKey).map(s=>subjectSlideCard(s)).join('') || (flActiveN() ? flEmptyHTML() : '')}</div>`;
 }
 function subjectSlideCard(s){
   const topics = subjectTopics(s.id);
@@ -2666,7 +2802,7 @@ function renderTopicDetail(subjectId){
        `<div class="mq-crumb">📁 ${crumbParts.join(' › ')} <span class="ink-dim">· ${completed}/${topics.length} પૂર્ણ</span></div>`)}
      ${topics.length ? filterSortToolbarHTML('topics','topicSearchInput','filterTopicsList', s.id) + topicTabSegHTML() : ''}
    </div>
-   ${topics.length ? `<div id="topicsListWrap">${sortTopicsList(topics, s.id).map(t=>topicRow(t)).join('')}</div>` : emptyRow('કોઈ ટોપિક નથી')}
+   ${topics.length ? `<div id="topicsListWrap">${sortTopicsList(topics, s.id).map(t=>topicRow(t)).join('') || flEmptyHTML()}</div>` : emptyRow('કોઈ ટોપિક નથી')}
   `;
 }
 function topicReorderListHTML(subjectId){
@@ -3822,6 +3958,10 @@ function pfHeadHTML(noBtns){
   ${noBtns?'':`<div class="pf-btns"><button class="btn btn-secondary" onclick="openBrandForm()">પ્રોફાઇલ સંપાદિત કરો</button><button class="btn btn-secondary" onclick="nfOpenInbox()">🔔 નોટિફિકેશન</button></div>`}`;
 }
 const SI = {
+  copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+  split:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5 20 18M8 16.5 20 6"/>',
+  merge:'<path d="M6 3v6a6 6 0 0 0 6 6 6 6 0 0 1 6 6M18 3v6a6 6 0 0 1-3 5.2"/><path d="m15 18 3 3 3-3" transform="translate(-3 0)"/>',
+  filter:'<path d="M3 5h18l-7 8.5V20l-4 1.5v-8z"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
   bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
   lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
@@ -4711,9 +4851,11 @@ function mqQuestionsText(qs){
 /* ---- હોમ / ફોલ્ડર ---- */
 let mqQuery = '';
 const MQ_SORTS = [['manual','ક્રમ પ્રમાણે'],['name','નામ પ્રમાણે'],['name_desc','નામ Z→A'],['new','નવી પહેલા'],['old','જૂની પહેલા'],['unattempted','ન આપેલી પહેલા'],['attempted','આપેલી પહેલા'],['score_asc','ઓછો સ્કોર પહેલા'],['score_desc','વધુ સ્કોર પહેલા'],['rev_due','રિવિઝન બાકી પહેલા']];
+MQ_SORTS.push(['tries_desc','વધુ પ્રયત્ન પહેલા'],['tries_asc','ઓછા પ્રયત્ન પહેલા']);
 function mqSortKey(){ return mqFolderId || 'root'; }
 function getQSort(){ const m = DB.settings && DB.settings.qSortBy; return (m && m[mqSortKey()]) || 'manual'; }
-function setQSort(v){ DB.settings.qSortBy = DB.settings.qSortBy || {}; DB.settings.qSortBy[mqSortKey()] = v; save(); renderMain(); }
+function setQSortRaw(v){ DB.settings.qSortBy = DB.settings.qSortBy || {}; DB.settings.qSortBy[mqSortKey()] = v; save(); }
+function setQSort(v){ setQSortRaw(v); renderMain(); }
 function mqSearchInput(v){ dsRun('mqSearchInput', dsMqItems); }
 function mqEarliestDue(testIds){
   const set = new Set(testIds);
@@ -4722,13 +4864,13 @@ function mqEarliestDue(testIds){
 }
 function mqTestInfo(t){
   const att = (t.attempts||[]).length;
-  return {name:t.name, idx:DB.qtests.indexOf(t), att:att?1:0, last:att?t.attempts[att-1].pct:null, due:mqEarliestDue([t.id])};
+  return {name:t.name, idx:DB.qtests.indexOf(t), times:mqOverall(t).times, att:att?1:0, last:att?t.attempts[att-1].pct:null, due:mqEarliestDue([t.id])};
 }
 function mqFolderInfo(f){
   const tests = mqFolderTestsDeep(f.id);
   const attempted = tests.filter(t=>(t.attempts||[]).length);
   const lasts = attempted.map(t=>t.attempts[t.attempts.length-1].pct);
-  return {name:f.name, idx:DB.qfolders.indexOf(f), att:tests.length?attempted.length/tests.length:0, last:lasts.length?lasts.reduce((a,b)=>a+b,0)/lasts.length:null, due:mqEarliestDue(tests.map(t=>t.id))};
+  return {name:f.name, idx:DB.qfolders.indexOf(f), times:tests.reduce((n,t)=>n+mqOverall(t).times,0), att:tests.length?attempted.length/tests.length:0, last:lasts.length?lasts.reduce((a,b)=>a+b,0)/lasts.length:null, due:mqEarliestDue(tests.map(t=>t.id))};
 }
 function mqCmp(mode, a, b){
   const byName = ()=>a.name.localeCompare(b.name,'gu',{numeric:true});
@@ -4739,6 +4881,8 @@ function mqCmp(mode, a, b){
   if(mode==='name_desc') return -byName();
   if(mode==='new') r = b.idx-a.idx;
   else if(mode==='old') r = a.idx-b.idx;
+  else if(mode==='tries_desc') r = b.times-a.times;
+  else if(mode==='tries_asc') r = a.times-b.times;
   else if(mode==='unattempted') r = a.att-b.att;
   else if(mode==='attempted') r = b.att-a.att;
   else if(mode==='score_asc') r = nullLast(a.last,b.last,(x,y)=>x-y);
@@ -4863,11 +5007,91 @@ function mqPickRender(){
       <button class="btn btn-secondary" ${dis} data-tip="ચેલેન્જ" onclick="mqPickGo('${ids}','survive')">🔥</button>
       <button class="btn btn-secondary" ${dis} data-tip="વાંચન" onclick="mqPickGo('${ids}','read')">📖</button>
       <button class="btn btn-secondary" ${dis} data-tip="PDF" onclick="mqPickGo('${ids}','pdf')">📄</button>
+      <button class="btn btn-secondary" ${sel.length>=2?'':'disabled'} data-tip="ભેગી કરો" onclick="mqCombineOpen()">${svgI('merge',20)}</button>
+      <button class="btn btn-secondary" ${sel.length===1?'':'disabled'} data-tip="વિભાજન" onclick="mqSplitOpen('${sel.length===1?sel[0].id:''}')">${svgI('split',20)}</button>
       <button class="btn btn-secondary" ${dis2} data-tip="ખસેડો" onclick="mqMoveOpen()">📦</button>
       <button class="btn btn-secondary" ${dis2} data-tip="ડિલીટ" onclick="mqPickDel2()">🗑</button>
     </div>`);
   const l = document.getElementById('mqPickList'); if(l) l.scrollTop = sc;
   document.querySelectorAll('#mqPickList input[data-part]').forEach(i=>{ i.indeterminate = true; });
+}
+/* ===================== ટેસ્ટ ભેગી કરવી / વિભાજન ===================== */
+/* દરેક પ્રશ્ન પોતાના જવાબ, વિકલ્પો અને તારા સાથે એક પેકેટ છે — એટલે ખસે ત્યારે જવાબ સાથે જ જાય. મૂળ ટેસ્ટ કદી ડિલીટ/બદલાતી નથી. */
+var __cmb = {ids:[], name:''};
+const mqCloneQ = (q)=>JSON.parse(JSON.stringify(q));
+function mqTopicsOf(t){ return t.topicIds && t.topicIds.length ? t.topicIds : (t.topicId ? [t.topicId] : []); }
+function mqNewTestFrom(base, name, questions, topicIds){
+  return {id:uid(), examId:base.examId, folderId:base.folderId||null, name, questions, attempts:[], created:todayStr(), topicIds, topicId:topicIds[0]||null, auto:false};
+}
+function mqCombineOpen(){
+  const sel = mqPickTestsUnder(mqFolderId).filter(t=>mqPickSel.has(t.id));
+  if(sel.length<2){ toast('ઓછામાં ઓછી 2 ટેસ્ટ પસંદ કરો','error'); return; }
+  __cmb = {ids:sel.map(t=>t.id), name:sel.map(t=>t.name).join(' + ')};
+  mqCombineRender();
+}
+function mqCombineRender(){
+  const c = __cmb, tests = c.ids.map(i=>DB.qtests.find(t=>t.id===i)).filter(Boolean);
+  let from = 1;
+  const rows = tests.map((t,i)=>{ const a = from, b = from + t.questions.length - 1; from = b + 1;
+    return `<div class="item" style="gap:8px;"><span style="flex:1;min-width:0;"><b>${esc(t.name)}</b><br><span class="ink-dim fs-12">${t.questions.length} પ્રશ્ન · નવા નંબર ${a}–${b}</span></span>
+      <button class="btn btn-sm btn-secondary" ${i===0?'disabled':''} onclick="mqCombineMove(${i},-1)">▲</button>
+      <button class="btn btn-sm btn-secondary" ${i===tests.length-1?'disabled':''} onclick="mqCombineMove(${i},1)">▼</button></div>`; }).join('');
+  openSheet(`<h3>ટેસ્ટ ભેગી કરો</h3>
+    <div class="ink-dim fs-12 mb-6">ક્રમ પ્રમાણે પ્રશ્નો જોડાશે — બીજી ટેસ્ટના નંબર પહેલી પછીથી ચાલુ થશે. મૂળ ટેસ્ટ જેમની તેમ રહેશે.</div>
+    <div class="scroll-list-sm" style="max-height:34vh;">${rows}</div>
+    <div class="field" style="margin-top:10px;"><label>નવી ટેસ્ટનું નામ</label><input type="text" id="f_cmbName" value="${esc(c.name)}"></div>
+    <div class="ink-dim fs-12 mb-6">કુલ <b>${from-1}</b> પ્રશ્નો · ફોલ્ડર: ${esc(mqFolderPath(tests[0].folderId).join(' › '))}</div>
+    <button class="btn btn-primary btn-block" onclick="mqCombineSave()">ભેગી કરો</button>`);
+}
+function mqCombineMove(i, d){ __cmb.name = val('f_cmbName') || __cmb.name; const a = __cmb.ids, j = i+d; if(j<0||j>=a.length) return; [a[i],a[j]] = [a[j],a[i]]; mqCombineRender(); }
+function mqCombineSave(){
+  const name = val('f_cmbName'); if(!name){ toast('નામ લખો','error'); return; }
+  const src = __cmb.ids.map(i=>DB.qtests.find(t=>t.id===i)).filter(Boolean);
+  if(src.length<2){ toast('ટેસ્ટ મળી નથી','error'); return; }
+  const qs = []; src.forEach(t=>t.questions.forEach(q=>qs.push(mqCloneQ(q))));
+  /* ચકાસણી: સંખ્યા અને દરેક પ્રશ્ન-જવાબ મૂળ જેવા જ */
+  const orig = src.reduce((a,t)=>a.concat(t.questions), []);
+  if(qs.length!==orig.length || qs.some((q,k)=>q.q!==orig[k].q || q.ans!==orig[k].ans || JSON.stringify(q.opts)!==JSON.stringify(orig[k].opts))){ toast('ચકાસણીમાં ભૂલ — ટેસ્ટ બની નથી','error'); return; }
+  const topics = [...new Set(src.reduce((a,t)=>a.concat(mqTopicsOf(t)), []))];
+  const nt = mqNewTestFrom(src[0], name, qs, topics);
+  DB.qtests.push(nt); save(); closeSheet(); renderMain(); toast(`ભેગી ટેસ્ટ બની ✅ · ${qs.length} પ્રશ્નો`);
+}
+var __spl = {id:null};
+function mqSplitOpen(id){
+  const t = DB.qtests.find(x=>x.id===id); if(!t) return;
+  if(t.questions.length<2){ toast('વિભાજન માટે ઓછામાં ઓછા 2 પ્રશ્ન જોઈએ','error'); return; }
+  __spl = {id};
+  openSheet(`<h3>ટેસ્ટ વિભાજન</h3>
+    <div style="font-weight:700;">${esc(t.name)}</div><div class="ink-dim fs-12 mb-6">કુલ ${t.questions.length} પ્રશ્નો</div>
+    <div class="field"><label>પહેલા ભાગમાં ક્યાં સુધી રાખવું? (1 થી ${t.questions.length-1})</label>
+      <input type="text" inputmode="numeric" id="f_splCut" placeholder="દા.ત. 60" oninput="mqSplitPreview()">
+      <div class="ink-dim fs-12" style="margin-top:4px;">વધેલા પ્રશ્નો બીજી ટેસ્ટમાં જશે. ઘણા ભાગ જોઈએ તો કોમાથી લખો: 50, 100</div></div>
+    <div id="splPrev" class="ink-dim fs-12 mb-6"></div>
+    <button class="btn btn-primary btn-block" id="splBtn" disabled onclick="mqSplitSave()">વિભાજન કરો</button>`);
+}
+function mqSplitParts(){
+  const t = DB.qtests.find(x=>x.id===__spl.id); if(!t) return null;
+  const N = t.questions.length;
+  const cuts = [...new Set(val('f_splCut').split(/[,\s]+/).filter(Boolean).map(Number))].sort((a,b)=>a-b);
+  if(!cuts.length || cuts.some(c=>!Number.isInteger(c) || c<1 || c>=N)) return null;
+  const parts = []; let a = 1;
+  cuts.concat(N).forEach(b=>{ parts.push([a,b]); a = b+1; });
+  return {t, parts};
+}
+function mqSplitPreview(){
+  const r = mqSplitParts(), box = document.getElementById('splPrev'), btn = document.getElementById('splBtn');
+  if(!r){ box.innerHTML = val('f_splCut') ? '<span style="color:var(--danger);">સાચો નંબર લખો</span>' : ''; btn.disabled = true; return; }
+  box.innerHTML = r.parts.map(([a,b],i)=>`ભાગ ${i+1}: પ્રશ્ન ${a}–${b} → નવા નંબર 1–${b-a+1} (${b-a+1} પ્રશ્ન)`).join('<br>');
+  btn.disabled = false;
+}
+function mqSplitSave(){
+  const r = mqSplitParts(); if(!r) return;
+  const {t, parts} = r; const topics = mqTopicsOf(t);
+  const made = parts.map(([a,b],i)=>mqNewTestFrom(t, `${t.name} – ભાગ ${i+1} (${a}–${b})`, t.questions.slice(a-1, b).map(mqCloneQ), topics));
+  /* ચકાસણી: કુલ સંખ્યા અને દરેક પ્રશ્ન-જવાબ મૂળ જેવા જ, કશું ખૂટે/બેવડાય નહીં */
+  const all = made.reduce((x,m)=>x.concat(m.questions), []);
+  if(all.length!==t.questions.length || all.some((q,k)=>q.q!==t.questions[k].q || q.ans!==t.questions[k].ans || JSON.stringify(q.opts)!==JSON.stringify(t.questions[k].opts))){ toast('ચકાસણીમાં ભૂલ — વિભાજન થયું નથી','error'); return; }
+  made.forEach(m=>DB.qtests.push(m)); save(); closeSheet(); renderMain(); toast(`${made.length} ભાગમાં વિભાજન થયું ✅`);
 }
 function mqPickExp(id){ if(mqPickOpenSet.has(id)) mqPickOpenSet.delete(id); else mqPickOpenSet.add(id); mqPickRender(); }
 function mqPickToggle(id){
@@ -5256,9 +5480,12 @@ function mqPickGo(id, mode){
 function mqListHTML(){
   const mode = getQSort();
   let folders = mqFolders(mqFolderId), tests = mqTests(mqFolderId);
+  const rawN = folders.length + tests.length;
+  folders = flApply('qfolder', folders); tests = flApply('test', tests);
   folders = folders.map(f=>({f, k:mqFolderInfo(f)})).sort((a,b)=>mqCmp(mode,a.k,b.k)).map(x=>x.f);
   tests = tests.map(t=>({t, k:mqTestInfo(t)})).sort((a,b)=>mqCmp(mode,a.k,b.k)).map(x=>x.t);
   if(!folders.length && !tests.length){
+    if(rawN) return flEmptyHTML();
     const cur = DB.qfolders.find(f=>f.id===mqFolderId);
     if(!cur) return emptyState('🧠','કોઈ MCQ ટેસ્ટ નથી','પહેલાં વિભાગ બનાવો → ફોલ્ડર → વિષય → પછી ટેસ્ટ ઉમેરો','+ વિભાગ ઉમેરો',"openQFolderForm(null,'section')");
     if(mqIsSubj(cur)) return emptyState('📘','આ વિષય ખાલી છે','PDF માંથી કોપી કરેલા પ્રશ્નો પેસ્ટ કરો','+ ટેસ્ટ ઉમેરો','openQTestForm(null)');
@@ -5279,7 +5506,7 @@ function renderMockQuiz(seg){
   const cur_sort = getQSort();
   const toolbar = `<div class="flex-gap-6 mb-6">
     <input type="text" class="fs-search" id="mqSearchInput" value="" placeholder="🔍 શોધો..." oninput="mqSearchInput(this.value)">
-    ${sortBtnHTML(MQ_SORTS, cur_sort, v=>setQSort(v))}</div>`;
+    ${flBtnHTML(flMqCtx(cur))}</div>`;
   const nSib = cur ? (mqIsSubj(cur) ? mqTests(cur.id).length : mqFolders(cur.id).length) : mqFolders(null).length;
   const mItems = [...(nSib>1?[['↕️','ક્રમ બદલો','mqReorderOpen()']]:[]), ['✅','પસંદ કરો (બતાવો/છુપાવો)','mqPickOpen()'], ['📋','AI પ્રોમ્પ્ટ (ટેસ્ટ બનાવવા)','aiPromptOpen()']];
   if(cur && !mqIsSubj(cur)) mItems.push(['📁','નવું ફોલ્ડર',"openQFolderForm(null,'folder')"]);
@@ -5477,10 +5704,9 @@ function openQTestForm(id){
     }
   }
   openSheet(`
-    <h3>${t?'ટેસ્ટ એડિટ':'નવી MCQ ટેસ્ટ'} 🧠</h3>
+    <div class="qt-hd"><h3>${t?'ટેસ્ટ એડિટ':'નવી MCQ ટેસ્ટ'} 🧠</h3>${t?'':`<button class="qt-copy" title="AI પ્રોમ્પ્ટ કોપી કરો" aria-label="AI પ્રોમ્પ્ટ કોપી કરો" onclick="aiCopy(aiPromptText(''))">${svgI('copy',19)}</button>`}</div>
     ${t ? `<div class="field"><label>ટેસ્ટનું નામ</label><input type="text" id="f_qtname" value="${t?esc(t.name):(qtPresetTopic?esc((DB.topics.find(x=>x.id===qtPresetTopic)||{}).name||''):'')}" placeholder="જેમ કે: Test 65">${qtPresetTopic&&!t?'<div class="ink-dim fs-12">નામ ટોપિક મુજબ આપોઆપ થશે (એક કરતાં વધારે હોય તો પાર્ટ 1, 2…)</div>':''}</div>` : `<input type="hidden" id="f_qtname" value="">`}${topicField}
     <input type="hidden" id="f_qtfolder" value="${t ? (t.folderId||'') : (mqFolderId||'')}">
-    ${t?'':`<button class="btn btn-secondary btn-block" style="margin-bottom:10px;" onclick="aiCopy(aiPromptText(''))">AI પ્રોમ્પ્ટ કોપી કરો</button>`}
     <div class="field"><label>પ્રશ્નો (PDF માંથી કોપી કરીને પેસ્ટ કરો)</label>
       <textarea class="mq-ta" id="f_qttext" oninput="mqPreview()" placeholder="1) પ્રશ્ન...&#10;(A) ... (B) ...&#10;(C) ... (D) ...">${t?esc(mqQuestionsText(t.questions)):''}</textarea></div>
     <div class="field"><label>જવાબ ચાવી (દા.ત. DACBBC… અથવા 1-D 2-A 3-A…)</label>
@@ -6065,9 +6291,12 @@ function mqAutoReviseTopics(tests){
     setTimeout(()=>toast(parts.join(' · ')+' ઉમેર્યા'),700); }
   return n;
 }
+/* આંશિક રન (ખોટા પ્રશ્નો ફરી, પસંદ કરેલા) — પૂરા પ્રશ્નો ન હોય તો રેકોર્ડ/રિવિઝનમાં ન ગણાય */
+function mqPartial(S){ const t = S && mqTest(); return !!(t && S.idx.length !== t.questions.length); }
 function mqAutoReviseSession(S){
   if(!S || S.revDone) return; S.revDone = true;
   const t = mqTest(); if(!t) return;
+  if(mqPartial(S)) return;
   const list = (t.virtual && t.srcs) ? [...new Set(Object.values(t.srcs).map(x=>x&&x.t))].map(id=>DB.qtests.find(q=>q.id===id)).filter(Boolean) : [t];
   mqAutoReviseTopics(list);
   /* ટેસ્ટ પોતે: પહેલી વાર = અભ્યાસ, પછીની દરેક વાર = ટેસ્ટ રિવિઝન (આજે એક ટેસ્ટનું એક) */
@@ -6089,13 +6318,16 @@ function mqSurviveSave(done){
   const t = mqTest(); if(!t || t.virtual) return;
   const correct = Object.keys(S.answers).filter(qi=>{ const q=t.questions[qi]; return q && (q.ans==null || S.answers[qi]===q.ans); }).length;
   const total = S.idx.length;
-  t.chal = {runs:S.runs, correct, total, pct: total?Math.round(correct/total*100):0, date:todayStr(), done: !!done};
+  const chal = {runs:S.runs, correct, total, pct: total?Math.round(correct/total*100):0, date:todayStr(), done: !!done};
+  S.chalLocal = chal;
+  if(mqPartial(S)) return;
+  t.chal = chal;
   if(done){ t.mstat = t.mstat || {}; const ms = t.mstat.survive = t.mstat.survive || {n:0}; ms.n = Math.max(ms.n, 0) + 1; }
   save();
 }
 function mqSurviveEnd(){ const S=mqSession; if(!S) return; mqSurviveSave(false); if(Object.keys(S.answers).length||S.runs>1) mqAutoReviseSession(S); S.finished = true; renderMain(); mqScrollTop(); }
 function mqRenderSurviveEnd(){
-  const S = mqSession, t = mqTest(); const c = (t && t.chal) || null;
+  const S = mqSession, t = mqTest(); const c = (S && S.chalLocal) || (t && t.chal) || null;
   return `${mqSticky(`<div class="mq-topbar mq-center"><button class="btn btn-sm btn-secondary" onclick="mqExit(true)">← પાછા</button><span class="mq-title">${esc(t.name)}</span><span></span></div>`)}
    <div class="card" style="text-align:center;">
      <div style="font-size:34px;">🔥</div>
@@ -6167,6 +6399,7 @@ function mqFinish(){
   const maxScore = Math.round(total*mk.pos*100)/100;
   const pct = maxScore>0 ? Math.max(0, Math.round(score/maxScore*100)) : 0;
   S.result = {correct, wrong, skipped, total, pct, score, maxScore, pos:mk.pos, neg:mk.neg, timeSec};
+  S.partial = mqPartial(S);
   S.finished = true; clearInterval(mqTimerHandle);
   /* એક સાથે ઘણી ટેસ્ટ આપી હોય તો દરેક ટેસ્ટમાં તેનું પોતાનું પરિણામ (વાર, સાચા, ગુણ) સેવ થાય */
   if(t.virtual && t.srcs && S.idx.length===t.questions.length){
@@ -6195,7 +6428,7 @@ function mqFinish(){
     S.result.breakdown = breakdown;
     if(breakdown.length){ save(); setTimeout(()=>toast(`${breakdown.length} ટેસ્ટનું પરિણામ સેવ થયું ✅${revDone?` · ${revDone} રિવિઝન પૂર્ણ`:''}`),400); }
   }
-  if(!t.virtual){
+  if(!t.virtual && !S.partial){
     (S.testHad = S.testHad||{})[t.id] = mqTimes(t)>0;
     mqRecordAttempt(t, {id:uid(), date:todayStr(), mode:S.mode, set:S.setCode||'A', ...S.result});
     const due = (S.idx.length!==t.questions.length) ? null : (DB.qrevs||[]).filter(r=>r.testId===t.id && r.status==='pending' && r.dueDate<=todayStr()).sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0];
@@ -6238,6 +6471,7 @@ function mqRenderResult(){
      <div style="font-size:44px;font-weight:900;color:${color};">${r.pct}%</div>
      ${r.maxScore!=null?`<div style="font-weight:800; font-size:17px; margin-top:2px;">ગુણ: ${fmtMark(r.score)} / ${fmtMark(r.maxScore)}</div><div class="ink-dim fs-12">(✓ +${fmtMark(r.pos)} · ✗ −${fmtMark(r.neg)})</div>`:''}
      ${S.mode==='survive'?`<div style="font-weight:800; margin:4px 0;">🔥 ચેલેન્જ પૂર્ણ! · ${S.runs} પ્રયત્ન · ${S.fails} ભૂલો</div>`:''}
+     ${S.partial?'<div class="ink-dim fs-12" style="margin:6px 0;">આ આંશિક પ્રેક્ટિસ હતી — ટેસ્ટના રેકોર્ડ, % અને રિવિઝનમાં ગણાઈ નથી</div>':''}
      <div class="ink-dim">${r.correct} સાચા / ${r.total} પ્રશ્નો · ⏱ ${String(Math.floor(r.timeSec/60)).padStart(2,'0')}:${String(r.timeSec%60).padStart(2,'0')}</div>
      <div class="mq-stat">
        <div class="subject-mini-stat" style="background:color-mix(in srgb, var(--success) 14%, transparent);"><b style="color:var(--success);">${r.correct}</b><span>સાચા</span></div>
@@ -8066,7 +8300,7 @@ const NF_TYPES = [
   ['qRevToday','mq','🔁','ટેસ્ટ રિવિઝન — આજે','આજે રિવિઝન બાકી હોય તેવી MCQ ટેસ્ટ (સવારના સમયે)','m'],
   ['qRevOver','mq','⚠️','ટેસ્ટ રિવિઝન — ઓવરડ્યુ','તારીખ નીકળી ગયેલી ટેસ્ટ રિવિઝન (સવારના સમયે)','m'],
   ['qIdle','mq','📝','આજે ટેસ્ટ/પ્રેક્ટિસ બાકી','આજે એક પણ ટેસ્ટ કે પ્રેક્ટિસ નથી આપી (સાંજના સમયે)','e'],
-  ['gdBackup','app','☁️','Drive બેકઅપ યાદ','Drive બેકઅપ 2 દિવસથી વધુ જૂનું હોય ત્યારે (સવારના સમયે)','m'],
+  ['gdBackup','app','☁️','Drive બેકઅપ યાદ','દરરોજ બપોરે 12 પછી, આજનું બેકઅપ બાકી હોય ત્યારે (એપ ખુલ્લી હોય ત્યારે)','n'],
   ['storage','app','💾','સ્ટોરેજ ભરાવા આવ્યું','સ્ટોરેજ 80% થી વધુ ભરાય ત્યારે (દિવસમાં એક વાર)','m']
 ];
 const NF_GO = {rev:()=>navigateToRevisionDate(todayStr()), cal:()=>showTab('calendar'), mock:()=>showTab('mock'), dash:()=>showTab('dashboard'), exams:()=>showTab('exams'), storage:()=>{ showTab('settings'); setPage='data'; renderMain(); }, gdrive:()=>{ showTab('settings'); setPage='gdrive'; renderMain(); }};
@@ -8232,7 +8466,7 @@ function checkNotifications(){
     }
   }catch(e){ console.error('nf mq', e); }
   try{
-    if(n>=M){ const g = gdState(); if(g.hint && g.last && (Date.now()-g.last) > 2*86400000) fire('gd'+today,'gdBackup','☁️','Drive બેકઅપ જૂનું છે','છેલ્લું બેકઅપ '+gdFmt(g.last)+' — એપ ખોલીને બેકઅપ લો','gdrive'); }
+    if(n>=720){ const g = gdState(); if(g.email){ const ld = g.last ? new Date(g.last - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10) : ''; if(ld!==today) fire('gd'+today,'gdBackup','☁️','આજનું બેકઅપ બાકી છે','બપોરના 12 વાગ્યા — આજનું Drive બેકઅપ લઈ લો','gdrive'); } }
     if(n>=M){ const u = storageUsage(); if(u.pct>=80) fire('st'+today,'storage','💾','સ્ટોરેજ ભરાવા આવ્યું', u.pct+'% વપરાયું — જૂનો ઇતિહાસ ટૂંકો કરો','storage'); }
   }catch(e){}
   if(changed) saveNotifyLog(log);
@@ -8619,6 +8853,7 @@ async function init(){
   [0,150,500,1200,2500].forEach(ms=>setTimeout(fixDocScroll, ms));
   nfBadge(); checkNotifications();
   setInterval(checkNotifications, 60000);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ try{ checkNotifications(); }catch(e){} } });
   try{ storageCheck(JSON.stringify(DB).length); refreshStorageEstimate(); }catch(e){}
   if(DB.settings.compactOn){ try{ compactHistory(); save(); }catch(e){} } else setTimeout(compactStartupPrompt, 2500);
 }
