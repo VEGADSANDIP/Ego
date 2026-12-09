@@ -1328,7 +1328,7 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 @media (prefers-reduced-motion:reduce){.lg-top .lgo-o,.lg-top .lgo-c{animation:none; stroke-dashoffset:0; opacity:1;}}
 
 /* ===== v-98: Claude જેવું વળાંકવાળું કન્ટેન્ટ પેનલ (ઉપર હેડર નીચે, નીચે મેનુ ઉપર) ===== */
-.app-shell{background:var(--surface) !important;}
+.app-shell{background:var(--bg) !important;}
 .topbar{border-bottom:none !important;}
 .bottomnav{border-top:none !important;}
 .main{background:var(--bg); border-radius:26px; margin:0 -1px; padding-left:15px; padding-right:15px; border:1px solid rgba(255,255,255,.16);}
@@ -1431,7 +1431,7 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION='2026.12.09-99';
+const APP_VERSION='2026.12.09-100';
 const APP_BUILT = '2026-12-09T17:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
@@ -4109,7 +4109,7 @@ function renderSettings(){
     const av = pfPhoto() ? `<img src="${pfPhoto()}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(Array.from((g.name||g.email||nm||'?').trim())[0]||'?').toUpperCase()}</span>`;
     const acct = `<div class="sg-acc" onclick="setOpen('gdrive')"><span class="sg-av">${av}</span><span class="sg-who"><b>${esc(g.name||DB.settings.brandName||'ExamPath')}</b><small>${esc(g.email||'')}</small></span></div>`;
     const seg = (m, lab, ic)=>`<button class="${th===m?'on':''}" onclick="setTheme('${m}')">${svgI(ic,20)}<span>${lab}</span></button>`; const thLab = {light:'લાઇટ',dark:'ડાર્ક',system:'સિસ્ટમ'}[th]||'લાઇટ';
-    return setScrHead('closeDrawer(); openSidebar()','સેટિંગ્સ','') + acct +
+    return setScrHead("closeDrawer(); showTab('dashboard')",'સેટિંગ્સ','') + acct +
      `<div class="sg-lab">એકાઉન્ટ</div><div class="sg">
         ${row('user','પ્રોફાઇલ',DB.settings.brandName||'ExamPath',"openBrandForm()")}
         ${row('bell','નોટિફિકેશન',nfRowSub(),"setOpen('notif')")}
