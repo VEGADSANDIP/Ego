@@ -7,10 +7,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ExamPath">
-<meta name="theme-color" content="#2E3AA8">
+<meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22116%22%20fill%3D%22%231c1c1e%22/%3E%3Crect%20x%3D%22136%22%20y%3D%22136%22%20width%3D%22240%22%20height%3D%22240%22%20rx%3D%2276%22%20fill%3D%22none%22%20stroke%3D%22%23ececec%22%20stroke-width%3D%2215%22/%3E%3Cpath%20d%3D%22M196%20262l44%2044%2084-96%22%20fill%3D%22none%22%20stroke%3D%22%23ececec%22%20stroke-width%3D%2216%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>ExamPath — સ્ટડી ટ્રેકર</title>
 <script>
@@ -1296,9 +1296,34 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 .tr2-b.b-edit i{background:rgba(61,214,140,.16); color:#3dd68c;} :root[data-theme="light"] .tr2-b.b-edit i{color:#17a164;}
 .btn-danger .ei,.btn-primary .ei,.btn-success .ei,.btn-danger .ei[class],.btn-primary .ei[class]{color:inherit !important;}
 :root[data-theme="light"] .btn-danger .ei[class],:root[data-theme="light"] .btn-primary .ei[class]{color:inherit !important;}
+
+/* ===== v-89/91: નવો કાળો લોગિન + લોગો એનિમેશન ===== */
+.lgo{display:block; width:112px; height:112px;}
+.lg-gate{background:#000 !important; color:#fff !important;}
+.lg-top{display:flex; flex-direction:column; align-items:center; gap:18px; margin-top:calc(10vh);}
+.lg-top .lgo{width:104px; height:104px; filter:drop-shadow(0 0 0 transparent);}
+.lg-name{font-family:inherit !important; font-size:28px !important; font-weight:700; letter-spacing:.04em; color:#fff;}
+.lg-h{font-family:inherit !important; font-weight:700 !important; font-size:30px !important; margin-top:40px !important; color:#fff;}
+.lg-sub{margin-top:12px; font-size:15px; color:#9a9a9f; line-height:1.55; max-width:300px;}
+.lg-btn,:root[data-theme="light"] .lg-btn{background:#fff !important; color:#111 !important;}
+.lg-foot{color:#8a8a8f !important;}
+.splash{position:fixed; inset:0; z-index:9999; background:#000; display:flex; align-items:center; justify-content:center; transition:opacity .4s ease;}
+.splash.out{opacity:0; pointer-events:none;}
+.lgo-anim{width:120px; height:120px;}
+.lgo-anim .lgo-t{transform-origin:256px 256px; animation:lgoT .5s ease-out both;}
+.lgo-anim .lgo-o,.lgo-anim .lgo-c{stroke-dasharray:1; stroke-dashoffset:1;}
+.lgo-anim .lgo-o{animation:lgoD .7s .2s ease-in-out forwards;}
+.lgo-anim .lgo-c{animation:lgoD .45s .85s ease-out forwards;}
+.lgo-anim{animation:lgoP .5s 1.35s ease-in-out both;}
+@keyframes lgoT{from{opacity:0; transform:scale(.6);} to{opacity:1; transform:scale(1);}}
+@keyframes lgoD{to{stroke-dashoffset:0;}}
+@keyframes lgoP{0%,100%{transform:scale(1);} 50%{transform:scale(1.07);}}
+@media (prefers-reduced-motion:reduce){.lgo-anim *{animation:none !important; stroke-dashoffset:0 !important;}}
 </style>
 </head>
 <body>
+<div id="splash" class="splash"><svg class="lgo lgo-anim" viewBox="0 0 512 512" aria-hidden="true"><rect class="lgo-t" width="512" height="512" rx="116" fill="#1c1c1e"/><rect class="lgo-o" x="136" y="136" width="240" height="240" rx="76" pathLength="1" fill="none" stroke="#ececec" stroke-width="15"/><path class="lgo-c" d="M196 262l44 44 84-96" pathLength="1" fill="none" stroke="#ececec" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="igG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".3" stop-color="#FA7E1E"/><stop offset=".55" stop-color="#D62976"/><stop offset=".8" stop-color="#962FBF"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs></svg>
 <div class="app-shell">
   <header class="topbar">
@@ -1316,9 +1341,8 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 </div>
 <div class="lg-gate" id="loginGate">
   <div class="lg-in">
-    <div class="lg-logo"><span class="lg-mark">📚</span><span class="lg-name" id="lgName">ExamPath</span></div>
-    <div class="lg-art"><svg viewBox="0 0 220 220" width="210" height="210" fill="none" aria-hidden="true"><path d="M30 170c30-6 40-70 78-72s36 54 80 40" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M62 190c20 6 52-4 70-20" stroke="currentColor" stroke-width="9" stroke-linecap="round" opacity=".35"/><circle cx="172" cy="52" r="17" fill="#D97757"/></svg></div>
-    <h1 class="lg-h">પરીક્ષાની તૈયારી,<br>એક જ જગ્યાએ</h1>
+    <div class="lg-top"><svg class="lgo" viewBox="0 0 512 512" aria-hidden="true"><rect class="lgo-t" width="512" height="512" rx="116" fill="#1c1c1e"/><rect class="lgo-o" x="136" y="136" width="240" height="240" rx="76" pathLength="1" fill="none" stroke="#ececec" stroke-width="15"/><path class="lgo-c" d="M196 262l44 44 84-96" pathLength="1" fill="none" stroke="#ececec" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="lg-name" id="lgName">ExamPath</div></div>
+    <h1 class="lg-h">પરીક્ષાની તૈયારી,<br>એક જ જગ્યાએ</h1><div class="lg-sub">તમારો અભ્યાસ, રિવિઝન અને MCQ — બધું વ્યવસ્થિત</div>
     <div class="lg-sp"></div>
     <button class="lg-btn" id="lgBtn" onclick="loginGoogle()"><svg width="22" height="22" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span id="lgBtnT">Google સાથે આગળ વધો</span></button>
     <div class="lg-err" id="lgErr"></div>
@@ -1393,7 +1417,7 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION='2026.12.09-90';
+const APP_VERSION='2026.12.09-91';
 const APP_BUILT = '2026-12-09T17:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
@@ -8172,7 +8196,7 @@ function applyDynamicManifest(){
     const startUrl = location.origin + location.pathname;
     const scopeUrl = location.origin + location.pathname.replace(/[^\/]*$/, '');
     const theme = (document.querySelector('meta[name="theme-color"]')||{}).content || '#2E3AA8';
-    const m = {name:name, short_name:Array.from(name).slice(0,12).join(''), start_url:startUrl, scope:scopeUrl, display:'standalone', lang:'gu', background_color:'#FFFFFF', theme_color:theme, icons:icons};
+    const m = {name:name, short_name:Array.from(name).slice(0,12).join(''), start_url:startUrl, scope:scopeUrl, display:'standalone', lang:'gu', background_color:'#000000', theme_color:theme, icons:icons};
     const link = document.querySelector('link[rel="manifest"]');
     const blob = new Blob([JSON.stringify(m)], {type:'application/manifest+json'});
     if(_dmUrl) { try{ URL.revokeObjectURL(_dmUrl); }catch(e){} }
@@ -8977,5 +9001,6 @@ if('serviceWorker' in navigator){
   try{ var C = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; ['fillText','strokeText'].forEach(function(k){ var o = C[k]; C[k] = function(t){ var a = Array.prototype.slice.call(arguments); a[0] = window.noEmo(String(t)); return o.apply(this,a); }; }); }catch(e){}
 })();
 </script>
+<script>(function(){var sp=document.getElementById('splash');if(!sp)return;setTimeout(function(){sp.classList.add('out');setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp);},450);},1900);})();</script>
 </body>
 </html>
