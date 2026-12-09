@@ -1326,6 +1326,13 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 @keyframes lgoSq{0%{stroke-dashoffset:1; opacity:0;} .5%{stroke-dashoffset:1; opacity:1;} 35%{stroke-dashoffset:0; opacity:1;} 70%{stroke-dashoffset:0; opacity:1;} 95%{stroke-dashoffset:1; opacity:1;} 95.5%{stroke-dashoffset:1; opacity:0;} 100%{stroke-dashoffset:1; opacity:0;}}
 @keyframes lgoTk{0%,35%{stroke-dashoffset:1; opacity:0;} 35.5%{stroke-dashoffset:1; opacity:1;} 50%{stroke-dashoffset:0; opacity:1;} 62%{stroke-dashoffset:0; opacity:1;} 70%{stroke-dashoffset:1; opacity:1;} 70.5%,100%{stroke-dashoffset:1; opacity:0;}}
 @media (prefers-reduced-motion:reduce){.lg-top .lgo-o,.lg-top .lgo-c{animation:none; stroke-dashoffset:0; opacity:1;}}
+
+/* ===== v-98: Claude જેવું વળાંકવાળું કન્ટેન્ટ પેનલ (ઉપર હેડર નીચે, નીચે મેનુ ઉપર) ===== */
+.app-shell{background:var(--surface) !important;}
+.topbar{border-bottom:none !important;}
+.bottomnav{border-top:none !important;}
+.main{background:var(--bg); border-radius:24px; margin:0 6px; padding-left:8px; padding-right:8px; border:1px solid rgba(255,255,255,.13); box-shadow:inset 0 0 0 .5px rgba(255,255,255,.03);}
+:root[data-theme="light"] .main{border-color:rgba(20,22,40,.12); box-shadow:none;}
 </style>
 </head>
 <body>
@@ -1424,7 +1431,7 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION='2026.12.09-96';
+const APP_VERSION='2026.12.09-98';
 const APP_BUILT = '2026-12-09T17:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
@@ -2066,7 +2073,7 @@ const TABS = [
 ];
 function buildNav(){
   document.getElementById('bottomnav').innerHTML = TABS.map(t=>
-    `<button class="navbtn ${t.id==='dashboard'?'active':''}" data-tab="${t.id}" data-tip="${esc(t.label)}" aria-label="${esc(t.label)}" onclick="showTab('${t.id}')">
+    `<button class="navbtn ${t.id==='dashboard'?'active':''}" data-tab="${t.id}" data-tip="${esc(t.label)}" aria-label="${esc(t.label)}" onclick="navTap('${t.id}')">
       <span class="navicon"><svg viewBox="0 0 256 256" aria-hidden="true">${t.svg}</svg></span><span class="navlabel">${esc(t.label)}</span>
     </button>`
   ).join('');
@@ -2078,9 +2085,9 @@ document.addEventListener('scroll', e=>{ const t = e.target; if(t===document || 
 ['resize','pageshow','focus','orientationchange'].forEach(ev=>window.addEventListener(ev, fixDocScroll, {passive:true}));
 document.addEventListener('visibilitychange', fixDocScroll);
 let __prevTab = 'dashboard';
-var __lastTabTap = {id:'', t:0};
+/* નીચેના ટેબમાં એ જ ટેબ ફરી દબાય તો કંઈ ન બદલાય (સ્ક્રોલ/સ્થિતિ જળવાય) */
+function navTap(id){ if(id===currentTab) return; showTab(id); }
 function showTab(id){
-  { const now = Date.now(); if(__lastTabTap.id===id && now-__lastTabTap.t<700 && id===currentTab){ __lastTabTap.t = now; return; } __lastTabTap = {id:id, t:now}; }
   if(id==='settings'){ setPage = null; if(currentTab!=='settings') __prevTab = currentTab; }
   else __prevTab = id;
   if(id==='exams' && currentTab!==id){ lastMainTab = currentTab; }
