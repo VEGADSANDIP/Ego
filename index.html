@@ -1417,7 +1417,7 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION='2026.12.09-91';
+const APP_VERSION='2026.12.09-92';
 const APP_BUILT = '2026-12-09T17:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
@@ -2071,7 +2071,9 @@ document.addEventListener('scroll', e=>{ const t = e.target; if(t===document || 
 ['resize','pageshow','focus','orientationchange'].forEach(ev=>window.addEventListener(ev, fixDocScroll, {passive:true}));
 document.addEventListener('visibilitychange', fixDocScroll);
 let __prevTab = 'dashboard';
+var __lastTabTap = {id:'', t:0};
 function showTab(id){
+  { const now = Date.now(); if(__lastTabTap.id===id && now-__lastTabTap.t<700 && id===currentTab){ __lastTabTap.t = now; return; } __lastTabTap = {id:id, t:now}; }
   if(id==='settings'){ setPage = null; if(currentTab!=='settings') __prevTab = currentTab; }
   else __prevTab = id;
   if(id==='exams' && currentTab!==id){ lastMainTab = currentTab; }
@@ -6562,7 +6564,7 @@ function mqRenderRead(){
     return `<div class="card mq-readcard">
       <div style="display:flex;gap:8px;"><div class="mq-q" style="flex:1;">${num}. ${esc(q.q)}</div>
         <div style="flex-shrink:0;display:flex;flex-direction:column;gap:6px;">
-          <button class="btn btn-sm btn-secondary" onclick="mqToggleStar(${qi})">${q.star?'⭐':'☆'}</button>
+          <button class="btn btn-sm btn-secondary" onclick="mqToggleStar(${qi}, this)">${q.star?'⭐':'☆'}</button>
           <button class="btn btn-sm btn-secondary" onclick="openQQuestionForm(${qi})">✎</button></div></div>
       ${q.opts.map((o,k)=>`<div class="mq-opt ${(S.showAns && k===q.ans)?'ok':''}"><span class="ltr">${S.showAns && k===q.ans?'✓':MQ_LET[k]}</span><span style="flex:1;">${esc(o)}</span></div>`).join('')}
     </div>`;
@@ -6590,9 +6592,11 @@ function mqUpdateReadTitle(){
   secs.forEach(x=>{ if(x.getBoundingClientRect().top <= mt) cur = x; });
   const n = cur.dataset.tname; if(el.textContent!==n) el.textContent = n;
 }
-function mqToggleStar(qi){
+function mqToggleStar(qi, btn){
   const q = mqTest().questions[qi]; q.star = !q.star; save();
-  const y = window.scrollY; renderMain(); window.scrollTo(0,y);
+  /* ફરી દોર્યા વગર ફક્ત સ્ટાર બદલાય — સ્ક્રોલ/સાઇઝ કંઈ ન બદલાય */
+  if(btn){ btn.textContent = q.star ? '⭐' : '☆'; return; }
+  renderMain();
 }
 function openQQuestionForm(qi){
   const q = mqTest().questions[qi];
