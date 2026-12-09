@@ -1294,6 +1294,8 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 .mc-prev{width:38px; height:38px; border-radius:12px; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:22px; flex:none;}
 
 .tr2-b.b-edit i{background:rgba(61,214,140,.16); color:#3dd68c;} :root[data-theme="light"] .tr2-b.b-edit i{color:#17a164;}
+.btn-danger .ei,.btn-primary .ei,.btn-success .ei,.btn-danger .ei[class],.btn-primary .ei[class]{color:inherit !important;}
+:root[data-theme="light"] .btn-danger .ei[class],:root[data-theme="light"] .btn-primary .ei[class]{color:inherit !important;}
 </style>
 </head>
 <body>
@@ -1391,8 +1393,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION='2026.12.09-89';
-const APP_BUILT = '2026-12-09T11:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION='2026.12.09-90';
+const APP_BUILT = '2026-12-09T17:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
