@@ -1431,7 +1431,7 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION='2026.12.10-101';
+const APP_VERSION='2026.12.10-102';
 const APP_BUILT = '2026-12-09T17:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
@@ -5704,8 +5704,7 @@ function deleteQFolderReal(id){
 /* ---- ટેસ્ટ ઉમેરો / એડિટ ---- */
 
 /* ===================== AI પ્રોમ્પ્ટ (MCQ ટેસ્ટ બનાવવા) ===================== */
-function aiPromptText(name){
-  const nm = name ? name : '(અહીં તમારો ટોપિક લખો)';
+function aiPromptDefault(){
   return [
 'તમે ગુજરાત Class 3 સરકારી નોકરીની પરીક્ષાઓ (GSSSB, પોલીસ, કંડક્ટર વગેરે) માટેના નિષ્ણાત MCQ પ્રશ્નપત્ર બનાવનાર છો. હું વાંચેલા ટોપિકના રિવિઝન માટે ક્વિઝ બનાવું છું. હું ટોપિકના પેજનો ફોટો (અથવા ટેક્સ્ટ) આપીશ. ફક્ત તેના પરથી MCQ ક્વિઝ બનાવો.',
 '',
@@ -5757,9 +5756,12 @@ function aiPromptText(name){
 '(કોડ બ્લોકમાં આ ફોર્મેટમાં, એક જ લાઈનમાં)',
 '1-D 2-A 3-A 4-C ...',
 '',
-'ટેસ્ટનું નામ: ' + nm
+'ટેસ્ટનું નામ: {{NAME}}'
   ].join('\n');
 }
+/* તમે સેવ કરેલો પ્રોમ્પ્ટ (હોય તો) નહીંતર ડિફોલ્ટ — {{NAME}} ની જગ્યાએ ટેસ્ટનું નામ આવે */
+function aiPromptTpl(){ return (DB.settings && DB.settings.aiPromptCustom) || aiPromptDefault(); }
+function aiPromptText(name){ return aiPromptTpl().split('{{NAME}}').join(name ? name : '(અહીં તમારો ટોપિક લખો)'); }
 function aiCopy(txt, okMsg){
   const ok = ()=>toast(okMsg || 'પ્રોમ્પ્ટ કોપી થયો — AI માં પેસ્ટ કરો');
   const fb = ()=>{ try{ const ta = document.createElement('textarea'); ta.value = txt; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); ok(); }catch(e){ toast('કોપી ન થયું','error'); } };
@@ -5767,13 +5769,35 @@ function aiCopy(txt, okMsg){
 }
 function aiPromptOpen(){
   const nm = (document.getElementById('aipName')||{}).value || '';
+  const custom = !!(DB.settings && DB.settings.aiPromptCustom);
   openSheet(`<h3>AI પ્રોમ્પ્ટ</h3>
-    <div class="ink-dim fs-12 mb-6" style="line-height:1.7;">કોપી કરીને AI માં પેસ્ટ કરો, પછી ટોપિકના પેજનો ફોટો આપો. 50 થી વધુ પ્રશ્નો થાય તો AI 50-50 ની અલગ ટેસ્ટ બનાવશે.</div>
-    <div class="field"><label>ટોપિકનું નામ (વૈકલ્પિક — ટેસ્ટના નામ માટે)</label><input type="text" id="aipName" value="${esc(nm)}" oninput="aiPromptRefresh()"></div>
-    <textarea class="mq-ta" id="aipText" readonly style="height:170px;font-size:12.5px;">${esc(aiPromptText(nm))}</textarea>
-    <div class="sheet-actions" style="margin-top:12px;"><button class="btn btn-primary btn-block" onclick="aiCopy(document.getElementById('aipText').value)">પ્રોમ્પ્ટ કોપી કરો</button></div>`);
+    <div class="ink-dim fs-12 mb-6" style="line-height:1.7;">નીચેનો પ્રોમ્પ્ટ તમે જેમ ઇચ્છો તેમ એડિટ કરી શકો છો. <b>{{NAME}}</b> લખેલી જગ્યાએ કોપી વખતે ટેસ્ટનું નામ આપોઆપ આવશે. "સેવ" કરશો તો હંમેશ માટે આ જ પ્રોમ્પ્ટ વપરાશે.</div>
+    <div class="field"><label>ટોપિકનું નામ (વૈકલ્પિક — કોપી વખતે {{NAME}} ની જગ્યાએ આવશે)</label><input type="text" id="aipName" value="${esc(nm)}"></div>
+    <textarea class="mq-ta" id="aipText" oninput="aiPromptDirty()" style="height:300px;font-size:12.5px;">${esc(aiPromptTpl())}</textarea>
+    <div class="ink-dim fs-12" id="aipSt" style="margin-top:6px;min-height:18px;">${custom?'તમારો સેવ કરેલો પ્રોમ્પ્ટ વપરાય છે':'ડિફોલ્ટ પ્રોમ્પ્ટ વપરાય છે'}</div>
+    <div class="sheet-actions" style="margin-top:10px;flex-direction:column;gap:8px;">
+      <button class="btn btn-primary btn-block" onclick="aiPromptCopy()">પ્રોમ્પ્ટ કોપી કરો</button>
+      <div style="display:flex;gap:8px;width:100%;"><button class="btn btn-secondary" style="flex:1;" onclick="aiPromptSave()">સેવ કરો</button><button class="btn btn-secondary" style="flex:1;" onclick="aiPromptReset()">ડિફોલ્ટ પર પાછું</button></div>
+    </div>`);
 }
-function aiPromptRefresh(){ const t = document.getElementById('aipText'); if(t) t.value = aiPromptText((document.getElementById('aipName')||{}).value || ''); }
+function aiPromptFinal(){ const t = (document.getElementById('aipText')||{}).value || ''; const n = (document.getElementById('aipName')||{}).value || ''; return t.split('{{NAME}}').join(n ? n : '(અહીં તમારો ટોપિક લખો)'); }
+function aiPromptCopy(){ aiCopy(aiPromptFinal()); }
+function aiPromptDirty(){ const e = document.getElementById('aipSt'); if(e) e.textContent = 'ફેરફાર સેવ કર્યો નથી — "સેવ કરો" દબાવો'; }
+function aiPromptSave(){
+  const t = ((document.getElementById('aipText')||{}).value || '').trim();
+  if(!t){ toast('પ્રોમ્પ્ટ ખાલી ન હોઈ શકે','error'); return; }
+  DB.settings = DB.settings || {};
+  if(t === aiPromptDefault().trim()) delete DB.settings.aiPromptCustom; else DB.settings.aiPromptCustom = t;
+  save(); const e = document.getElementById('aipSt'); if(e) e.textContent = DB.settings.aiPromptCustom ? 'સેવ થયું — તમારો પ્રોમ્પ્ટ વપરાશે' : 'ડિફોલ્ટ પ્રોમ્પ્ટ વપરાય છે';
+  toast('પ્રોમ્પ્ટ સેવ થયો');
+}
+function aiPromptReset(){
+  if(!confirm('પ્રોમ્પ્ટ ડિફોલ્ટ પર પાછો લાવશો? તમારા ફેરફારો જશે.')) return;
+  if(DB.settings) delete DB.settings.aiPromptCustom; save();
+  const t = document.getElementById('aipText'); if(t) t.value = aiPromptDefault();
+  const e = document.getElementById('aipSt'); if(e) e.textContent = 'ડિફોલ્ટ પ્રોમ્પ્ટ વપરાય છે';
+  toast('ડિફોલ્ટ પર પાછો આવ્યો');
+}
 function openQTestForm(id){
   if(id) qtPresetTopic = null;
   const t = id ? DB.qtests.find(x=>x.id===id) : null;
@@ -5787,7 +5811,7 @@ function openQTestForm(id){
     }
   }
   openSheet(`
-    <div class="qt-hd"><h3>${t?'ટેસ્ટ એડિટ':'નવી MCQ ટેસ્ટ'} 🧠</h3>${t?'':`<button class="qt-copy" title="AI પ્રોમ્પ્ટ કોપી કરો" aria-label="AI પ્રોમ્પ્ટ કોપી કરો" onclick="aiCopy(aiPromptText(''))">${svgI('copy',19)}</button>`}</div>
+    <div class="qt-hd"><h3>${t?'ટેસ્ટ એડિટ':'નવી MCQ ટેસ્ટ'} 🧠</h3>${t?'':`<button class="qt-copy" title="AI પ્રોમ્પ્ટ કોપી કરો" aria-label="AI પ્રોમ્પ્ટ કોપી કરો" onclick="aiCopy(aiPromptText(qtPresetTopic?((DB.topics.find(x=>x.id===qtPresetTopic)||{}).name||''):''))">${svgI('copy',19)}</button>`}</div>
     ${t ? `<div class="field"><label>ટેસ્ટનું નામ</label><input type="text" id="f_qtname" value="${t?esc(t.name):(qtPresetTopic?esc((DB.topics.find(x=>x.id===qtPresetTopic)||{}).name||''):'')}" placeholder="જેમ કે: Test 65">${qtPresetTopic&&!t?'<div class="ink-dim fs-12">નામ ટોપિક મુજબ આપોઆપ થશે (એક કરતાં વધારે હોય તો પાર્ટ 1, 2…)</div>':''}</div>` : `<input type="hidden" id="f_qtname" value="">`}${topicField}
     <input type="hidden" id="f_qtfolder" value="${t ? (t.folderId||'') : (mqFolderId||'')}">
     <div class="field"><label>પ્રશ્નો (PDF માંથી કોપી કરીને પેસ્ટ કરો)</label>
