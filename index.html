@@ -1431,7 +1431,7 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION='2026.12.09-100';
+const APP_VERSION='2026.12.10-101';
 const APP_BUILT = '2026-12-09T17:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
@@ -2095,7 +2095,7 @@ function showTab(id){
   currentTab = id;
   document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
   renderMain();
-  mainTop();
+  fixDocScroll();
 }
 function drawerOpenUI(){ const d = document.getElementById('drawer'); if(d) d.classList.add('open'); }
 function closeDrawer(){ const d = document.getElementById('drawer'); if(d) d.classList.remove('open'); const ss=document.getElementById('setScreen'); if(ss) ss.classList.remove('on'); if(currentTab==='settings'){ currentTab = __prevTab || 'dashboard'; setPage = null; document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active', b.dataset.tab===currentTab)); renderMain(); } }
@@ -2131,13 +2131,13 @@ function renderMain(){
     const mem = window.__scrollMem || {};
     mainEl.scrollTop = mem[viewKey] ? mem[viewKey] : 0;
     window.__lastScrollSet = mem[viewKey] ? mem[viewKey] : 0;
-    if(window.__hdrShow) window.__hdrShow();
+    if(window.__lastScrollSet>40 && window.__hdrHideNow) window.__hdrHideNow(); else if(window.__hdrShow) window.__hdrShow();
   }
   afterRender(currentTab); ringInitAll();
   /* સામગ્રી (બુક/કાર્ડ) પછીથી ગોઠવાય તો પણ યાદ રાખેલી સ્થિતિએ જ પહોંચે */
   const want = window.__lastScrollSet || 0;
   if(want > 0){ [60,200,450].forEach(ms=>setTimeout(()=>{ const m=document.getElementById('main'); if(m && window.__lastViewKey===viewKey && m.scrollTop < want-1 && m.scrollHeight-m.clientHeight >= want){ m.scrollTop = want; } }, ms)); }
-  const _m=document.getElementById('main'); if(_m.scrollTop<=20 && window.__hdrShow) window.__hdrShow();
+  const _m=document.getElementById('main'); if(_m.scrollTop<=20 && !(window.__lastScrollSet>40) && window.__hdrShow) window.__hdrShow();
 }
 function populateExamSwitcher(){
   const sel = document.getElementById('examSwitcher');
@@ -8892,6 +8892,7 @@ function initHideOnScroll(){
     applyTb(0);
     main.querySelectorAll('.hs-sticky').forEach(el=>{el._tr=0; el.style.transform=''; el.style.pointerEvents='';});
   };
+  window.__hdrHideNow = ()=>{ last = main.scrollTop; if(tb){ tb.classList.remove('tb-anim'); tbH = tbH || tb.offsetHeight; applyTb(tbH); } };
   main.addEventListener('scroll', ()=>{
     const y = main.scrollTop, dy = y - last;
     last = y;
