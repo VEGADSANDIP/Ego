@@ -1335,6 +1335,13 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 :root[data-theme="light"] .main{border-color:rgba(20,22,40,.14);}
 /* v-106 */
 .mq-wasw{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--danger);background:color-mix(in srgb,var(--danger) 14%,transparent);padding:3px 9px;border-radius:12px;margin-bottom:6px;}
+/* v-107 */
+.rev-hist{margin-top:10px;background:var(--surface2);border-radius:14px;padding:10px 12px;}
+.rev-hist summary{cursor:pointer;font-weight:800;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center;}
+.rev-hist summary::-webkit-details-marker{display:none;}
+.rev-hist summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--ink-dim);border-bottom:2px solid var(--ink-dim);transform:rotate(45deg);transition:transform .2s;margin-right:4px;}
+.rev-hist[open] summary::after{transform:rotate(-135deg);}
+.rev-hist .rh-t{font-weight:800;font-size:14px;}
 </style>
 </head>
 <body>
@@ -1433,7 +1440,7 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION='2026.12.11-106';
+const APP_VERSION='2026.12.11-108';
 const APP_BUILT = '2026-12-11T18:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
@@ -2636,7 +2643,7 @@ function dsRun(inputId, getData){
     for(let n=head.nextElementSibling; n; n=n.nextElementSibling) n.classList.remove('ds-hide');
     return;
   }
-  if(!box){ box = document.createElement('div'); box.id = 'dsRes'; head.after(box); }
+  if(!box){ box = document.createElement('div'); box.id = 'dsRes'; head.after(box); box.addEventListener('mousedown', e=>e.preventDefault()); }
   for(let n=head.nextElementSibling; n; n=n.nextElementSibling) if(n!==box) n.classList.add('ds-hide');
   const d = getData();
   const res = d.items.filter(x=>dsMatch(x.name, q) && flPassItem(x)).sort((a,b)=>DS_TYPES[a.type][1]-DS_TYPES[b.type][1]);
@@ -3057,7 +3064,7 @@ function topicMetaHTML(t){
   if(nx){ const od = nx.dueDate < todayStr(); parts.push(`<span class="tm-c tm-nx${od?' od':''}">આગલું રિવિઝન · ${formatDateShort(nx.dueDate)}${od?' · મોડું':''}</span>`); }
   const ts = tlTestsOfTopic(t.id).sort((a,b)=>a.name.localeCompare(b.name,'gu',{numeric:true}));
   ts.forEach(x=>{ const l = (x.attempts||[]).slice(-1)[0];
-    parts.push(`<span class="tm-c tm-test" onclick="tlGoTest('${x.id}')">🧠 ${esc(x.name)}${l?` <b style="color:${heroRingColor(l.pct)}">${l.pct}%</b>`:''}</span>`); });
+    parts.push(`<span class="tm-c tm-test" onclick="tlGoTest('${x.id}')">🧠 ${esc(x.name)} <span class="ink-dim">· ${(x.questions||[]).length} પ્રશ્નો</span>${l?` <b style="color:${heroRingColor(l.pct)}">${l.pct}%</b>`:''}</span>`); });
   return parts.length ? `<div class="tm-wrap">${parts.join('')}</div>` : '';
 }
 function moveTopic(id, dir){
@@ -3119,6 +3126,12 @@ function setTopicStatus(id, next){
   }
   save(); renderMain();
 }
+function revHistBlock(rows){
+  if(!rows.length) return '<div class="ink-dim fs-12" style="margin-top:10px;">હજી કોઈ રિવિઝન નથી.</div>';
+  const body = `<div style="margin-top:6px;">${rows.join('')}</div>`;
+  if(rows.length>3) return `<details class="rev-hist"><summary>રિવિઝન ઇતિહાસ (${rows.length})</summary>${body}</details>`;
+  return `<div class="rev-hist"><div class="rh-t">રિવિઝન ઇતિહાસ (${rows.length})</div>${body}</div>`;
+}
 let revisionPickerDates = new Set();
 let revisionPickerCompletedDates = new Set();
 let revisionPickerEntity = null;
@@ -3165,12 +3178,18 @@ function openManageRevisionDatesSheet(entityType, id){
   const name = entityType==='topic' ? (DB.topics.find(x=>x.id===id)||{}).name : (DB.subtopics.find(x=>x.id===id)||{}).name;
   const exam = getActiveExam();
   const limitLine = exam && exam.date ? `પરીક્ષાની તારીખ (${formatDate(exam.date)}) સુધી.` : '';
+  const _ent = entityType==='topic' ? DB.topics.find(x=>x.id===id) : DB.subtopics.find(x=>x.id===id);
+  const _hr = []; let _k = 0;
+  if(_ent && _ent.revCount) _hr.push(`<div class="item"><span>જૂના રિવિઝન: ${_ent.revCount} વાર${_ent.lastRev?' · છેલ્લું '+formatDate(_ent.lastRev):''}</span><span class="badge badge-success">પૂર્ણ</span></div>`);
+  existing.filter(r=>r.status==='completed').sort((a,b)=>(a.completedDate||a.dueDate).localeCompare(b.completedDate||b.dueDate)).forEach(r=>{ _k++; _hr.push(`<div class="item"><span>રિવિઝન #${_k} — ${formatDate(r.completedDate||r.dueDate)}</span><span class="badge badge-success">પૂર્ણ</span></div>`); });
+  existing.filter(r=>r.status==='pending').sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).forEach(r=>_hr.push(`<div class="item"><span>${formatDate(r.dueDate)}</span><span class="badge ${r.dueDate<todayStr()?'badge-danger':'badge-warning'}">બાકી</span></div>`));
   openSheet(`
     <h3>રિવિઝન તારીખ મેનેજ કરો</h3>
     <div class="ink-dim fs-12 mb-6">${esc(name||'')}</div>
     <div class="ink-dim fs-12 mb-6"><span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:var(--success);opacity:.55;display:inline-block;"></span> પૂર્ણ થયેલ (બદલી ના શકાય)</span> — બાકીની (લીલી) તારીખો પર ટેપ કરી ઉમેરો કે કાઢી શકો છો. ${limitLine}</div>
     <div id="revisionPickerCal">${renderRevisionPickerCalendar()}</div>
     <div class="ink-dim fs-12" style="margin-top:8px;" id="revisionPickerCount"></div>
+    ${revHistBlock(_hr)}
     <div class="sheet-actions" style="margin-top:14px;">
       <button class="btn btn-primary btn-block" onclick="confirmRevisionPicker()">✓ સેવ કરો</button>
     </div>
@@ -4020,7 +4039,6 @@ const SET_ROWS = [
   ['lock','🔒','પાસવર્ડ સુરક્ષા',()=>lockHasPw()?'ચાલુ':'સેટ નથી'],
   ['data','💾','ડેટા અને સ્ટોરેજ',()=>{ const u=storageUsage(); return storageMB(u.chars)+' વપરાયું'; }],
   ['gdrive','☁️','Google Drive બેકઅપ',()=>gdRowSub()],
-  ['appfiles','📦','એપનું નામ/આઇકન (ઇન્સ્ટોલ)',()=>'ફાઇલો બનાવો'],
   ['share','🔗','શેર',()=>'બીજી પરીક્ષા સાથે શેર મેનેજમેન્ટ'],
   ['xport','📤','એક્સપોર્ટ / ઇમ્પોર્ટ',()=>'બેકઅપ · પરીક્ષા · ટેસ્ટ · નકશો'],
   ['maint','🧹','જાળવણી',()=>'ઇતિહાસ ટૂંકો, છૂટો ડેટા સાફ'],
@@ -4126,10 +4144,10 @@ function renderSettings(){
         ${row('lock','પાસવર્ડ સુરક્ષા',lockHasPw()?'ચાલુ':'સેટ નથી',"setOpen('lock')")}
         ${row('cloud','Google Drive બેકઅપ',gdRowSub(),"setOpen('gdrive')")}
         ${row('share','શેર','બીજી પરીક્ષા સાથે શેર મેનેજમેન્ટ',"setOpen('share')")}
+        ${row('xport','ડેટા નિકાસ / આયાત','બેકઅપ ફાઇલ · પરીક્ષા · ટેસ્ટ · નકશો',"setOpen('xport')")}
       </div>
       <div class="sg-lab">એપ</div><div class="sg">
         ${row('db','ડેટા અને સ્ટોરેજ',(function(){ const u=storageUsage(); return storageMB(u.chars)+' વપરાયું'; })(),"setOpen('data')")}
-        ${row('app','એપનું નામ / આઇકન','ઇન્સ્ટોલ ફાઇલો',"setOpen('appfiles')")}
         ${row('broom','જાળવણી','ઇતિહાસ ટૂંકો, છૂટો ડેટા સાફ',"setOpen('maint')")}
         ${row('info','એપ વિશે','વર્ઝન '+APP_VERSION,"setOpen('about')")}
       </div>
@@ -4148,7 +4166,6 @@ function setPageBody(p){
   if(p==='lock') return lockPageHTML();
   if(p==='data') return card('સ્ટોરેજ', storageCardHTML()) + card('ડેટા કેટલી જગ્યા રોકે છે', `<div id="stTree">${stTreeHTML()}</div><div class="ink-dim fs-12 mt-8">ટેપ કરીને અંદર ખોલો. સાઇઝ આશરે (સેવ થતા લખાણ પ્રમાણે) છે.</div>`);
   if(p==='gdrive') return gdPageHTML();
-  if(p==='appfiles') return dmPageHTML();
   if(p==='share') return shMgrPageHTML();
   if(p==='xport') return xportPageHTML();
   if(p==='maint') return card('સફાઈ', `
@@ -6125,7 +6142,7 @@ function openTopicTests(topicId){
   const tp = DB.topics.find(x=>x.id===topicId); if(!tp) return;
   const tests = tlTestsOfTopic(topicId).sort((a,b)=>a.name.localeCompare(b.name,'gu',{numeric:true}));
   const row = t=>{ const last = (t.attempts||[]).slice(-1)[0];
-    return `<div class="item" onclick="tlGoTest('${t.id}')"><span style="flex:1;min-width:0;"><b>${esc(t.name)}</b><br><span class="ink-dim fs-12">${esc(mqFolderPath(t.folderId).join(' › '))}${last?` · છેલ્લી ${last.pct}% · શ્રેષ્ઠ ${mqBest(t)}%`:' · હજી આપી નથી'}</span></span><span>›</span></div>`; };
+    return `<div class="item" onclick="tlGoTest('${t.id}')"><span style="flex:1;min-width:0;"><b>${esc(t.name)}</b><br><span class="ink-dim fs-12">${esc(mqFolderPath(t.folderId).join(' › '))} · ${(t.questions||[]).length} પ્રશ્નો${last?` · છેલ્લી ${last.pct}% · શ્રેષ્ઠ ${mqBest(t)}%`:' · હજી આપી નથી'}</span></span><span>›</span></div>`; };
   openSheet(`
     <div class="sheet-title">🧠 જોડેલી ટેસ્ટ</div>
     <div style="font-weight:800; margin-bottom:8px;">${esc(tp.name)}</div>
@@ -6723,6 +6740,7 @@ function mqGoToTest(testId){
   const t = mqGetTest(testId); if(!t) return;
   if(!mqNavReset()){ showTab('mock'); return; }
   mqFolderId = t.folderId || null; mqQuery = '';
+  FL.f = {}; try{ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }catch(e){}
   highlightQTestId = t.id;
   showTab('mock');
 }
@@ -6775,7 +6793,7 @@ function openQTestRevisionSheet(testId){
   if(extra>0) rows.push(`<div class="item"><span>${extra} રિવિઝન (ટેસ્ટ આપ્યા પરથી)${rcN.last?' · છેલ્લું '+formatDate(rcN.last):''}</span><span class="badge badge-success">✓ પૂર્ણ</span></div>`);
   doneL.forEach(r=>{ k++; rows.push(`<div class="item"><span>રિવિઝન #${k} — ${formatDate(r.completedDate||r.dueDate)}</span><span class="badge badge-success">✓ પૂર્ણ</span></div>`); });
   pendL.forEach(r=>{ rows.push(`<div class="item"><span>${formatDate(r.dueDate)}</span><span class="badge ${r.dueDate<todayStr()?'badge-danger':'badge-warning'}">બાકી</span></div>`); });
-  const histHTML = rows.length ? `<div class="mb-6">${rows.join('')}</div>` : '<div class="ink-dim fs-12 mb-6">હજી કોઈ રિવિઝન નથી.</div>';
+  const histHTML = revHistBlock(rows);
   const now = new Date(); revisionPickerMonth = now.getMonth(); revisionPickerYear = now.getFullYear();
   const exam = getActiveExam();
   const limitLine = exam && exam.date ? `પરીક્ષાની તારીખ (${formatDate(exam.date)}) સુધી.` : '';
@@ -6783,9 +6801,9 @@ function openQTestRevisionSheet(testId){
     <h3>ટેસ્ટ રિવિઝન તારીખો 🧠</h3>
     <div class="ink-dim fs-12 mb-6">${esc(t.name)}</div>
     <div class="ink-dim fs-12 mb-6">જે-જે તારીખે આ ટેસ્ટ ફરી આપવી/વાંચવી હોય ત્યાં ટેપ કરી ✓ કરો. પૂર્ણ થયેલી તારીખો બદલી ના શકાય. ${limitLine}</div>
-    ${histHTML}
     <div id="revisionPickerCal">${renderRevisionPickerCalendar()}</div>
     <div class="ink-dim fs-12" style="margin-top:8px;" id="revisionPickerCount"></div>
+    ${histHTML}
     <div class="sheet-actions" style="margin-top:14px;"><button class="btn btn-primary btn-block" onclick="confirmRevisionPicker()">✓ સેવ કરો</button></div>
   `);
   updateRevisionPickerCount();
@@ -8229,74 +8247,6 @@ function populateBrand(){
   if(avatar){
     avatar.innerHTML = ownPhoto() ? `<img src="${ownPhoto()}" alt="photo" referrerpolicy="no-referrer">` : '<span class="av-in">📚</span>';
   }
-  try{ applyDynamicManifest(); }catch(e){ console.error('manifest', e); }
-}
-/* ===== એપનું નામ + ફોટો → ઇન્સ્ટોલ વખતે વપરાતું manifest (ફોટો/નામ બદલો પછી ફરી ઇન્સ્ટોલ કરો ત્યારે નવું નામ/આઇકન મળે) ===== */
-var _dmSig = '', _dmUrl = null;
-function dmPageHTML(){
-  return card('📦 ઇન્સ્ટોલ માટે નામ/આઇકન ફાઇલો', `
-    <div class="ink-dim fs-12 mb-6" style="line-height:1.7;">ફોનના હોમ સ્ક્રીન પરનું એપનું નામ અને આઇકન GitHub પરની ફાઇલોમાંથી આવે છે. અહીં તમારા પ્રોફાઇલ નામ + ફોટા પરથી એ ફાઇલો બને છે.<br><b>1.</b> નીચેનું બટન દબાવો (4 ફાઇલ ડાઉનલોડ થશે; "બહુવિધ ડાઉનલોડ" પૂછે તો Allow કરો).<br><b>2.</b> GitHub માં <code>Ego</code> ફોલ્ડરમાં જૂની <code>manifest.json</code>, <code>icon-192.png</code>, <code>icon-512.png</code>, <code>icon-512-maskable.png</code> ની જગ્યાએ આ નવી ફાઇલો અપલોડ કરો.<br><b>3.</b> ફોનમાંથી જૂની એપ કાઢી, Chrome માં સાઇટ ખોલી ફરી <b>Install app</b> કરો.</div>
-    <div class="ink-dim fs-12 mb-6">હાલનું નામ: <b>${esc(DB.settings.brandName||'ExamPath')}</b> · ફોટો: ${DB.settings.photoData?'✅ છે':'❌ નથી (પહેલા પ્રોફાઇલમાં ફોટો મૂકો)'}</div>
-    <button class="btn btn-primary btn-block" onclick="dmGenFiles()">📥 ફાઇલો બનાવો અને ડાઉનલોડ કરો</button>`);
-}
-function dmGenFiles(){
-  const photo = DB.settings.photoData;
-  if(!photo){ toast('પહેલા પ્રોફાઇલમાં ફોટો મૂકો', 'error'); return; }
-  const name = (DB.settings.brandName || 'ExamPath').trim() || 'ExamPath';
-  const img = new Image();
-  img.onload = function(){
-    const mk = function(size){ return new Promise(function(res){ const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'); const r = Math.min(img.width, img.height); x.drawImage(img, (img.width-r)/2, (img.height-r)/2, r, r, 0, 0, size, size); c.toBlob(res, 'image/png'); }); };
-    Promise.all([mk(192), mk(512), mk(512)]).then(function(b){
-      const man = {name:name, short_name:Array.from(name).slice(0,12).join(''), description:'પરીક્ષાની તૈયારી માટે સ્ટડી ટ્રેકર', start_url:'./index.html', scope:'./', display:'standalone', lang:'gu', background_color:'#F3F4FA', theme_color:'#FFFFFF',
-        icons:[{src:'icon-192.png', sizes:'192x192', type:'image/png', purpose:'any'}, {src:'icon-512.png', sizes:'512x512', type:'image/png', purpose:'any'}, {src:'icon-512-maskable.png', sizes:'512x512', type:'image/png', purpose:'maskable'}]};
-      const list = [['icon-192.png', b[0]], ['icon-512.png', b[1]], ['icon-512-maskable.png', b[2]], ['manifest.json', new Blob([JSON.stringify(man, null, 2)], {type:'application/json'})]];
-      list.forEach(function(f, i){ setTimeout(function(){ const a = document.createElement('a'); a.href = URL.createObjectURL(f[1]); a.download = f[0]; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); URL.revokeObjectURL(a.href); }, 1500); }, i*700); });
-      toast('4 ફાઇલો ડાઉનલોડ થઈ રહી છે…');
-    });
-  };
-  img.src = photo;
-}
-function dmIcon(img, size, pad, bg){
-  const c = document.createElement('canvas'); c.width = c.height = size;
-  const x = c.getContext('2d');
-  if(bg){ x.fillStyle = bg; x.fillRect(0,0,size,size); }
-  const inner = size - pad*2;
-  const r = Math.min(img.width, img.height);
-  x.drawImage(img, (img.width-r)/2, (img.height-r)/2, r, r, pad, pad, inner, inner);
-  return c.toDataURL('image/png');
-}
-function applyDynamicManifest(){
-  const name = (DB.settings.brandName || 'ExamPath').trim() || 'ExamPath';
-  const photo = DB.settings.photoData || '';
-  const sig = name + '|' + photo.length + '|' + photo.slice(-40);
-  if(sig === _dmSig) return;
-  _dmSig = sig;
-  document.title = name;
-  const at = document.querySelector('meta[name="apple-mobile-web-app-title"]');
-  if(at) at.setAttribute('content', name);
-  const build = function(icons){
-    const base = new URL('./', location.href);
-    const startUrl = location.origin + location.pathname;
-    const scopeUrl = location.origin + location.pathname.replace(/[^\/]*$/, '');
-    const theme = (document.querySelector('meta[name="theme-color"]')||{}).content || '#2E3AA8';
-    const m = {name:name, short_name:Array.from(name).slice(0,12).join(''), start_url:startUrl, scope:scopeUrl, display:'standalone', lang:'gu', background_color:'#000000', theme_color:theme, icons:icons};
-    const link = document.querySelector('link[rel="manifest"]');
-    const blob = new Blob([JSON.stringify(m)], {type:'application/manifest+json'});
-    if(_dmUrl) { try{ URL.revokeObjectURL(_dmUrl); }catch(e){} }
-    _dmUrl = URL.createObjectURL(blob);
-    if(link) link.setAttribute('href', _dmUrl);
-  };
-  if(!photo){ return; } /* ફોટો ન હોય તો મૂળ manifest.json જ ચાલે */
-  const img = new Image();
-  img.onload = function(){
-    try{
-      const i192 = dmIcon(img,192,0,null), i512 = dmIcon(img,512,0,null), im = dmIcon(img,512,64,'#FFFFFF');
-      const ic = document.querySelector('link[rel="icon"]'); if(ic) ic.setAttribute('href', i192);
-      const ap = document.querySelector('link[rel="apple-touch-icon"]'); if(ap) ap.setAttribute('href', i192);
-      /* manifest અહીં બદલાતું નથી — સાચું (WebAPK) ઇન્સ્ટોલ જાળવવા માટે. નામ/આઇકન ઇન્સ્ટોલ ફાઇલો સેટિંગ્સમાંથી બનાવો. */
-    }catch(e){ console.error('dm icon', e); }
-  };
-  img.src = photo;
 }
 function triggerPhotoUpload(){
   document.getElementById('brandPhotoInput').click();
@@ -8809,6 +8759,27 @@ function gdTick(tap){
 function gdConnect(){ gdSet({auto:true}); gdBackup(true, true); }
 function gdSaveClient(){ const v = (val('f_gdcid')||'').trim(); try{ localStorage.setItem('examPathGdClient', v); }catch(e){} toast('Client ID સેવ થયો'); renderMain(); }
 function gdAuto(v){ gdSet({auto:!!v}); gdUI(); }
+/* ઓટો બેકઅપ: કલાક પ્રમાણે (1/3/6/12/24) અથવા રોજ ચોક્કસ સમયે */
+function gdSchedCfg(){ const s = gdState(); return {on:s.sOn!==false, mode:s.sMode||'h', h:s.sH||6, t:s.sT||'21:00'}; }
+function gdSchedSet(k, v){ gdSet({[k]:v}); if(k==='sOn'||k==='sMode'||k==='sH'||k==='sT'){ gd.lastTry = 0; setTimeout(function(){ gdSchedTick(true); }, 400); } gdUI(); }
+function gdDue(){
+  const c = gdSchedCfg(), last = gdState().last||0;
+  if(c.mode==='h') return Date.now()-last >= c.h*3600000;
+  const p = String(c.t).split(':'), slot = new Date(); slot.setHours(+p[0]||0, +p[1]||0, 0, 0); if(slot.getTime() > Date.now()) slot.setDate(slot.getDate()-1);
+  return last < slot.getTime();
+}
+function gdSchedTick(tap){
+  const s = gdState(), c = gdSchedCfg();
+  if(!c.on || !s.hint || !gdClientId() || gd.busy || !navigator.onLine || !gd.dirty || !gdDue()) return;
+  if(!(DB.exams.length || (DB.qtests||[]).length)) return;
+  if(gd.tok && Date.now() < gd.exp-60000){ gdBackup(false, false); return; }
+  if(Date.now() - (gd.lastTry||0) < (tap?5:10)*60000) return;
+  gd.lastTry = Date.now(); gdBackup(!!tap, false, true);
+}
+setInterval(function(){ gdSchedTick(false); }, 60000);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) gdSchedTick(false); });
+document.addEventListener('click', function(){ gdSchedTick(true); }, true);
+setTimeout(function(){ gdSchedTick(false); }, 8000);
 
 function ownPhoto(){ return DB.settings.photoData || pfPhoto(); }
 function pfPhoto(){ const g = gdState(); return g.photoData || g.picture || DB.settings.photoData || ''; }
@@ -8925,7 +8896,11 @@ function gdPageHTML(){
     <div class="sg-r" onclick="gdBackup(true,true)">${sgIco('cloud')}<span class="sg-t"><b>હમણાં બેકઅપ લો</b><small>તમારા Google Drive માં સેવ થશે</small></span></div>
     <div class="sg-r" onclick="gdRestoreOpen()">${sgIco('down')}<span class="sg-t"><b>Drive માંથી પાછું લાવો</b><small>જૂનું બેકઅપ પસંદ કરીને</small></span></div>
   </div>`;
-  h += `<div class="sg-note">• બેકઅપ આપમેળે થતું નથી — તમે ઇચ્છો ત્યારે ઉપરથી "હમણાં બેકઅપ લો" દબાવો.<br>• સાઇન આઉટ કરતી વખતે પણ બેકઅપ લેવાનો વિકલ્પ મળશે.<br>• બેકઅપ તમારા Drive ના છુપાયેલા એપ-ફોલ્ડરમાં રોજનું એક, છેલ્લા 14 દિવસ સુધી રહે છે.<br>• નવા ફોન પર એ જ Google થી લૉગિન કરશો તો છેલ્લું બેકઅપ આપમેળે પાછું આવશે.</div>`;
+  { const c = gdSchedCfg(); const seg = (k, v, lab)=>`<button class="${(c.mode==='h'?c.h:null)===v&&k==='sH'?'on':''}" onclick="gdSchedSet('sMode','h');gdSchedSet('sH',${v})">${lab}</button>`;
+    h += `<div class="sg-lab">ઓટો બેકઅપ</div><div class="sg"><div class="sg-r sg-st">${sgIco('clock','b')}<span class="sg-t"><b>આપમેળે બેકઅપ</b><small>ફેરફાર થયો હોય તો જ, એપ ખુલ્લી હોય ત્યારે</small></span><span class="sg-sw">${nfSw(c.on, "gdSchedSet('sOn',this.checked)")}</span></div></div>`;
+    if(c.on){ h += `<div class="sg" style="margin-top:10px;"><div class="sg-r sg-st" style="flex-wrap:wrap;"><span class="sg-t" style="flex:1 1 100%;"><b>કેટલા કલાકે</b></span><div class="cm-seg" style="flex:1 1 100%;margin-top:8px;">${seg('sH',1,'1')}${seg('sH',3,'3')}${seg('sH',6,'6')}${seg('sH',12,'12')}${seg('sH',24,'24')}</div></div>
+      <div class="sg-r sg-st"><span class="sg-t"><b>અથવા રોજ ચોક્કસ સમયે</b><small>${c.mode==='t'?'ચાલુ — '+c.t+' વાગ્યે':'બંધ — કલાક પ્રમાણે'}</small></span><input type="time" value="${c.t}" onchange="gdSchedSet('sT',this.value);gdSchedSet('sMode','t')" style="width:auto;"></div></div>`; } }
+  h += `<div class="sg-note">• સાઇન આઉટ કરતી વખતે પણ બેકઅપ લેવાનો વિકલ્પ મળશે.<br>• બેકઅપ તમારા Drive ના છુપાયેલા એપ-ફોલ્ડરમાં રોજનું એક, છેલ્લા 14 દિવસ સુધી રહે છે.<br>• નવા ફોન પર એ જ Google થી લૉગિન કરશો તો છેલ્લું બેકઅપ આપમેળે પાછું આવશે.</div>`;
   return h;
 }
 setTimeout(function(){ try{ if(!DB.exams.length && !(DB.qtests||[]).length && gdClientId()) appBanner('gdrestore', '<span>☁️ ડેટા ખાલી છે. Drive માંથી પાછો લાવશો?</span><button class="btn btn-sm btn-primary" onclick="gdRestoreOpen()">પાછું લાવો</button><button class="btn btn-sm btn-secondary" onclick="bannerClose(\'gdrestore\')">ના</button>'); }catch(e){} }, 3000);
