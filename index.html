@@ -1342,6 +1342,14 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 .rev-hist summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--ink-dim);border-bottom:2px solid var(--ink-dim);transform:rotate(45deg);transition:transform .2s;margin-right:4px;}
 .rev-hist[open] summary::after{transform:rotate(-135deg);}
 .rev-hist .rh-t{font-weight:800;font-size:14px;}
+.mh-row{padding:12px 14px;margin-top:8px;border-radius:14px;background:var(--surface2);}
+.mh-top{display:flex;align-items:center;gap:8px;}
+.mh-no{font-weight:700;font-size:15px;}
+.mh-mode{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--surface);}
+.mh-test{color:#6aa9ff;} .mh-prac{color:#4cc38a;} .mh-fire{color:#ff9a4d;}
+.mh-pct{margin-left:auto;font-weight:700;font-size:17px;}
+.mh-bar{height:5px;border-radius:99px;background:var(--surface);margin:9px 0 8px;overflow:hidden;} .mh-bar i{display:block;height:100%;border-radius:99px;}
+.mh-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink-dim,#999);} .mh-meta span{display:inline-flex;align-items:center;gap:4px;}
 </style>
 </head>
 <body>
@@ -1440,8 +1448,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION='2026.12.13-110';
-const APP_BUILT = '2026-12-13T17:05:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION='2026.12.13-111';
+const APP_BUILT = '2026-12-13T17:40:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -5081,9 +5089,12 @@ function openMqHist(id){
   const pcts = h.map(a=>a.pct||0), best = pcts.length?Math.max(...pcts):0, avg = pcts.length?Math.round(pcts.reduce((a,b)=>a+b,0)/pcts.length):0;
   let spark = '';
   if(pcts.length>=2){ const W=300,H=60,n=pcts.length, X=i=>8+i*(W-16)/(n-1), Y=v=>H-6-(H-12)*v/100; spark = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="margin:8px 0;"><polyline fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round" points="${pcts.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>${pcts.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="var(--primary)"/>`).join('')}</svg>`; }
+  const MI = {test:'clock', practice:'edit', survive:'flame'}, MC = {test:'mh-test', practice:'mh-prac', survive:'mh-fire'};
   const rows = h.slice().reverse().map((a,i)=>{ const when = a.ts ? new Date(a.ts).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) : '';
-    const sc = a.mode==='survive' ? `${a.correct}/${a.total}${a.runs?` · ${a.runs} પ્રયત્ન`:''}` : `${a.correct}/${a.total}${a.maxScore!=null?` · ગુણ ${fmtMark(a.score)}/${fmtMark(a.maxScore)}`:''}`;
-    return `<div class="item" style="align-items:flex-start;"><span style="flex:1;"><b>#${h.length-i} · ${ML[a.mode]||'ટેસ્ટ'}</b><br><small class="ink-dim">${formatDate(a.date)}${when?' · '+when:''} · ${svgI('clock',12)} ${mqFmtDur(a.timeSec)} · ${sc}</small></span><span class="badge ${a.pct>=70?'badge-success':(a.pct>=40?'badge-warning':'badge-danger')}">${a.pct}%</span></div>`; }).join('');
+    const m = a.mode||'test';
+    const sc = m==='survive' ? `${a.correct}/${a.total} સાચા${a.runs?` · ${a.runs} પ્રયત્ન`:''}` : `${a.correct}/${a.total} સાચા${a.maxScore!=null?` · ગુણ ${fmtMark(a.score)}/${fmtMark(a.maxScore)}`:''}`;
+    const pc = a.pct>=70?'var(--success,#34c27a)':(a.pct>=40?'var(--warning,#e0a526)':'var(--danger,#e5534b)');
+    return `<div class="mh-row"><div class="mh-top"><span class="mh-no">#${h.length-i}</span><span class="mh-mode ${MC[m]||'mh-test'}">${svgI(MI[m]||'clock',13)} ${ML[m]||'ટેસ્ટ'}</span><span class="mh-pct" style="color:${pc};">${a.pct}%</span></div><div class="mh-bar"><i style="width:${Math.max(2,a.pct||0)}%;background:${pc};"></i></div><div class="mh-meta"><span>${formatDate(a.date)}${when?' · '+when:''}</span><span>${svgI('clock',12)} ${mqFmtDur(a.timeSec)}</span><span>${sc}</span></div></div>`; }).join('');
   openSheet(`<h3>ટેસ્ટનો ઇતિહાસ</h3><div class="ink-dim fs-12 mb-6">${esc(t.name)}</div>
     <div class="ph-row" style="display:flex;gap:8px;margin-bottom:6px;"><div class="card" style="flex:1;margin:0;text-align:center;padding:10px;"><b style="font-size:20px;">${total}</b><div class="ink-dim fs-12">કુલ વાર</div></div><div class="card" style="flex:1;margin:0;text-align:center;padding:10px;"><b style="font-size:20px;">${best}%</b><div class="ink-dim fs-12">શ્રેષ્ઠ</div></div><div class="card" style="flex:1;margin:0;text-align:center;padding:10px;"><b style="font-size:20px;">${avg}%</b><div class="ink-dim fs-12">સરેરાશ</div></div></div>
     ${spark}${rows||'<div class="ink-dim fs-12">હજી કોઈ નોંધ નથી.</div>'}
@@ -5888,16 +5899,16 @@ function openQTestForm(id){
   const t = id ? DB.qtests.find(x=>x.id===id) : null;
   let topicField = '';
   if(!t){
-    if(qtPresetTopic){ const tp = DB.topics.find(x=>x.id===qtPresetTopic); topicField = `<div class="field"><label>ટોપિક</label><div class="qt-topic">📖 ${esc(tp?tp.name:'')}</div></div>`; }
+    if(qtPresetTopic){ const tp = DB.topics.find(x=>x.id===qtPresetTopic); topicField = `<div class="field"><label>ટેસ્ટનું નામ (બદલવા ટેપ કરો)</label><input type="text" id="f_qtname" class="qt-topic qt-nm" value="${esc(tp?tp.name:'')}" data-tn="${esc(tp?tp.name:'')}" style="width:100%;"></div>`; }
     else {
       const cf = DB.qfolders.find(x=>x.id===mqFolderId), tops = (cf && cf.src==='j') ? DB.topics.filter(x=>x.subjectId===cf.srcId) : [];
       if(!tops.length){ toast(cf && cf.src==='j' ? 'આ વિષયમાં પહેલાં ટોપિક ઉમેરો — ટોપિક વગર ટેસ્ટ બનતી નથી' : 'ટેસ્ટ ટોપિક સાથે જ બને — અભ્યાસમાં ટોપિક પર ＋📝 દબાવો', 'error'); return; }
-      topicField = `<div class="field"><label>ટોપિક (ફરજિયાત)</label><select id="f_qttopic"><option value="">— ટોપિક પસંદ કરો —</option>${tops.map(x=>`<option value="${x.id}">${esc(x.name)}${tlTestsOfTopic(x.id).length?' ('+tlTestsOfTopic(x.id).length+' ટેસ્ટ)':''}</option>`).join('')}</select></div>`;
+      topicField = `<div class="field"><label>ટોપિક (ફરજિયાત)</label><select id="f_qttopic" onchange="(function(sel){var n=document.getElementById('f_qtname');if(n&&(!n.value||n.value===n.dataset.tn)){var o=sel.options[sel.selectedIndex];var nm=sel.value?o.text.replace(/ \(\d+ ટેસ્ટ\)$/,''):'';n.value=nm;n.dataset.tn=nm;}})(this)"><option value="">— ટોપિક પસંદ કરો —</option>${tops.map(x=>`<option value="${x.id}">${esc(x.name)}${tlTestsOfTopic(x.id).length?' ('+tlTestsOfTopic(x.id).length+' ટેસ્ટ)':''}</option>`).join('')}</select></div>`;
     }
   }
   openSheet(`
     <div class="qt-hd"><h3>${t?'ટેસ્ટ એડિટ':'નવી MCQ ટેસ્ટ'} 🧠</h3>${t?'':`<button class="qt-copy" title="AI પ્રોમ્પ્ટ કોપી કરો" aria-label="AI પ્રોમ્પ્ટ કોપી કરો" onclick="aiCopy(aiPromptText(qtPresetTopic?((DB.topics.find(x=>x.id===qtPresetTopic)||{}).name||''):''))">${svgI('copy',19)}</button>`}</div>
-    ${t ? `<div class="field"><label>ટેસ્ટનું નામ</label><input type="text" id="f_qtname" value="${t?esc(t.name):(qtPresetTopic?esc((DB.topics.find(x=>x.id===qtPresetTopic)||{}).name||''):'')}" placeholder="જેમ કે: Test 65">${qtPresetTopic&&!t?'<div class="ink-dim fs-12">નામ ટોપિક મુજબ આપોઆપ થશે (એક કરતાં વધારે હોય તો પાર્ટ 1, 2…)</div>':''}</div>` : `<div class="field"><label>ટેસ્ટનું નામ (ખાલી રાખો તો આપોઆપ)</label><input type="text" id="f_qtname" data-new="1" value="" placeholder="જેમ કે: Test 65 અથવા તમારું નામ"><div class="ink-dim fs-12">ખાલી રાખશો તો નામ ટોપિક મુજબ આપોઆપ થશે (એક કરતાં વધારે હોય તો પાર્ટ 1, 2…)</div></div>`}${topicField}
+    ${t ? `<div class="field"><label>ટેસ્ટનું નામ</label><input type="text" id="f_qtname" value="${t?esc(t.name):(qtPresetTopic?esc((DB.topics.find(x=>x.id===qtPresetTopic)||{}).name||''):'')}" placeholder="જેમ કે: Test 65">${qtPresetTopic&&!t?'<div class="ink-dim fs-12">નામ ટોપિક મુજબ આપોઆપ થશે (એક કરતાં વધારે હોય તો પાર્ટ 1, 2…)</div>':''}</div>` : (qtPresetTopic ? '' : `<div class="field"><label>ટેસ્ટનું નામ (બદલવા ટેપ કરો)</label><input type="text" id="f_qtname" class="qt-nm" data-tn="" value="" placeholder="ટોપિક પસંદ કરો"></div>`)}${topicField}
     <input type="hidden" id="f_qtfolder" value="${t ? (t.folderId||'') : (mqFolderId||'')}">
     <div class="field"><label>પ્રશ્નો (PDF માંથી કોપી કરીને પેસ્ટ કરો)</label>
       <textarea class="mq-ta" id="f_qttext" oninput="mqPreview()" placeholder="1) પ્રશ્ન...&#10;(A) ... (B) ...&#10;(C) ... (D) ...">${t?esc(mqQuestionsText(t.questions)):''}</textarea></div>
@@ -5916,7 +5927,7 @@ function mqPreview(){
   const txt = (document.getElementById('f_qttext')||{}).value||'';
   const fix = false;
   const nameEl = document.getElementById('f_qtname');
-  if(nameEl && !nameEl.value && !nameEl.dataset.new){ const mm = txt.match(/Test\s*[–\-]?\s*(\d+)/i); if(mm) nameEl.value = 'Test '+mm[1]; }
+  if(nameEl && !nameEl.value && nameEl.dataset.tn==null){ const mm = txt.match(/Test\s*[–\-]?\s*(\d+)/i); if(mm) nameEl.value = 'Test '+mm[1]; }
   const r = mqParse(txt, fix);
   const key = mqParseKey((document.getElementById('f_qtkey')||{}).value||'', r.questions.length);
   const haveKey = key.filter(x=>x!=null).length;
@@ -5948,7 +5959,7 @@ function saveQTest(id){
     { const fo = t.folderId ? DB.qfolders.find(x=>x.id===t.folderId) : null; t.examId = fo ? fo.examId : mqExamId(); }
   } else {
     const _fo = DB.qfolders.find(x=>x.id===_fid);
-    const _nt = {id:uid(), examId:(_fo?_fo.examId:mqExamId()), folderId:_fid, name:(name||_tp.name), questions:r.questions, attempts:[], created:todayStr(), topicIds:[_tid], topicId:_tid, auto:!name, mir:true};
+    const _nt = {id:uid(), examId:(_fo?_fo.examId:mqExamId()), folderId:_fid, name:(name&&name!==_tp.name?name:_tp.name), questions:r.questions, attempts:[], created:todayStr(), topicIds:[_tid], topicId:_tid, auto:!(name&&name!==_tp.name), mir:true};
     DB.qtests.push(_nt); tlAutoNames(_tid); qtPresetTopic = null;
   }
   save(); closeSheet(); renderMain(); toast('સેવ થયું ✅');
@@ -8754,6 +8765,7 @@ function gdErrText(e){
 /* interactive=true: પોપઅપ ચાલે (બટન ટેપ). force=true: ઘટેલા ડેટાની ચેતવણી પુષ્ટિ સાથે અવગણી શકાય */
 async function gdBackup(interactive, force, quiet){
   if(gd.busy) return false;
+  if(!force && typeof mqRunning==='function' && mqRunning()) return false; /* ટેસ્ટ ચાલુ હોય ત્યારે બેકઅપ/લૉગિન નહીં */
   gd.busy = true; gd.err = ''; gdUI();
   try{
     if(!DB.exams.length && !(DB.qtests||[]).length) throw new Error('empty');
@@ -8800,16 +8812,16 @@ function gdConnect(){ gdSet({auto:true}); gdBackup(true, true); }
 function gdSaveClient(){ const v = (val('f_gdcid')||'').trim(); try{ localStorage.setItem('examPathGdClient', v); }catch(e){} toast('Client ID સેવ થયો'); renderMain(); }
 function gdAuto(v){ gdSet({auto:!!v}); gdUI(); }
 /* ઓટો બેકઅપ: કલાક પ્રમાણે (1/3/6/12/24) અથવા રોજ ચોક્કસ સમયે */
-function gdSchedCfg(){ const s = gdState(); return {on:s.sOn!==false, mode:s.sMode||'h', h:s.sH||6, t:s.sT||'21:00'}; }
-function gdSchedSet(k, v){ gdSet({[k]:v}); if(k==='sOn'||k==='sMode'||k==='sH'||k==='sT'){ gd.lastTry = 0; setTimeout(function(){ gdSchedTick(true); }, 400); } gdUI(); }
+function gdSchedCfg(){ const s = gdState(); return {on:s.sOn!==false, mode:'t', t:s.sT||'21:00'}; }
+function gdSchedSet(k, v){ gdSet({[k]:v}); if(k==='sOn'||k==='sT'){ gd.lastTry = 0; setTimeout(function(){ gdSchedTick(true); }, 400); } gdUI(); }
 function gdDue(){
   const c = gdSchedCfg(), last = gdState().last||0;
-  if(c.mode==='h') return Date.now()-last >= c.h*3600000;
   const p = String(c.t).split(':'), slot = new Date(); slot.setHours(+p[0]||0, +p[1]||0, 0, 0); if(slot.getTime() > Date.now()) slot.setDate(slot.getDate()-1);
   return last < slot.getTime();
 }
 function gdSchedTick(tap){
   const s = gdState(), c = gdSchedCfg();
+  if(typeof mqRunning==='function' && mqRunning()) return;
   if(!c.on || !s.hint || !gdClientId() || gd.busy || !navigator.onLine || !gd.dirty || !gdDue()) return;
   if(!(DB.exams.length || (DB.qtests||[]).length)) return;
   if(gd.tok && Date.now() < gd.exp-60000){ gdBackup(false, false); return; }
@@ -8936,11 +8948,11 @@ function gdPageHTML(){
     <div class="sg-r" onclick="gdBackup(true,true)">${sgIco('cloud')}<span class="sg-t"><b>હમણાં બેકઅપ લો</b><small>તમારા Google Drive માં સેવ થશે</small></span></div>
     <div class="sg-r" onclick="gdRestoreOpen()">${sgIco('down')}<span class="sg-t"><b>Drive માંથી પાછું લાવો</b><small>જૂનું બેકઅપ પસંદ કરીને</small></span></div>
   </div>`;
-  { const c = gdSchedCfg(); const seg = (k, v, lab)=>`<button class="${(c.mode==='h'?c.h:null)===v&&k==='sH'?'on':''}" onclick="gdSchedSet('sMode','h');gdSchedSet('sH',${v})">${lab}</button>`;
-    h += `<div class="sg-lab">ઓટો બેકઅપ</div><div class="sg"><div class="sg-r sg-st">${sgIco('clock','b')}<span class="sg-t"><b>આપમેળે બેકઅપ</b><small>ફેરફાર થયો હોય તો જ, એપ ખુલ્લી હોય ત્યારે</small></span><span class="sg-sw">${nfSw(c.on, "gdSchedSet('sOn',this.checked)")}</span></div></div>`;
-    if(c.on){ h += `<div class="sg" style="margin-top:10px;"><div class="sg-r sg-st" style="flex-wrap:wrap;"><span class="sg-t" style="flex:1 1 100%;"><b>કેટલા કલાકે</b></span><div class="cm-seg" style="flex:1 1 100%;margin-top:8px;">${seg('sH',1,'1')}${seg('sH',3,'3')}${seg('sH',6,'6')}${seg('sH',12,'12')}${seg('sH',24,'24')}</div></div>
-      <div class="sg-r sg-st"><span class="sg-t"><b>અથવા રોજ ચોક્કસ સમયે</b><small>${c.mode==='t'?'ચાલુ — '+c.t+' વાગ્યે':'બંધ — કલાક પ્રમાણે'}</small></span><input type="time" value="${c.t}" onchange="gdSchedSet('sT',this.value);gdSchedSet('sMode','t')" style="width:auto;"></div></div>`; } }
-  h += `<div class="sg-note">• સાઇન આઉટ કરતી વખતે પણ બેકઅપ લેવાનો વિકલ્પ મળશે.<br>• બેકઅપ તમારા Drive ના છુપાયેલા એપ-ફોલ્ડરમાં રોજનું એક, છેલ્લા 14 દિવસ સુધી રહે છે.<br>• નવા ફોન પર એ જ Google થી લૉગિન કરશો તો છેલ્લું બેકઅપ આપમેળે પાછું આવશે.</div>`;
+  { const c = gdSchedCfg();
+    h += `<div class="sg-lab">ઓટો બેકઅપ</div><div class="sg"><div class="sg-r sg-st">${sgIco('clock','b')}<span class="sg-t"><b>આપમેળે બેકઅપ</b><small>રોજ ચોક્કસ સમયે, ફેરફાર થયો હોય તો જ</small></span><span class="sg-sw">${nfSw(c.on, "gdSchedSet('sOn',this.checked)")}</span></div>`;
+    if(c.on){ h += `<div class="sg-r sg-st"><span class="sg-t"><b>રોજ કેટલા વાગ્યે</b><small>એપ ખુલે ત્યારે સમય થઈ ગયો હોય તો બેકઅપ થશે</small></span><input type="time" value="${c.t}" onchange="gdSchedSet('sT',this.value)" style="width:auto;"></div>`; }
+    h += `</div>`; }
+  h += `<div class="sg-note">• ટેસ્ટ ચાલુ હોય ત્યારે બેકઅપ કે Google લૉગિન થશે નહીં.<br>• સાઇન આઉટ કરતી વખતે પણ બેકઅપ લેવાનો વિકલ્પ મળશે.<br>• બેકઅપ તમારા Drive ના છુપાયેલા એપ-ફોલ્ડરમાં રોજનું એક, છેલ્લા 14 દિવસ સુધી રહે છે.<br>• નવા ફોન પર એ જ Google થી લૉગિન કરશો તો છેલ્લું બેકઅપ આપમેળે પાછું આવશે.</div>`;
   return h;
 }
 setTimeout(function(){ try{ if(!DB.exams.length && !(DB.qtests||[]).length && gdClientId()) appBanner('gdrestore', '<span>☁️ ડેટા ખાલી છે. Drive માંથી પાછો લાવશો?</span><button class="btn btn-sm btn-primary" onclick="gdRestoreOpen()">પાછું લાવો</button><button class="btn btn-sm btn-secondary" onclick="bannerClose(\'gdrestore\')">ના</button>'); }catch(e){} }, 3000);
