@@ -1440,8 +1440,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION='2026.12.11-108';
-const APP_BUILT = '2026-12-11T18:00:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION='2026.12.13-110';
+const APP_BUILT = '2026-12-13T17:05:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -1895,6 +1895,46 @@ function formatDuration(hoursDecimal){
   return parts.length ? parts.join(' ') : '0 મિનિટ';
 }
 
+function cfOverlay(){
+  let o=document.getElementById('cfOverlay');
+  if(!o){
+    o=document.createElement('div'); o.id='cfOverlay'; o.className='sheet-overlay hidden'; o.style.zIndex='130';
+    o.innerHTML='<div class="sheet"><div class="sheet-handle"></div><div id="cfContent"></div></div>';
+    document.body.appendChild(o);
+  }
+  return o;
+}
+function askC(msg,opt){
+  return new Promise(res=>{
+    opt=opt||{};
+    const o=cfOverlay(), c=o.querySelector('#cfContent');
+    const del=/ડિલીટ|કાઢ|ભૂંસ/.test(String(msg));
+    const title=opt.title||(del?'ડિલીટ કરવું છે?':'ખાતરી કરો');
+    const okT=opt.ok||(del?'ડિલીટ કરો':'ચાલુ રાખો');
+    let done=false;
+    const fin=v=>{ if(done) return; done=true; o.classList.add('hidden'); o.onclick=null; res(v); };
+    c.innerHTML='<div style="padding:4px 4px 8px"><div style="font-size:17px;font-weight:600;margin-bottom:8px">'+esc(title)+'</div>'
+      +'<div style="font-size:14px;line-height:1.5;color:var(--text2,#aaa);white-space:pre-line;margin-bottom:16px;word-break:break-word">'+esc(String(msg).replace(/^[^\u0A80-\u0AFFA-Za-z0-9\u2022"\u201c(]+/,''))+'</div>'
+      +'<div style="display:flex;flex-direction:column;gap:8px"><button class="btn '+(del?'btn-danger':'btn-primary')+' btn-block" id="cfOk">'+esc(okT)+'</button>'
+      +'<button class="btn btn-secondary btn-block" id="cfNo">રદ કરો</button></div></div>';
+    c.querySelector('#cfOk').onclick=()=>fin(true);
+    c.querySelector('#cfNo').onclick=()=>fin(false);
+    o.onclick=e=>{ if(e.target===o) fin(false); };
+    o.classList.remove('hidden');
+  });
+}
+function askA(msg){
+  return new Promise(res=>{
+    const o=cfOverlay(), c=o.querySelector('#cfContent');
+    let done=false;
+    const fin=()=>{ if(done) return; done=true; o.classList.add('hidden'); o.onclick=null; res(); };
+    c.innerHTML='<div style="padding:4px 4px 8px"><div style="font-size:14px;line-height:1.5;white-space:pre-line;margin-bottom:16px;word-break:break-word">'+esc(String(msg).replace(/^[^\u0A80-\u0AFFA-Za-z0-9\u2022"\u201c(]+/,''))+'</div>'
+      +'<button class="btn btn-primary btn-block" id="cfOk">બરાબર</button></div>';
+    c.querySelector('#cfOk').onclick=fin;
+    o.onclick=e=>{ if(e.target===o) fin(); };
+    o.classList.remove('hidden');
+  });
+}
 function toast(msg, type){
   const el=document.getElementById('toast');
   el.textContent = msg;
@@ -2388,7 +2428,7 @@ function saveStudyLog(id){
   else DB.studyLogs.push({id:uid(),date,subjectId,chapters,notes,topicId,topicIds,subtopicIds});
   save(); closeSheet(); renderMain(); toast('સેવ થયું');
 }
-function deleteStudyLog(id){ if(!confirm('ડિલીટ કરવું છે?'))return; DB.studyLogs=DB.studyLogs.filter(x=>x.id!==id); save(); closeSheet(); renderMain(); toast('ડિલીટ થયું'); }
+async function deleteStudyLog(id){ if(!await askC('ડિલીટ કરવું છે?'))return; DB.studyLogs=DB.studyLogs.filter(x=>x.id!==id); save(); closeSheet(); renderMain(); toast('ડિલીટ થયું'); }
 
 /* ===================== EXAMS / SUBJECTS / TOPICS ===================== */
 function renderExams(){
@@ -2828,9 +2868,9 @@ function saveSFolder(id, sectionId){
   else { const sec = DB.sections.find(x=>x.id===sectionId); sfAll().push({id:uid(), examId:sec?sec.examId:null, sectionId, parentId, name}); }
   save(); closeSheet(); renderMain();
 }
-function deleteSFolder(id){
+async function deleteSFolder(id){
   const f = sfAll().find(x=>x.id===id); if(!f) return;
-  if(!confirm('આ ફોલ્ડર ડિલીટ થશે. અંદરના વિષયો અને ફોલ્ડર ડિલીટ નહીં થાય — તે ઉપરના સ્તરે ખસેડાશે. ચાલુ રાખવું છે?')) return;
+  if(!await askC('આ ફોલ્ડર ડિલીટ થશે. અંદરના વિષયો અને ફોલ્ડર ડિલીટ નહીં થાય — તે ઉપરના સ્તરે ખસેડાશે. ચાલુ રાખવું છે?')) return;
   const up = f.parentId || null;
   DB.subjects.forEach(x=>{ if(x.folderId===id) x.folderId = up; });
   sfAll().forEach(x=>{ if(x.parentId===id) x.parentId = up; });
@@ -3087,7 +3127,7 @@ function openTopicStatusSheet(id){
   openSheet(`<h3>સ્ટેટસ બદલો</h3><div style="font-weight:800; margin-bottom:10px;">${esc(t.name)}</div>
     ${opt('not_started','🔴','શરૂ નથી')}${opt('studying','🟡','ચાલુ ટોપિક')}${opt('completed','🟢','પૂર્ણ (રિવિઝન સાથે)')}`);
 }
-function setTopicStatus(id, next){
+async function setTopicStatus(id, next){
   const t = DB.topics.find(x=>x.id===id);
   if(!t) return;
   if(t.status===next){ closeSheet(); return; }
@@ -3097,7 +3137,7 @@ function setTopicStatus(id, next){
   if(hasSubtopics && next==='completed'){
     const pending = subs.filter(s=>!s.completed);
     if(pending.length){
-      alert(`⚠️ આ ચેપ્ટર હજુ પૂર્ણ ન કરી શકાય — ${pending.length} સબ-ટોપિક બાકી છે:\n\n${pending.map(s=>'• '+s.name).join('\n')}\n\nપહેલા બધા સબ-ટોપિક પૂર્ણ કરો, પછી જ ચેપ્ટર પૂર્ણ થશે.`);
+      askA(`⚠️ આ ચેપ્ટર હજુ પૂર્ણ ન કરી શકાય — ${pending.length} સબ-ટોપિક બાકી છે:\n\n${pending.map(s=>'• '+s.name).join('\n')}\n\nપહેલા બધા સબ-ટોપિક પૂર્ણ કરો, પછી જ ચેપ્ટર પૂર્ણ થશે.`);
       return;
     }
   }
@@ -3114,7 +3154,7 @@ function setTopicStatus(id, next){
       msg += '\n\n⚠️ ધ્યાન રાખો: આ ટોપિકનું બધું રિવિઝન (પૂર્ણ થયેલું પણ) કેન્સલ થઈ જશે.';
     }
   }
-  if(!confirm(msg)) return;
+  if(!await askC(msg)) return;
   closeSheet();
   t.status = next;
   if(next==='completed'){
@@ -3390,8 +3430,8 @@ function cascadeDeleteSubjectData(subjectId){
   DB.topics = DB.topics.filter(t=>t.subjectId!==subjectId);
   DB.studyLogs = DB.studyLogs.filter(l=>l.subjectId!==subjectId);
 }
-function deleteExam(id){
-  if(!confirm('આ પરીક્ષા અને તેના તમામ વિભાગ/વિષય/ટોપિક/સબ-ટોપિક/રિવિઝન/અભ્યાસ/ટાઈમટેબલ/MCQ ટેસ્ટ — બધું ડિલીટ થશે. ચાલુ રાખવું છે?'))return;
+async function deleteExam(id){
+  if(!await askC('આ પરીક્ષા અને તેના તમામ વિભાગ/વિષય/ટોપિક/સબ-ટોપિક/રિવિઝન/અભ્યાસ/ટાઈમટેબલ/MCQ ટેસ્ટ — બધું ડિલીટ થશે. ચાલુ રાખવું છે?'))return;
   const only = o => (o.ex && o.ex.length) ? o.ex.every(e=>e===id) : o.examId===id;
   const goneSec = new Set(DB.sections.filter(only).map(x=>x.id)), goneSub = new Set(DB.subjects.filter(only).map(x=>x.id)), goneFol = new Set(sfAll().filter(only).map(x=>x.id));
   shOnExamDelete(id);
@@ -3471,16 +3511,16 @@ function saveSection(id, examId){
   save(); closeSheet(); renderMain(); toast('સેવ થયું');
 }
 function deleteSection(id){ shGuard('section', id, ()=>deleteSectionReal(id)); }
-function deleteSectionReal(id){
-  if(!confirm('આ વિભાગ ડિલીટ થશે. તેમાંના વિષયો "કોઈ વિભાગ નહીં" હેઠળ યથાવત રહેશે (ડિલીટ નહીં થાય). ચાલુ રાખવું છે?'))return;
+async function deleteSectionReal(id){
+  if(!await askC('આ વિભાગ ડિલીટ થશે. તેમાંના વિષયો "કોઈ વિભાગ નહીં" હેઠળ યથાવત રહેશે (ડિલીટ નહીં થાય). ચાલુ રાખવું છે?'))return;
   DB.subjects.forEach(s=>{ if(s.sectionId===id){ s.sectionId=null; s.folderId=null; } });
   DB.sfolders = (DB.sfolders||[]).filter(f=>f.sectionId!==id);
   DB.sections = DB.sections.filter(x=>x.id!==id);
   if(sectionDetailId===id) sectionDetailId=null;
   save(); closeSheet(); renderMain(); toast('ડિલીટ થયું');
 }
-function deleteSubject(id){
-  if(!confirm('આ વિષય, તેના ટોપિક/સબ-ટોપિક, રિવિઝન, અભ્યાસ-લોગ, ટાઈમટેબલ — બધું ડિલીટ થશે. ચાલુ રાખવું છે?'))return;
+async function deleteSubject(id){
+  if(!await askC('આ વિષય, તેના ટોપિક/સબ-ટોપિક, રિવિઝન, અભ્યાસ-લોગ, ટાઈમટેબલ — બધું ડિલીટ થશે. ચાલુ રાખવું છે?'))return;
   cascadeDeleteSubjectData(id);
   DB.subjects = DB.subjects.filter(x=>x.id!==id);
   if(topicDetailId===id) topicDetailId=null;
@@ -3518,8 +3558,8 @@ function saveTopic(id, subjectId){
   else DB.topics.push({id:uid(),subjectId,name,status:'not_started'});
   save(); closeSheet(); renderMain(); toast('સેવ થયું');
 }
-function deleteTopic(id){
-  if(!confirm('ડિલીટ કરવું છે? આ ટોપિકના સબ-ટોપિક, રિવિઝન, અભ્યાસ-લોગ સંદર્ભ પણ સાફ થશે.'))return;
+async function deleteTopic(id){
+  if(!await askC('ડિલીટ કરવું છે? આ ટોપિકના સબ-ટોપિક, રિવિઝન, અભ્યાસ-લોગ સંદર્ભ પણ સાફ થશે.'))return;
   const subIds = DB.subtopics.filter(x=>x.topicId===id).map(x=>x.id);
   DB.topics = DB.topics.filter(x=>x.id!==id);
   DB.subtopics = DB.subtopics.filter(x=>x.topicId!==id);
@@ -3646,11 +3686,11 @@ function saveBulkSubtopics(topicId, subjectId){
   openTopicSubtopicManageForm(topicId);
   toast(`${lines.length} સબ-ટોપિક ઉમેરાયા`);
 }
-function toggleSubtopicComplete(id){
+async function toggleSubtopicComplete(id){
   const st = DB.subtopics.find(x=>x.id===id);
   if(!st) return;
   if(st.completed){
-    if(!confirm('આ સબ-ટોપિક "પૂર્ણ" માંથી "બાકી" કરવું છે?\n\n⚠️ તેનું બધું રિવિઝન (પૂર્ણ થયેલું પણ) કેન્સલ થઈ જશે.')) return;
+    if(!await askC('આ સબ-ટોપિક "પૂર્ણ" માંથી "બાકી" કરવું છે?\n\n⚠️ તેનું બધું રિવિઝન (પૂર્ણ થયેલું પણ) કેન્સલ થઈ જશે.')) return;
     st.completed=false; delete st.completedDate;
     DB.revisions = DB.revisions.filter(r=>r.subtopicId!==st.id);
     save(); renderMain();
@@ -3660,8 +3700,8 @@ function toggleSubtopicComplete(id){
     openRevisionCalendarSheet('subtopic', id);
   }
 }
-function deleteSubtopic(id){
-  if(!confirm('આ સબ-ટોપિક ડિલીટ કરવું છે?'))return;
+async function deleteSubtopic(id){
+  if(!await askC('આ સબ-ટોપિક ડિલીટ કરવું છે?'))return;
   const st = DB.subtopics.find(x=>x.id===id);
   DB.subtopics = DB.subtopics.filter(x=>x.id!==id);
   DB.revisions = DB.revisions.filter(r=>r.subtopicId!==id);
@@ -3713,15 +3753,15 @@ function revisionRow(r, compact){
     </span>
   </div>`;
 }
-function toggleRevisionStatus(id){
+async function toggleRevisionStatus(id){
   const r = DB.revisions.find(x=>x.id===id);
   if(!r) return;
   if(r.status==='completed'){
-    if(!confirm('આ રિવિઝન "પૂર્ણ" માંથી "બાકી" કરવું છે?')) return;
+    if(!await askC('આ રિવિઝન "પૂર્ણ" માંથી "બાકી" કરવું છે?')) return;
     r.status='pending'; delete r.completedDate;
     save(); renderMain(); toast('રિવિઝન બાકી તરીકે માર્ક થયું');
   } else {
-    if(!confirm('આ રિવિઝન પૂર્ણ કરવું છે?')) return;
+    if(!await askC('આ રિવિઝન પૂર્ણ કરવું છે?')) return;
     r.status='completed'; r.completedDate=todayStr();
     save(); renderMain();
     const doneLabel = `✓ ${revisionStageLabel(r.stage)} રિવિઝન પૂર્ણ — ${formatDate(r.dueDate)}`;
@@ -3729,16 +3769,16 @@ function toggleRevisionStatus(id){
     toast(nextLabel ? `${doneLabel} · આગામી: ${nextLabel}` : doneLabel);
   }
 }
-function deleteRevision(id){
-  if(!confirm('આ રિવિઝન ડિલીટ કરવું છે?'))return;
+async function deleteRevision(id){
+  if(!await askC('આ રિવિઝન ડિલીટ કરવું છે?'))return;
   DB.revisions = DB.revisions.filter(x=>x.id!==id);
   save(); renderMain();
   toast('ડિલીટ થયું');
 }
-function completeAllRevisionsForSubject(subjectId, dateStr){
+async function completeAllRevisionsForSubject(subjectId, dateStr){
   const revs = revisionsForActiveExam().filter(r=>r.dueDate===dateStr && (r.subjectId||'unknown')===subjectId && r.status==='pending');
   if(!revs.length) return;
-  if(!confirm(`આ સબ્જેક્ટના આજના બધા (${revs.length}) ટોપિકનું રિવિઝન પૂર્ણ કરવું છે?`)) return;
+  if(!await askC(`આ સબ્જેક્ટના આજના બધા (${revs.length}) ટોપિકનું રિવિઝન પૂર્ણ કરવું છે?`)) return;
   revs.forEach(r=>{ r.status='completed'; r.completedDate=todayStr(); });
   save(); renderMain();
   toast(`${revs.length} રિવિઝન પૂર્ણ 🎉`);
@@ -4277,14 +4317,14 @@ function xmImportSheet(p){
     <div class="ink-dim fs-12">હાલનો ડેટા રહે છે. સરખા નામનું વિભાગ/વિષય/ચેપ્ટર/ટેસ્ટ ફરી બનતું નથી (પહેલાનું જ વપરાય).</div>
     <div class="sheet-actions"><button class="btn btn-primary btn-block" onclick="xmImportApply()">ઇમ્પોર્ટ કરો</button></div>`);
 }
-function xmImportApply(){
+async function xmImportApply(){
   const p = _xmPending; if(!p) return;
   const same = (a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
   if(p.kind==='map'){
     const mode = (document.querySelector('input[name="f_xmMode"]:checked')||{}).value || 'merge';
     mapEnsureCommon();
     if(mode==='replace'){
-      if(!confirm('હાલનો આખો નકશો ભૂંસાઈને આ ફાઈલનો નકશો આવશે. ચાલુ રાખવું છે?')) return;
+      if(!await askC('હાલનો આખો નકશો ભૂંસાઈને આ ફાઈલનો નકશો આવશે. ચાલુ રાખવું છે?')) return;
       DB.mapCats = xmClone(p.cats); DB.mapPlaces = xmClone(p.places);
       save(); closeSheet(); renderMain(); toast(`નકશો બદલાયો ✅ (${p.places.length} સ્થળ)`); _xmPending=null; return;
     }
@@ -4413,8 +4453,8 @@ function applyTheme(){
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if(metaTheme) metaTheme.setAttribute('content', theme==='dark' ? '#1A1A1A' : '#FFFFFF');
 }
-function cleanOrphanedData(){
-  if(!confirm('ડિલીટ થયેલા વિષય/ટોપિક સાથે જોડાયેલો જૂનો, છૂટો પડેલો ડેટા સાફ કરવો છે? (સ્ટડી લોગ, રિવિઝન, ટાઈમટેબલ વગેરેમાંથી)')) return;
+async function cleanOrphanedData(){
+  if(!await askC('ડિલીટ થયેલા વિષય/ટોપિક સાથે જોડાયેલો જૂનો, છૂટો પડેલો ડેટા સાફ કરવો છે? (સ્ટડી લોગ, રિવિઝન, ટાઈમટેબલ વગેરેમાંથી)')) return;
   const examIds = new Set(DB.exams.map(e=>e.id));
   const beforeSections = DB.sections.length;
   DB.sections = DB.sections.filter(s=>examIds.has(s.examId));
@@ -5280,10 +5320,10 @@ function mqMoveDo(){
   document.addEventListener('click', e=>{ if(fired && e.target.closest && e.target.closest(SEL)){ e.stopPropagation(); e.preventDefault(); } fired=false; }, true);
   document.addEventListener('contextmenu', e=>{ const b = e.target.closest && e.target.closest(SEL); if(b && tipOf(b)) e.preventDefault(); });
 })();
-function mqPickDelete(){
+async function mqPickDelete(){
   const ids = new Set([...mqPickSel].filter(id=>DB.qtests.some(t=>t.id===id)));
   if(!ids.size){ toast('પહેલાં ટેસ્ટ પસંદ કરો','error'); return; }
-  if(!confirm(`${ids.size} ટેસ્ટ ડિલીટ થશે (પ્રશ્નો, પ્રયત્નો, રિવિઝન બધું). ચાલુ રાખવું છે?`)) return;
+  if(!await askC(`${ids.size} ટેસ્ટ ડિલીટ થશે (પ્રશ્નો, પ્રયત્નો, રિવિઝન બધું). ચાલુ રાખવું છે?`)) return;
   DB.qtests = DB.qtests.filter(t=>!ids.has(t.id)); DB.qrevs = (DB.qrevs||[]).filter(r=>!ids.has(r.testId));
   mqPickSel = new Set(); save(); closeSheet(); renderMain(); toast(`${ids.size} ટેસ્ટ ડિલીટ થઈ`);
 }
@@ -5401,9 +5441,9 @@ function exDelTopicQuiet(id){
   DB.qtests.forEach(q=>{ if(q.topicIds) q.topicIds = q.topicIds.filter(x=>x!==id); });
   DB.studyLogs.forEach(l=>{ if(l.topicId===id) l.topicId=''; if(l.topicIds) l.topicIds = l.topicIds.filter(t=>t!==id); if(l.subtopicIds && subIds.length) l.subtopicIds = l.subtopicIds.filter(x=>!subIds.includes(x)); });
 }
-function exPickDelete(){
+async function exPickDelete(){
   const subs = [...exPickSel].filter(k=>k[0]==='s').map(k=>k.slice(2)), fols = [...exPickSel].filter(k=>k[0]==='f').map(k=>k.slice(2)), tops = [...exPickSel].filter(k=>k[0]==='t').map(k=>k.slice(2));
-  if(!confirm(`${fols.length} ફોલ્ડર, ${subs.length} વિષય અને ${tops.length} ચેપ્ટર (સબ-ટોપિક/રિવિઝન/લોગ સાથે) કાયમ ડિલીટ થશે. ચાલુ રાખવું છે?`)) return;
+  if(!await askC(`${fols.length} ફોલ્ડર, ${subs.length} વિષય અને ${tops.length} ચેપ્ટર (સબ-ટોપિક/રિવિઝન/લોગ સાથે) કાયમ ડિલીટ થશે. ચાલુ રાખવું છે?`)) return;
   tops.forEach(id=>exDelTopicQuiet(id));
   subs.forEach(id=>{ cascadeDeleteSubjectData(id); DB.subjects = DB.subjects.filter(x=>x.id!==id); if(topicDetailId===id) topicDetailId=null; });
   fols.forEach(id=>{ const f = sfAll().find(x=>x.id===id); if(!f) return; const up = f.parentId||null;
@@ -5479,11 +5519,11 @@ function mgMoveDo(toId){
     f.parentId = to; DB.qfolders.forEach(x=>{ if(ids.includes(x.id)) x.examId = ownerEx; }); DB.qtests.forEach(t=>{ if(ids.includes(t.folderId)) t.examId = ownerEx; }); n++; });
   mgSel = new Set(); mqPickSel = new Set(); mqPickFSel = new Set(); mvNav = null; _mqSetsCache = null; save(); closeSheet(); renderMain(); toast(`${n} ખસેડાયું ✅`);
 }
-function mgDelete(){
+async function mgDelete(){
   const {fs, ts} = mgSplit();
   const allF = new Set(); fs.forEach(id=>mqCollectFolderIds(id).forEach(x=>allF.add(x)));
   const tIds = new Set(ts); DB.qtests.forEach(t=>{ if(allF.has(t.folderId)) tIds.add(t.id); });
-  if(!confirm(`${fs.length} ફોલ્ડર/વિષય અને કુલ ${tIds.size} ટેસ્ટ (અંદરની બધી, પ્રશ્નો/પ્રયત્નો/રિવિઝન સાથે) કાયમ ડિલીટ થશે. ચાલુ રાખવું છે?`)) return;
+  if(!await askC(`${fs.length} ફોલ્ડર/વિષય અને કુલ ${tIds.size} ટેસ્ટ (અંદરની બધી, પ્રશ્નો/પ્રયત્નો/રિવિઝન સાથે) કાયમ ડિલીટ થશે. ચાલુ રાખવું છે?`)) return;
   DB.qtests = DB.qtests.filter(t=>!tIds.has(t.id)); DB.qrevs = (DB.qrevs||[]).filter(r=>!tIds.has(r.testId));
   DB.qfolders = DB.qfolders.filter(f=>!allF.has(f.id)); if(allF.has(mqFolderId)) mqFolderId = null;
   mgSel = new Set(); mqPickSel = new Set(); mqPickFSel = new Set(); _mqSetsCache = null; save(); closeSheet(); renderMain(); toast('ડિલીટ થયું');
@@ -5524,7 +5564,7 @@ function shMgrRow2(kind, o, depth, ico, hasKids){
 }
 function shMgrQ2(pid, depth){ let h=''; shMgrAllKids(pid).forEach(f=>{ const kids = shMgrAllKids(f.id).length>0; h += shMgrRow2('qfolder', f, depth, mqIsSubj(f)?'📘':(f.parentId?'📁':'📂'), kids); if(kids && shMgrOpen.has(f.id)) h += shMgrQ2(f.id, depth+1); }); return h; }
 function shMgrShort(n){ const m = String(n).match(/^\s*([^\s]+)/); return m ? m[1] : n; }
-function shMgrTog(kind, id, eid, on){
+async function shMgrTog(kind, id, eid, on){
   const o = shObj(kind,id); if(!o) return;
   const ids = (kind==='qfolder') ? mqCollectFolderIds(id) : [id];
   if(on){
@@ -5535,7 +5575,7 @@ function shMgrTog(kind, id, eid, on){
     if(holders.length<2){ toast('ઓછામાં ઓછી એક પરીક્ષામાં રહેવું જરૂરી છે. સાવ કાઢવું હોય તો ડિલીટ કરો','error'); return; }
     const others = holders.filter(x=>x!==eid);
     const info = kind==='qfolder' ? `${ids.length-1} ફોલ્ડર · ${DB.qtests.filter(t=>ids.includes(t.folderId)).length} ટેસ્ટ` : `${DB.subjects.filter(x=>x.sectionId===id).length} વિષય`;
-    if(!confirm(`"${o.name}" (${info}) ${shExamName(eid)} માંથી કાઢવું?\n\n${others.map(shExamName).join(', ')} માં રહેશે — ડેટા ડિલીટ નહીં થાય.`)) return;
+    if(!await askC(`"${o.name}" (${info}) ${shExamName(eid)} માંથી કાઢવું?\n\n${others.map(shExamName).join(', ')} માં રહેશે — ડેટા ડિલીટ નહીં થાય.`)) return;
     if(kind==='section'){
       if(shOwner(kind,id)===eid) shTransferOwner(kind,id,others[0]);
       const cur = new Set(shTargets(kind,id)); cur.delete(eid); shSet(kind,id,[...cur]);
@@ -5710,7 +5750,7 @@ function openQFolderForm(id, kind){
       <button class="btn btn-primary btn-block" onclick="saveQFolder(${f?`'${f.id}'`:'null'})">સેવ કરો</button>
     </div>`);
 }
-function saveQFolder(id){
+async function saveQFolder(id){
   const name = val('f_qfname'); if(!name){ toast('નામ લખો','error'); return; }
   const parentId = val('f_qfparent') || null;
   const kindEl = document.getElementById('f_qfkind');
@@ -5723,7 +5763,7 @@ function saveQFolder(id){
     const f = DB.qfolders.find(x=>x.id===id);
     if(wantSubj && !mqIsSubj(f) && DB.qfolders.some(x=>x.parentId===f.id)){ toast('આમાં સબફોલ્ડર છે — વિષય બનાવતાં પહેલાં તેમને ખસેડો','error'); return; }
     if(kindEl && !wantSubj && mqIsSubj(f)){ const nT = DB.qtests.filter(t=>t.folderId===f.id).length;
-      if(nT && !confirm(`આમાં ${nT} ટેસ્ટ છે. ફોલ્ડર બનાવશો તો ટેસ્ટ અંદર જ રહેશે (ડેટા જાય નહીં), પણ પછી તેને વિષયમાં ખસેડવી પડશે. ચાલુ રાખવું છે?`)) return; }
+      if(nT && !await askC(`આમાં ${nT} ટેસ્ટ છે. ફોલ્ડર બનાવશો તો ટેસ્ટ અંદર જ રહેશે (ડેટા જાય નહીં), પણ પછી તેને વિષયમાં ખસેડવી પડશે. ચાલુ રાખવું છે?`)) return; }
     const moved = (f.parentId||null)!==parentId; f.name = name; f.parentId = parentId;
     if(kindEl){ if(wantSubj) f.kind = 'subject'; else delete f.kind; }
     if(moved){ const ids = mqCollectFolderIds(id); DB.qfolders.forEach(x=>{ if(ids.includes(x.id)) x.examId = ownerEx; }); DB.qtests.forEach(t=>{ if(ids.includes(t.folderId)) t.examId = ownerEx; }); }
@@ -5735,10 +5775,10 @@ function saveQFolder(id){
 }
 function mqCollectFolderIds(id){ let ids=[id]; DB.qfolders.filter(f=>f.parentId===id).forEach(f=>{ ids = ids.concat(mqCollectFolderIds(f.id)); }); return ids; }
 function deleteQFolder(id){ { const _f = DB.qfolders.find(x=>x.id===id); if(_f && _f.src){ toast('આ ફોલ્ડર અભ્યાસ મુજબ આપોઆપ છે — અભ્યાસ બાજુથી કાઢો'); return; } } shGuard('qfolder', id, ()=>deleteQFolderReal(id)); }
-function deleteQFolderReal(id){
+async function deleteQFolderReal(id){
   const ids = mqCollectFolderIds(id);
   const nT = DB.qtests.filter(t=>ids.includes(t.folderId)).length;
-  if(!confirm(`આ ફોલ્ડર, તેના સબફોલ્ડર અને ${nT} ટેસ્ટ ડિલીટ થશે. ચાલુ રાખવું છે?`)) return;
+  if(!await askC(`આ ફોલ્ડર, તેના સબફોલ્ડર અને ${nT} ટેસ્ટ ડિલીટ થશે. ચાલુ રાખવું છે?`)) return;
   { const gone = new Set(DB.qtests.filter(t=>ids.includes(t.folderId)).map(t=>t.id)); DB.qrevs = (DB.qrevs||[]).filter(r=>!gone.has(r.testId)); }
   DB.qtests = DB.qtests.filter(t=>!ids.includes(t.folderId));
   DB.qfolders = DB.qfolders.filter(f=>!ids.includes(f.id));
@@ -5836,8 +5876,8 @@ function aiPromptSave(){
   save(); const e = document.getElementById('aipSt'); if(e) e.textContent = DB.settings.aiPromptCustom ? 'સેવ થયું — તમારો પ્રોમ્પ્ટ વપરાશે' : 'ડિફોલ્ટ પ્રોમ્પ્ટ વપરાય છે';
   toast('પ્રોમ્પ્ટ સેવ થયો');
 }
-function aiPromptReset(){
-  if(!confirm('પ્રોમ્પ્ટ ડિફોલ્ટ પર પાછો લાવશો? તમારા ફેરફારો જશે.')) return;
+async function aiPromptReset(){
+  if(!await askC('પ્રોમ્પ્ટ ડિફોલ્ટ પર પાછો લાવશો? તમારા ફેરફારો જશે.')) return;
   if(DB.settings) delete DB.settings.aiPromptCustom; save();
   const t = document.getElementById('aipText'); if(t) t.value = aiPromptDefault();
   const e = document.getElementById('aipSt'); if(e) e.textContent = 'ડિફોલ્ટ પ્રોમ્પ્ટ વપરાય છે';
@@ -5857,7 +5897,7 @@ function openQTestForm(id){
   }
   openSheet(`
     <div class="qt-hd"><h3>${t?'ટેસ્ટ એડિટ':'નવી MCQ ટેસ્ટ'} 🧠</h3>${t?'':`<button class="qt-copy" title="AI પ્રોમ્પ્ટ કોપી કરો" aria-label="AI પ્રોમ્પ્ટ કોપી કરો" onclick="aiCopy(aiPromptText(qtPresetTopic?((DB.topics.find(x=>x.id===qtPresetTopic)||{}).name||''):''))">${svgI('copy',19)}</button>`}</div>
-    ${t ? `<div class="field"><label>ટેસ્ટનું નામ</label><input type="text" id="f_qtname" value="${t?esc(t.name):(qtPresetTopic?esc((DB.topics.find(x=>x.id===qtPresetTopic)||{}).name||''):'')}" placeholder="જેમ કે: Test 65">${qtPresetTopic&&!t?'<div class="ink-dim fs-12">નામ ટોપિક મુજબ આપોઆપ થશે (એક કરતાં વધારે હોય તો પાર્ટ 1, 2…)</div>':''}</div>` : `<input type="hidden" id="f_qtname" value="">`}${topicField}
+    ${t ? `<div class="field"><label>ટેસ્ટનું નામ</label><input type="text" id="f_qtname" value="${t?esc(t.name):(qtPresetTopic?esc((DB.topics.find(x=>x.id===qtPresetTopic)||{}).name||''):'')}" placeholder="જેમ કે: Test 65">${qtPresetTopic&&!t?'<div class="ink-dim fs-12">નામ ટોપિક મુજબ આપોઆપ થશે (એક કરતાં વધારે હોય તો પાર્ટ 1, 2…)</div>':''}</div>` : `<div class="field"><label>ટેસ્ટનું નામ (ખાલી રાખો તો આપોઆપ)</label><input type="text" id="f_qtname" data-new="1" value="" placeholder="જેમ કે: Test 65 અથવા તમારું નામ"><div class="ink-dim fs-12">ખાલી રાખશો તો નામ ટોપિક મુજબ આપોઆપ થશે (એક કરતાં વધારે હોય તો પાર્ટ 1, 2…)</div></div>`}${topicField}
     <input type="hidden" id="f_qtfolder" value="${t ? (t.folderId||'') : (mqFolderId||'')}">
     <div class="field"><label>પ્રશ્નો (PDF માંથી કોપી કરીને પેસ્ટ કરો)</label>
       <textarea class="mq-ta" id="f_qttext" oninput="mqPreview()" placeholder="1) પ્રશ્ન...&#10;(A) ... (B) ...&#10;(C) ... (D) ...">${t?esc(mqQuestionsText(t.questions)):''}</textarea></div>
@@ -5876,7 +5916,7 @@ function mqPreview(){
   const txt = (document.getElementById('f_qttext')||{}).value||'';
   const fix = false;
   const nameEl = document.getElementById('f_qtname');
-  if(nameEl && !nameEl.value){ const mm = txt.match(/Test\s*[–\-]?\s*(\d+)/i); if(mm) nameEl.value = 'Test '+mm[1]; }
+  if(nameEl && !nameEl.value && !nameEl.dataset.new){ const mm = txt.match(/Test\s*[–\-]?\s*(\d+)/i); if(mm) nameEl.value = 'Test '+mm[1]; }
   const r = mqParse(txt, fix);
   const key = mqParseKey((document.getElementById('f_qtkey')||{}).value||'', r.questions.length);
   const haveKey = key.filter(x=>x!=null).length;
@@ -5908,13 +5948,13 @@ function saveQTest(id){
     { const fo = t.folderId ? DB.qfolders.find(x=>x.id===t.folderId) : null; t.examId = fo ? fo.examId : mqExamId(); }
   } else {
     const _fo = DB.qfolders.find(x=>x.id===_fid);
-    const _nt = {id:uid(), examId:(_fo?_fo.examId:mqExamId()), folderId:_fid, name:_tp.name, questions:r.questions, attempts:[], created:todayStr(), topicIds:[_tid], topicId:_tid, auto:true, mir:true};
+    const _nt = {id:uid(), examId:(_fo?_fo.examId:mqExamId()), folderId:_fid, name:(name||_tp.name), questions:r.questions, attempts:[], created:todayStr(), topicIds:[_tid], topicId:_tid, auto:!name, mir:true};
     DB.qtests.push(_nt); tlAutoNames(_tid); qtPresetTopic = null;
   }
   save(); closeSheet(); renderMain(); toast('સેવ થયું ✅');
 }
-function deleteQTest(id){
-  if(!confirm('આ ટેસ્ટ ડિલીટ કરવી છે?')) return;
+async function deleteQTest(id){
+  if(!await askC('આ ટેસ્ટ ડિલીટ કરવી છે?')) return;
   { const _t = DB.qtests.find(t=>t.id===id); const _tp = _t && _t.topicId; DB.qtests = DB.qtests.filter(t=>t.id!==id); DB.qrevs = (DB.qrevs||[]).filter(r=>r.testId!==id); if(_tp) tlAutoNames(_tp); } save(); closeSheet(); renderMain(); toast('ડિલીટ થયું');
 }
 
@@ -5992,7 +6032,7 @@ function mqMigrate(){
   while(changed){ changed = false; DB.qfolders = DB.qfolders.filter(f=>{ if(f.src || hasT.has(f.id)) return true; if(DB.qfolders.some(x=>x.parentId===f.id)) return true; removed++; changed = true; return false; }); }
   const gone = new Set(DB.qfolders.map(f=>f.id)); DB.shares = (DB.shares||[]).filter(x=>x.kind!=='qfolder' || gone.has(x.srcId));
   const ta = DB.qtests.length, qa = DB.qtests.reduce((a,t)=>a+(t.questions||[]).length,0);
-  if(tb!==ta || qb!==qa){ mqMigUndo(true); alert('ગણતરી મેળ ન ખાધી — બધું જેમ હતું તેમ પાછું મૂક્યું.'); return; }
+  if(tb!==ta || qb!==qa){ mqMigUndo(true); askA('ગણતરી મેળ ન ખાધી — બધું જેમ હતું તેમ પાછું મૂક્યું.'); return; }
   const left = DB.qfolders.filter(f=>!f.src).length;
   DB.mqMir = {done:true, moved, stay, removed, left}; _mqSetsCache = null; save(); renderMain();
   openSheet(`<h3>✅ MCQ ફોલ્ડર ગોઠવાયા</h3><div class="ink-dim" style="line-height:1.8;">કુલ ટેસ્ટ: <b>${ta}</b> (પ્રશ્નો ${qa}) — કંઈ ડિલીટ નથી<br>અભ્યાસ મુજબના ફોલ્ડરમાં ખસેડાઈ: <b>${moved}</b><br>ટોપિક વગરની (જૂની જગ્યાએ): <b>${stay}</b><br>ખાલી જૂના ફોલ્ડર દૂર: <b>${removed}</b><br>જૂના ફોલ્ડર (ટેસ્ટ સાથે) બાકી: <b>${left}</b></div>
@@ -6033,7 +6073,7 @@ function tlMigrate(){
   });
   const renamed = tlAutoNames();
   const after = DB.qtests.length, qAfter = DB.qtests.reduce((a,t)=>a+(t.questions||[]).length,0);
-  if(before!==after || qBefore!==qAfter){ tlMigUndo(true); alert('ગણતરી મેળ ન ખાધી — બધું જેમ હતું તેમ પાછું મૂક્યું.'); return; }
+  if(before!==after || qBefore!==qAfter){ tlMigUndo(true); askA('ગણતરી મેળ ન ખાધી — બધું જેમ હતું તેમ પાછું મૂક્યું.'); return; }
   DB.tlMig = {done:true, at:todayStr(), single, multi, none, renamed, total:before};
   save(); renderMain();
   openSheet(`<h3>✅ ટેસ્ટ ગોઠવાઈ</h3>
@@ -6332,9 +6372,9 @@ function mqStartTimer(){
     el.textContent = String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
   },1000);
 }
-function mqExit(force){
+async function mqExit(force){
   if(mqSession && !mqSession.finished && mqSession.mode!=='read' && mqSession.mode!=='survive' && !force && Object.keys(mqSession.answers).length){
-    if(!confirm('બહાર નીકળશો તો આ પ્રયત્ન સેવ નહીં થાય. બહાર નીકળવું છે?')) return;
+    if(!await askC('બહાર નીકળશો તો આ પ્રયત્ન સેવ નહીં થાય. બહાર નીકળવું છે?')) return;
   }
   if(mqSession && mqSession.mode==='survive' && !mqSession.finished && (Object.keys(mqSession.answers).length||mqSession.runs>1)) mqAutoReviseSession(mqSession);
   mqSession = null; clearInterval(mqTimerHandle); renderMain(); mqScrollTop();
@@ -6534,11 +6574,11 @@ function mqOpenPalette(){
     <div class="sheet-actions"><button class="btn btn-primary btn-block" onclick="closeSheet(); mqFinish();">સમાપ્ત કરો ✔</button></div>`);
 }
 function mqGoto(p){ mqSession.pos = p; closeSheet(); renderMain(); mqScrollTop(); }
-function mqFinish(){
+async function mqFinish(){
   const S = mqSession;
   if(S.mode==='survive'){ mqSurviveSave(true); mqAutoReviseSession(S); S.finished = true; renderMain(); mqScrollTop(); return; }
   const un = S.idx.length - Object.keys(S.answers).length;
-  if(un>0 && !confirm(`${un} પ્રશ્નો બાકી છે. છતાં સમાપ્ત કરવું છે?`)) return;
+  if(un>0 && !await askC(`${un} પ્રશ્નો બાકી છે. છતાં સમાપ્ત કરવું છે?`)) return;
   const t = mqTest();
   let correct=0, wrong=0, skipped=0;
   S.idx.forEach(qi=>{
@@ -6695,11 +6735,11 @@ function openQQuestionForm(qi){
       <button class="btn btn-primary btn-block" onclick="saveQQuestion(${qi})">સેવ કરો</button>
     </div>`);
 }
-function deleteQQuestion(qi){
+async function deleteQQuestion(qi){
   const S = mqSession; if(!S) return;
   const t = mqTest(); if(!t) return;
   const q = t.questions[qi]; if(!q) return;
-  if(!confirm('આ પ્રશ્ન કાયમ માટે ડિલીટ કરવો છે? (પ્રશ્ન '+(qi+1)+')')) return;
+  if(!await askC('આ પ્રશ્ન કાયમ માટે ડિલીટ કરવો છે? (પ્રશ્ન '+(qi+1)+')')) return;
   const owner = DB.qtests.find(x=>x.questions.includes(q));
   if(!owner){ toast('પ્રશ્ન મળ્યો નહીં','error'); return; }
   owner.questions.splice(owner.questions.indexOf(q),1);
@@ -6751,9 +6791,9 @@ function qrevRowHTML(r, showDate, withPath){
   return `<div class="item"><span style="flex:1;min-width:0;" onclick="mqGoToTest('${t.id}')"><b>${esc(t.name)}</b>${(path&&withPath!==false)?` <span class="ink-dim fs-12">${esc(path)}</span>`:''}${showDate?` <span class="badge ${overdue?'badge-danger':'badge-warning'}">${overdue?formatDate(r.dueDate):'આજે'}</span>`:''}</span>
     ${r.status==='completed'?'<span class="badge badge-success">✓ પૂર્ણ</span>':`<button class="btn btn-sm btn-primary" onclick="event.stopPropagation(); mqCompleteRev('${r.id}')">✓</button>`}</div>`;
 }
-function mqCompleteRev(id){
+async function mqCompleteRev(id){
   const r = (DB.qrevs||[]).find(x=>x.id===id); if(!r) return;
-  if(!confirm('આ ટેસ્ટ રિવિઝન પૂર્ણ કરવું છે?')) return;
+  if(!await askC('આ ટેસ્ટ રિવિઝન પૂર્ણ કરવું છે?')) return;
   r.status='completed'; r.completedDate=todayStr(); save(); renderMain(); toast('રિવિઝન પૂર્ણ ✅');
 }
 function mqRevCount(t){
@@ -6961,8 +7001,8 @@ function mqFolderChain(folderId){
   while(cur && guard++<20){ const f = DB.qfolders.find(x=>x.id===cur); if(!f) break; out.unshift(f); cur = f.parentId; }
   return out;
 }
-function mqCompleteMany(ids){
-  if(!confirm('આ બધા ટેસ્ટ રિવિઝન પૂર્ણ કરવા છે?')) return;
+async function mqCompleteMany(ids){
+  if(!await askC('આ બધા ટેસ્ટ રિવિઝન પૂર્ણ કરવા છે?')) return;
   const set = new Set(ids.split(','));
   (DB.qrevs||[]).forEach(r=>{ if(set.has(r.id) && r.status==='pending'){ r.status='completed'; r.completedDate=todayStr(); } });
   save(); renderMain(); toast('રિવિઝન પૂર્ણ ✅');
@@ -7266,10 +7306,10 @@ function mapMgrSave(){
   else { (DB.mapCats=DB.mapCats||[]).push({id:uid(),examId:ex.id,name,parentId,icon}); }
   save(); mapMgrForm = null; closeSheet(); const mm = document.getElementById('main'), st0 = mm.scrollTop; renderMain(); mm.scrollTop = st0; toast('સેવ થયું');
 }
-function mapMgrDelete(id){
+async function mapMgrDelete(id){
   const ids = [id].concat(mapKids(id).map(c=>c.id));
   const n = (DB.mapPlaces||[]).filter(p=>ids.includes(p.catId)).length;
-  if(!confirm(ids.length>1 ? `આ મુખ્ય વિભાગના ${ids.length-1} પેટા વિભાગ અને ${n} સ્થળ પણ ડિલીટ થશે. ચાલુ રાખવું છે?` : (n ? `આ વિભાગના ${n} સ્થળ પણ ડિલીટ થશે. ચાલુ રાખવું છે?` : 'આ વિભાગ ડિલીટ કરવો છે?'))) return;
+  if(!await askC(ids.length>1 ? `આ મુખ્ય વિભાગના ${ids.length-1} પેટા વિભાગ અને ${n} સ્થળ પણ ડિલીટ થશે. ચાલુ રાખવું છે?` : (n ? `આ વિભાગના ${n} સ્થળ પણ ડિલીટ થશે. ચાલુ રાખવું છે?` : 'આ વિભાગ ડિલીટ કરવો છે?'))) return;
   DB.mapPlaces = (DB.mapPlaces||[]).filter(p=>!ids.includes(p.catId)); DB.mapCats = (DB.mapCats||[]).filter(c=>!ids.includes(c.id));
   if(ids.includes(mapCat)){ mapCat=null; mapSub=null; } if(ids.includes(mapSub)) mapSub=null;
   if(ids.includes(mapMgr.cat)) mapMgr.cat = null;
@@ -7345,11 +7385,11 @@ function mapMgrMoveTo(pid){
   tops.forEach(c=>{ const o = DB.mapCats.find(x=>x.id===c.id); if(o) o.parentId = pid; });
   save(); closeSheet(); mapMgrSel = new Set(); const m = document.getElementById('main'), st = m.scrollTop; renderMain(); m.scrollTop = st; toast(`${tops.length} વિભાગ ખસેડ્યા`);
 }
-function mapMgrPickDelete(){
+async function mapMgrPickDelete(){
   const tops = mapMgrTops(); if(!tops.length) return;
   const ids = new Set(); tops.forEach(c=>{ ids.add(c.id); mapKids(c.id).forEach(k=>ids.add(k.id)); });
   const n = (DB.mapPlaces||[]).filter(p=>ids.has(p.catId)).length;
-  if(!confirm(`${ids.size} વિભાગ અને તેમાંના ${n} સ્થળ ડિલીટ થશે. ચાલુ રાખવું છે?`)) return;
+  if(!await askC(`${ids.size} વિભાગ અને તેમાંના ${n} સ્થળ ડિલીટ થશે. ચાલુ રાખવું છે?`)) return;
   DB.mapPlaces = (DB.mapPlaces||[]).filter(p=>!ids.has(p.catId)); DB.mapCats = (DB.mapCats||[]).filter(c=>!ids.has(c.id));
   if(ids.has(mapCat)){ mapCat=null; mapSub=null; } if(ids.has(mapSub)) mapSub=null; if(ids.has(mapMgr.cat)) mapMgr.cat=null;
   save(); closeSheet(); mapMgrSel = new Set(); renderMain(); toast('ડિલીટ થયું');
@@ -7590,10 +7630,10 @@ function saveMapCat(id){
   mapSelectLeaf(cid); if(parentId) mapSub = cid;
   save(); closeSheet(); mapRefresh(); toast('સેવ થયું'); if(mapFromManage){ mapFromManage=false; openMapCatManage(); }
 }
-function deleteMapCat(id){
+async function deleteMapCat(id){
   const ids = [id].concat(mapKids(id).map(c=>c.id));
   const n = (DB.mapPlaces||[]).filter(p=>ids.includes(p.catId)).length;
-  if(!confirm(ids.length>1 ? `આ મુખ્ય વિભાગના ${ids.length-1} પેટા વિભાગ અને ${n} સ્થળ પણ ડિલીટ થશે. ચાલુ રાખવું છે?` : (n ? `આ વિભાગના ${n} સ્થળ પણ ડિલીટ થશે. ચાલુ રાખવું છે?` : 'આ વિભાગ ડિલીટ કરવો છે?'))) return;
+  if(!await askC(ids.length>1 ? `આ મુખ્ય વિભાગના ${ids.length-1} પેટા વિભાગ અને ${n} સ્થળ પણ ડિલીટ થશે. ચાલુ રાખવું છે?` : (n ? `આ વિભાગના ${n} સ્થળ પણ ડિલીટ થશે. ચાલુ રાખવું છે?` : 'આ વિભાગ ડિલીટ કરવો છે?'))) return;
   DB.mapPlaces = (DB.mapPlaces||[]).filter(p=>!ids.includes(p.catId)); DB.mapCats = (DB.mapCats||[]).filter(c=>!ids.includes(c.id));
   if(ids.includes(mapCat)){ mapCat=null; mapSub=null; } if(ids.includes(mapSub)) mapSub=null;
   save(); closeSheet(); mapRefresh(); if(mapFromManage){ mapFromManage=false; openMapCatManage(); }
@@ -7651,8 +7691,8 @@ function saveMapPlace(id){
   else (DB.mapPlaces=DB.mapPlaces||[]).push({id:uid(),examId:ex.id,catId,state,name,district,taluka,note});
   save(); closeSheet(); mapRefresh(); toast('સેવ થયું');
 }
-function deleteMapPlace(id){
-  if(!confirm('આ સ્થળ ડિલીટ કરવું છે?')) return;
+async function deleteMapPlace(id){
+  if(!await askC('આ સ્થળ ડિલીટ કરવું છે?')) return;
   DB.mapPlaces = (DB.mapPlaces||[]).filter(p=>p.id!==id); save(); closeSheet(); mapRefresh();
 }
 /* ---- PDF ---- */
@@ -8723,7 +8763,7 @@ async function gdBackup(interactive, force, quiet){
     const name = 'exampath-'+todayStr()+'.json';
     const newest = files.find(function(f){ return /^exampath-\d{4}/.test(f.name); });
     if(newest && +newest.size > 20000 && str.length < (+newest.size)*0.5){
-      if(!(interactive && force && confirm('ડેટા પહેલાના બેકઅપ ('+gdMB(+newest.size)+') કરતાં ઘણો ઓછો છે ('+gdMB(str.length)+').\nબેકઅપ ઓવરરાઇટ કરવું?'))) throw new Error('shrunk');
+      if(!(interactive && force && await askC('ડેટા પહેલાના બેકઅપ ('+gdMB(+newest.size)+') કરતાં ઘણો ઓછો છે ('+gdMB(str.length)+').\nબેકઅપ ઓવરરાઇટ કરવું?'))) throw new Error('shrunk');
     }
     const same = files.find(function(f){ return f.name===name; });
     await gdUpload(name, str, same && same.id, interactive);
@@ -8825,7 +8865,7 @@ function signOutAsk(){
 }
 async function signOutDo(withBackup){
   const has = !!(DB.exams.length || (DB.qtests||[]).length);
-  if(has && !withBackup && !confirm('બેકઅપ વગર સાઇન આઉટ કરશો તો છેલ્લા બેકઅપ પછીના ફેરફાર ખોવાઈ જશે. ચોક્કસ સાઇન આઉટ કરવું?')) return;
+  if(has && !withBackup && !await askC('બેકઅપ વગર સાઇન આઉટ કરશો તો છેલ્લા બેકઅપ પછીના ફેરફાર ખોવાઈ જશે. ચોક્કસ સાઇન આઉટ કરવું?')) return;
   if(has && withBackup){
     let ok = false;
     try{ toast('Drive માં સેવ કરી રહ્યો છું…'); ok = await gdBackup(true, true, true); }catch(e){}
