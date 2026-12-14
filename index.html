@@ -1523,8 +1523,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION='2026.12.14-115';
-const APP_BUILT = '2026-12-14T14:20:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION='2026.12.14-116';
+const APP_BUILT = '2026-12-14T19:15:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -5815,7 +5815,7 @@ function mqTestsGroupedHTML(tests){
 }
 function mqTopicGroupHTML(topicId, g){
   const tp = DB.topics.find(x=>x.id===topicId); if(!tp) return g.map(t=>mqTestCardHTML(t,false)).join('');
-  const list = g.slice();
+  const ids = new Set(g.map(x=>x.id)), list = tlOrdered(topicId).filter(x=>ids.has(x.id)); /* ટોપિકનો જ ક્રમ */
   const open = ddOpen.has('g_'+topicId), nq = list.reduce((n,x)=>n+(x.questions||[]).length,0);
   const lasts = list.map(x=>(x.attempts||[]).slice(-1)[0]).filter(Boolean).map(a=>a.pct);
   const avg = lasts.length ? Math.round(lasts.reduce((a,b)=>a+b,0)/lasts.length) : null;
