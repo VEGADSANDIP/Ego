@@ -1350,6 +1350,21 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 .mh-pct{margin-left:auto;font-weight:700;font-size:17px;}
 .mh-bar{height:5px;border-radius:99px;background:var(--surface);margin:9px 0 8px;overflow:hidden;} .mh-bar i{display:block;height:100%;border-radius:99px;}
 .mh-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink-dim,#999);} .mh-meta span{display:inline-flex;align-items:center;gap:4px;}
+.tm-c.tm-test{display:flex;align-items:center;gap:8px;} .tm-c.tm-grp{font-weight:600;}
+.tm-chev{margin-left:auto;display:inline-flex;transition:transform .2s;} .tm-chev.on{transform:rotate(180deg);}
+.mv-b{display:inline-flex;gap:4px;flex:none;margin-left:6px;}
+.mv-b button{width:28px;height:28px;border:none;border-radius:9px;background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:0;}
+.mv-b button:first-child svg{transform:rotate(180deg);} .mv-b button:disabled{opacity:.25;}
+.mq-grp{margin-top:10px;border-radius:20px;background:var(--surface);border:1px solid var(--border);overflow:hidden;}
+.mq-grp-h{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;}
+.mq-grp-ic{width:42px;height:42px;border-radius:14px;background:rgba(175,130,255,.18);color:#af82ff;display:flex;align-items:center;justify-content:center;flex:none;}
+.mq-grp-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;} .mq-grp-t b{font-size:15px;line-height:1.3;word-break:break-word;} .mq-grp-t small{font-size:12px;color:var(--ink-dim);}
+.mq-grp-b{padding:0 10px 10px;border-top:1px solid var(--border);} .mq-grp-b .card{margin-top:10px;background:var(--surface2);}
+.mq-row .mv-b{align-self:flex-start;}
+.rv-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink-dim);margin:2px 0 10px;align-items:center;} .rv-legend span{display:inline-flex;align-items:center;gap:5px;}
+.rv-legend .lg{width:12px;height:12px;border-radius:50%;display:inline-block;} .lg-sel{background:#3b82f6;} .lg-done{background:var(--success);opacity:.6;}
+.rv-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--surface2);font-size:13px;} .rv-chip b{font-size:14px;}
+.rev-hist{padding:12px 14px;} .rev-hist .item{background:var(--surface);border-radius:12px;padding:11px 14px;margin-top:8px;border-bottom:none;font-size:14px;cursor:default;}
 </style>
 </head>
 <body>
@@ -1448,8 +1463,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION='2026.12.13-111';
-const APP_BUILT = '2026-12-13T17:40:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION='2026.12.14-112';
+const APP_BUILT = '2026-12-14T12:30:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -3097,11 +3112,40 @@ function topicRow(t){
     <div class="tr2-acts">
       ${B('b-edit','✎','એડિટ', `openTopicEditForm('${t.id}')`)}
       ${B('b-sub','📑','સબ-ટોપિક', `openTopicSubtopicManageForm('${t.id}')`, nSub)}
-      ${B('b-rev','🔁','રિવિઝન', `openTopicRevisionForm('${t.id}')`, topicRevInfo(t).n)}
+      ${B('b-rev','🔁','રિવિઝન', `openTopicRevisionForm('${t.id}')`, topicRevPend(t))}
       ${B('b-test','🧠','ટેસ્ટ', `openTopicTests('${t.id}')`, nTest)}
       ${B('b-new','📝','નવી ટેસ્ટ', `tlNewTest('${t.id}')`)}
     </div>
   </div>`;
+}
+function topicRevPend(t){ return DB.revisions.filter(r=>r.topicId===t.id && r.status==='pending').length; }
+function mqRevPend(t){ return (DB.qrevs||[]).filter(r=>r.testId===t.id && r.status==='pending').length; }
+/* ટોપિકની ટેસ્ટનો ક્રમ (topic.testOrder) */
+let tmOpen = new Set(), mqGrpOpen = new Set();
+function tlOrdered(topicId){
+  const tp = DB.topics.find(x=>x.id===topicId), ord = (tp && tp.testOrder) || [];
+  return tlTestsOfTopic(topicId).sort((a,b)=>{ const ia = ord.indexOf(a.id), ib = ord.indexOf(b.id);
+    if(ia>=0 && ib>=0) return ia-ib; if(ia>=0) return -1; if(ib>=0) return 1;
+    return a.name.localeCompare(b.name,'gu',{numeric:true}); });
+}
+function tlMoveTest(topicId, testId, dir, where){
+  const tp = DB.topics.find(x=>x.id===topicId); if(!tp) return;
+  const l = tlOrdered(topicId).map(x=>x.id), p = l.indexOf(testId), q = p+dir;
+  if(p<0 || q<0 || q>=l.length) return;
+  const tmp = l[p]; l[p] = l[q]; l[q] = tmp; tp.testOrder = l;
+  tlAutoNames(topicId); save();
+  if(where==='mq'){ const w = document.getElementById('mqListWrap'); if(w) w.innerHTML = mqListHTML(); }
+  else if(where==='sheet') openTopicTests(topicId);
+  else tmRefresh(topicId);
+}
+function tmToggle(topicId){ if(tmOpen.has(topicId)) tmOpen.delete(topicId); else tmOpen.add(topicId); tmRefresh(topicId); }
+function tmRefresh(topicId){
+  const tp = DB.topics.find(x=>x.id===topicId), el = document.getElementById('tmw-'+topicId); if(!tp || !el) return;
+  el.outerHTML = topicMetaHTML(tp);
+}
+function mqGrpToggle(topicId){ if(mqGrpOpen.has(topicId)) mqGrpOpen.delete(topicId); else mqGrpOpen.add(topicId); const w = document.getElementById('mqListWrap'); if(w) w.innerHTML = mqListHTML(); }
+function mvBtns(topicId, testId, i, n, where){
+  return `<span class="mv-b"><button ${i===0?'disabled':''} onclick="event.stopPropagation();tlMoveTest('${topicId}','${testId}',-1,'${where||''}')" aria-label="ઉપર">${svgI('chevd',14)}</button><button ${i===n-1?'disabled':''} onclick="event.stopPropagation();tlMoveTest('${topicId}','${testId}',1,'${where||''}')" aria-label="નીચે">${svgI('chevd',14)}</button></span>`;
 }
 function topicMetaHTML(t){
   const st = topicStudyInfo(t), rv = topicRevInfo(t);
@@ -3110,10 +3154,15 @@ function topicMetaHTML(t){
   if(rv.n) parts.push(`<span class="tm-c tm-rev">🔁 ${rv.n} વાર${rv.last?' · '+formatDateShort(rv.last):''}</span>`);
   const nx = DB.revisions.filter(r=>r.topicId===t.id && r.status==='pending' && r.dueDate).sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0];
   if(nx){ const od = nx.dueDate < todayStr(); parts.push(`<span class="tm-c tm-nx${od?' od':''}">આગલું રિવિઝન · ${formatDateShort(nx.dueDate)}${od?' · મોડું':''}</span>`); }
-  const ts = tlTestsOfTopic(t.id).sort((a,b)=>a.name.localeCompare(b.name,'gu',{numeric:true}));
-  ts.forEach(x=>{ const l = (x.attempts||[]).slice(-1)[0];
-    parts.push(`<span class="tm-c tm-test" onclick="tlGoTest('${x.id}')">🧠 ${esc(x.name)} <span class="ink-dim">· ${(x.questions||[]).length} પ્રશ્નો</span>${l?` <b style="color:${heroRingColor(l.pct)}">${l.pct}%</b>`:''}</span>`); });
-  return parts.length ? `<div class="tm-wrap">${parts.join('')}</div>` : '';
+  const ts = tlOrdered(t.id);
+  const tchip = (x,i,mv)=>{ const l = (x.attempts||[]).slice(-1)[0];
+    return `<span class="tm-c tm-test" onclick="tlGoTest('${x.id}')"><span style="flex:1;min-width:0;">${svgI('brain',13)} ${esc(x.name)} <span class="ink-dim">· ${(x.questions||[]).length} પ્રશ્નો</span>${l?` <b style="color:${heroRingColor(l.pct)}">${l.pct}%</b>`:''}</span>${mv?mvBtns(t.id,x.id,i,ts.length,'tm'):''}</span>`; };
+  if(ts.length>=2){
+    const open = tmOpen.has(t.id), q = ts.reduce((n,x)=>n+(x.questions||[]).length,0);
+    parts.push(`<span class="tm-c tm-test tm-grp" onclick="tmToggle('${t.id}')">${svgI('brain',14)} <b>ટેસ્ટ · ${ts.length}</b> <span class="ink-dim">· ${q} પ્રશ્નો</span><span class="tm-chev${open?' on':''}">${svgI('chevd',14)}</span></span>`);
+    if(open) ts.forEach((x,i)=>parts.push(tchip(x,i,true)));
+  } else ts.forEach((x,i)=>parts.push(tchip(x,i,false)));
+  return parts.length ? `<div class="tm-wrap" id="tmw-${t.id}">${parts.join('')}</div>` : '';
 }
 function moveTopic(id, dir){
   const t0 = DB.topics.find(x=>x.id===id); if(!t0) return;
@@ -3301,7 +3350,7 @@ function renderRevisionPickerCalendar(){
     cells += `<div class="${cls.join(' ')}" ${clickable?`onclick="toggleRevisionPickerDate('${ds}')"`:''}><span>${d}</span>${countHTML}</div>`;
   }
   return `
-   <div class="ink-dim fs-12 mb-6">તારીખ નીચે: [આ સબ્જેક્ટના] · [કુલ] બાકી રિવિઝન</div>
+   <div class="rv-legend"><span><i class="lg lg-sel"></i>પસંદ</span><span><i class="lg lg-done"></i>પૂર્ણ</span><span><b>1·4</b> આ વિષય · કુલ બાકી</span></div>
    <div class="cal-header">
      <button class="btn btn-sm btn-secondary" ${isCurrentMonth?'disabled':''} onclick="revisionPickerMonth--; if(revisionPickerMonth<0){revisionPickerMonth=11;revisionPickerYear--;} refreshRevisionPickerCalendar();">‹</button>
      <b>${monthName}</b>
@@ -3313,11 +3362,16 @@ function renderRevisionPickerCalendar(){
 }
 function refreshRevisionPickerCalendar(){
   const el = document.getElementById('revisionPickerCal');
-  if(el) el.innerHTML = renderRevisionPickerCalendar();
+  if(!el) return;
+  const sc = el.closest('.sheet'), st = sc ? sc.scrollTop : 0, h = el.offsetHeight;
+  el.style.minHeight = h+'px';
+  el.innerHTML = renderRevisionPickerCalendar();
+  if(sc) sc.scrollTop = st;
+  requestAnimationFrame(()=>{ if(sc) sc.scrollTop = st; el.style.minHeight = ''; });
 }
 function updateRevisionPickerCount(){
   const el = document.getElementById('revisionPickerCount');
-  if(el) el.textContent = `કુલ પસંદ કરેલી તારીખો: ${revisionPickerDates.size}`;
+  if(el) el.innerHTML = `<span class="rv-chip">${svgI('check',14)} પસંદ કરેલી તારીખો <b>${revisionPickerDates.size}</b></span>`;
 }
 function toggleRevisionPickerDate(ds){
   if(revisionPickerCompletedDates.has(ds)) return;
@@ -5101,7 +5155,7 @@ function openMqHist(id){
     ${missing?`<div class="ink-dim fs-12" style="margin-top:8px;">આ પહેલાંના ${missing} પ્રયાસની વિગત સચવાઈ નથી (ફક્ત સંખ્યા અને શ્રેષ્ઠ % સચવાયેલ છે). હવેથી દરેક પ્રયાસ સચવાશે.</div>`:''}
     <div class="sheet-actions" style="margin-top:12px;"><button class="btn btn-secondary btn-block" onclick="closeSheet()">બંધ કરો</button></div>`);
 }
-function mqTestCardHTML(t, showPath){
+function mqTestCardHTML(t, showPath, grp){
   const last = (t.attempts||[]).slice(-1)[0];
   const best = mqBest(t);
   const hasKey = t.questions.some(q=>q.ans!=null);
@@ -5123,6 +5177,7 @@ function mqTestCardHTML(t, showPath){
     <div class="mq-row">
       <div style="flex:1;min-width:0;"><div class="mq-name">${esc(t.name)}</div>
       ${path?`<div class="mq-meta">📁 ${esc(path)}</div>`:''}</div>
+      ${grp?mvBtns(grp.tid,t.id,grp.i,grp.n,'mq'):''}
       ${ov.pct!=null?`<div class="mq-side"><span class="badge ${ov.pct>=70?'badge-success':(ov.pct>=40?'badge-warning':'badge-danger')}">${ov.pct}%</span></div>`:''}</div>
     <div class="mq-chips">${chips.join('')}</div>
     ${tlTopicChips(t)}
@@ -5133,7 +5188,7 @@ function mqTestCardHTML(t, showPath){
       ${B('b-c','🔥','ચેલેન્જ', `openMqSet('${t.id}','survive')`, (mqModeInfo(t,'survive')||{}).n)}
       ${B('b-r','📖','વાંચન', `mqStart('${t.id}','read')`)}
       ${B('b-pdf','📄','PDF', `openMqPdf('${t.id}')`)}
-      ${B('b-rv','🔁','રિવિઝન', `openQTestRevisionSheet('${t.id}')`, mqRevCount(t).n)}
+      ${B('b-rv','🔁','રિવિઝન', `openQTestRevisionSheet('${t.id}')`, mqRevPend(t))}
       ${B('b-lk','🔗','ટોપિક', `tlOpenTest('${t.id}')`, nl)}
       ${B('b-edit','✎','એડિટ', `openQTestForm('${t.id}')`)}
     </div></div>`;
@@ -5675,7 +5730,29 @@ function mqListHTML(){
   const fo = folders.filter(f=>!mqIsSubj(f)), su = folders.filter(f=>mqIsSubj(f));
   return (fo.length ? `<div style="margin-top:6px;">${fo.map(f=>mqFolderBookHTML(f)).join('')}</div>` : '')
     + (su.length ? `<div class="subject-list" id="mqSubjWrap">${su.map(f=>mqFolderBookHTML(f)).join('')}</div>` : '')
-    + tests.map(t=>mqTestCardHTML(t, false)).join('');
+    + mqTestsGroupedHTML(tests);
+}
+function mqTestsGroupedHTML(tests){
+  const gm = {}; tests.forEach(t=>{ if(t.topicId) (gm[t.topicId] = gm[t.topicId]||[]).push(t); });
+  const seen = new Set(); let out = '';
+  tests.forEach(t=>{ const g = t.topicId && gm[t.topicId];
+    if(g && g.length>=2){ if(seen.has(t.topicId)) return; seen.add(t.topicId); out += mqTopicGroupHTML(t.topicId, g); }
+    else out += mqTestCardHTML(t, false); });
+  return out;
+}
+function mqTopicGroupHTML(topicId, g){
+  const tp = DB.topics.find(x=>x.id===topicId); if(!tp) return g.map(t=>mqTestCardHTML(t,false)).join('');
+  const ids = new Set(g.map(x=>x.id)), list = tlOrdered(topicId).filter(x=>ids.has(x.id));
+  const open = mqGrpOpen.has(topicId), nq = list.reduce((n,x)=>n+(x.questions||[]).length,0);
+  const lasts = list.map(x=>(x.attempts||[]).slice(-1)[0]).filter(Boolean).map(a=>a.pct);
+  const avg = lasts.length ? Math.round(lasts.reduce((a,b)=>a+b,0)/lasts.length) : null;
+  const done = lasts.length;
+  return `<div class="mq-grp${open?' open':''}"><div class="mq-grp-h" onclick="mqGrpToggle('${topicId}')">
+    <span class="mq-grp-ic">${svgI('folder',22)}</span>
+    <span class="mq-grp-t"><b>${esc(tp.name)}</b><small>${list.length} ટેસ્ટ · ${nq} પ્રશ્નો · ${done}/${list.length} આપેલી</small></span>
+    ${avg!=null?`<span class="badge ${avg>=70?'badge-success':(avg>=40?'badge-warning':'badge-danger')}">${avg}%</span>`:''}
+    <span class="tm-chev${open?' on':''}">${svgI('chevd',16)}</span></div>
+    ${open?`<div class="mq-grp-b">${list.map((x,i)=>mqTestCardHTML(x,false,{tid:topicId,i,n:list.length})).join('')}</div>`:''}</div>`;
 }
 function renderMockQuiz(seg){
   const exam = getActiveExam();
@@ -5980,7 +6057,7 @@ function tlAutoNames(topicId){
   ids.forEach(tid=>{
     const tp = DB.topics.find(x=>x.id===tid); if(!tp) return;
     const list = tlPrimaryTests(tid); if(!list.length) return;
-    list.sort((a,b)=> DB.qtests.indexOf(a)-DB.qtests.indexOf(b));
+    { const ord = tp.testOrder||[]; const k = x=>{ const i = ord.indexOf(x.id); return i>=0 ? i : 100000+DB.qtests.indexOf(x); }; list.sort((a,b)=> k(a)-k(b)); }
     list.forEach((t,i)=>{
       const nm = list.length===1 ? tp.name : tp.name+' – પાર્ટ '+(i+1);
       if(t.name!==nm){ if(t.oldName==null) t.oldName = t.name; t.name = nm; n++; }
@@ -6191,9 +6268,9 @@ function tlSave(){
 /* --- ટોપિક બાજુથી ટેસ્ટ જોવા/જોડવા --- */
 function openTopicTests(topicId){
   const tp = DB.topics.find(x=>x.id===topicId); if(!tp) return;
-  const tests = tlTestsOfTopic(topicId).sort((a,b)=>a.name.localeCompare(b.name,'gu',{numeric:true}));
-  const row = t=>{ const last = (t.attempts||[]).slice(-1)[0];
-    return `<div class="item" onclick="tlGoTest('${t.id}')"><span style="flex:1;min-width:0;"><b>${esc(t.name)}</b><br><span class="ink-dim fs-12">${esc(mqFolderPath(t.folderId).join(' › '))} · ${(t.questions||[]).length} પ્રશ્નો${last?` · છેલ્લી ${last.pct}% · શ્રેષ્ઠ ${mqBest(t)}%`:' · હજી આપી નથી'}</span></span><span>›</span></div>`; };
+  const tests = tlOrdered(topicId);
+  const row = (t,i)=>{ const last = (t.attempts||[]).slice(-1)[0];
+    return `<div class="item" onclick="tlGoTest('${t.id}')"><span style="flex:1;min-width:0;"><b>${esc(t.name)}</b><br><span class="ink-dim fs-12">${esc(mqFolderPath(t.folderId).join(' › '))} · ${(t.questions||[]).length} પ્રશ્નો${last?` · છેલ્લી ${last.pct}% · શ્રેષ્ઠ ${mqBest(t)}%`:' · હજી આપી નથી'}</span></span>${tests.length>1?mvBtns(topicId,t.id,i,tests.length,'sheet'):'<span>›</span>'}</div>`; };
   openSheet(`
     <div class="sheet-title">🧠 જોડેલી ટેસ્ટ</div>
     <div style="font-weight:800; margin-bottom:8px;">${esc(tp.name)}</div>
@@ -6792,7 +6869,7 @@ function mqGoToTest(testId){
   if(!mqNavReset()){ showTab('mock'); return; }
   mqFolderId = t.folderId || null; mqQuery = '';
   FL.f = {}; try{ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }catch(e){}
-  highlightQTestId = t.id;
+  highlightQTestId = t.id; if(t.topicId) mqGrpOpen.add(t.topicId);
   showTab('mock');
 }
 function qrevRowHTML(r, showDate, withPath){
