@@ -1365,6 +1365,28 @@ i.shm-sw.on::after{left:14px;} i.shm-sw.part::after{left:8px;}
 .rv-legend .lg{width:12px;height:12px;border-radius:50%;display:inline-block;} .lg-sel{background:#3b82f6;} .lg-done{background:var(--success);opacity:.6;}
 .rv-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--surface2);font-size:13px;} .rv-chip b{font-size:14px;}
 .rev-hist{padding:12px 14px;} .rev-hist .item{background:var(--surface);border-radius:12px;padding:11px 14px;margin-top:8px;border-bottom:none;font-size:14px;cursor:default;}
+
+/* v-113 ડ્રોપ-ડાઉન કાર્ડ */
+.dd-head{cursor:pointer;} .dd-body{display:none;margin-top:12px;} .dd.open>.dd-body{display:block;}
+.dd-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;}
+.dd-chev{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--surface2);display:inline-flex;align-items:center;justify-content:center;transition:transform .2s;flex:none;}
+.dd.open>.dd-head .dd-chev{transform:rotate(180deg);}
+.dd-sum .tm-c,.dd-sum .sc{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;line-height:1.3;}
+.card .tm-c.tm-study{background:rgba(175,130,255,.18);color:#b996ff;}
+.card .tm-c.tm-rev{background:rgba(20,184,166,.18);color:#2dd4bf;}
+.card .tm-c.tm-nx{background:rgba(255,196,0,.16);color:var(--warning);} .card .tm-c.tm-nx.od{background:rgba(255,69,58,.16);color:var(--danger);}
+.card .tm-c.tm-test{background:rgba(255,100,130,.12);color:var(--ink);}
+.sc-q{background:rgba(64,156,255,.18);color:#6ab0ff;} .sc-t{background:rgba(175,130,255,.18);color:#b996ff;}
+.sc-p.g{background:rgba(52,199,89,.18);color:var(--success);} .sc-p.w{background:rgba(255,196,0,.18);color:var(--warning);} .sc-p.d{background:rgba(255,69,58,.16);color:var(--danger);}
+.topic-row.st-done{background:linear-gradient(145deg,rgba(52,199,89,.13),var(--surface) 62%);}
+.topic-row.st-now{background:linear-gradient(145deg,rgba(255,196,0,.12),var(--surface) 62%);}
+.topic-row.st-todo{background:linear-gradient(145deg,rgba(255,69,58,.09),var(--surface) 62%);}
+.card.mt2.dd{background:linear-gradient(145deg,rgba(175,130,255,.12),var(--surface) 62%);}
+.card.mq-grpc{background:linear-gradient(145deg,rgba(64,156,255,.14),var(--surface) 62%);}
+.mq-grpc>.dd-body .card.mt2{background:linear-gradient(145deg,rgba(175,130,255,.14),var(--surface2) 70%);margin-top:10px;}
+.rev-hist{background:linear-gradient(145deg,rgba(175,130,255,.15),var(--surface2) 70%);}
+.rev-hist .item:has(.badge-success){border-left:3px solid var(--success);} .rev-hist .item:has(.badge-warning){border-left:3px solid var(--warning);} .rev-hist .item:has(.badge-danger){border-left:3px solid var(--danger);}
+.rv-chip{background:rgba(64,156,255,.16);}
 </style>
 </head>
 <body>
@@ -1463,8 +1485,8 @@ function normalizeData(parsed){
   try{ dataVerify(merged); }catch(e){ console.warn('verify', e); }
   return merged;
 }
-const APP_VERSION='2026.12.14-112';
-const APP_BUILT = '2026-12-14T12:30:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
+const APP_VERSION='2026.12.14-113';
+const APP_BUILT = '2026-12-14T13:10:00+05:30'; /* દરેક નવી આવૃત્તિમાં આ સમય પણ બદલવો */
 let STORAGE_LIMIT = 5 * 1024 * 1024; /* IndexedDB ન મળે તો localStorage ની આશરે મર્યાદા; નહીંતર ખરી quota */
 
 /* ---- IndexedDB (મોટો ડેટા, GB સુધી) ---- */
@@ -3101,27 +3123,34 @@ function topicRow(t){
   const stK = t.status==='completed' ? 'done' : (t.status==='studying' ? 'now' : 'todo');
   const stL = t.status==='completed' ? 'પૂર્ણ' : (t.status==='studying' ? 'ચાલુ' : 'બાકી');
   const highlight = (highlightTopicId===t.id) ? ' row-highlight' : '';
+  const open = ddOpen.has('t_'+t.id) || highlightTopicId===t.id;
   const nSub = subtopicsForTopic(t.id).length, nTest = tlTestsOfTopic(t.id).length;
   const B = (cls, ico, label, code, n)=>`<button class="tr2-b ${cls}" onclick="${code}"><i>${actIconHTML(cls, ico)}${n?`<em>${n}</em>`:''}</i><span>${label}</span></button>`;
-  return `<div class="card topic-row tr2${highlight}" data-search="${esc(t.name.toLowerCase())}" id="topic-${t.id}">
-    <div class="tr2-head">
-      <span class="topic-name tr2-name">${esc(t.name)}</span>
-      <button class="tr2-st st-${stK}" onclick="openTopicStatusSheet('${t.id}')"><b></b>${stL}</button>
+  return `<div class="card topic-row tr2 dd st-${stK}${open?' open':''}${highlight}" data-dd="t_${t.id}" data-search="${esc(t.name.toLowerCase())}" id="topic-${t.id}">
+    <div class="dd-head" onclick="ddTog('t_${t.id}')">
+      <div class="tr2-head">
+        <span class="topic-name tr2-name">${esc(t.name)}</span>
+        <button class="tr2-st st-${stK}" onclick="event.stopPropagation();openTopicStatusSheet('${t.id}')"><b></b>${stL}</button>
+      </div>
+      <div class="dd-sum">${topicSumHTML(t)}<span class="dd-chev">${svgI('chevd',18)}</span></div>
     </div>
-    ${topicMetaHTML(t)}
-    <div class="tr2-acts">
-      ${B('b-edit','✎','એડિટ', `openTopicEditForm('${t.id}')`)}
-      ${B('b-sub','📑','સબ-ટોપિક', `openTopicSubtopicManageForm('${t.id}')`, nSub)}
-      ${B('b-rev','🔁','રિવિઝન', `openTopicRevisionForm('${t.id}')`, topicRevPend(t))}
-      ${B('b-test','🧠','ટેસ્ટ', `openTopicTests('${t.id}')`, nTest)}
-      ${B('b-new','📝','નવી ટેસ્ટ', `tlNewTest('${t.id}')`)}
+    <div class="dd-body">
+      ${topicDetHTML(t)}
+      <div class="tr2-acts">
+        ${B('b-edit','✎','એડિટ', `openTopicEditForm('${t.id}')`)}
+        ${B('b-sub','📑','સબ-ટોપિક', `openTopicSubtopicManageForm('${t.id}')`, nSub)}
+        ${B('b-rev','🔁','રિવિઝન', `openTopicRevisionForm('${t.id}')`, topicRevPend(t))}
+        ${B('b-test','🧠','ટેસ્ટ', `openTopicTests('${t.id}')`, nTest)}
+        ${B('b-new','📝','નવી ટેસ્ટ', `tlNewTest('${t.id}')`)}
+      </div>
     </div>
   </div>`;
 }
 function topicRevPend(t){ return DB.revisions.filter(r=>r.topicId===t.id && r.status==='pending').length; }
 function mqRevPend(t){ return (DB.qrevs||[]).filter(r=>r.testId===t.id && r.status==='pending').length; }
 /* ટોપિકની ટેસ્ટનો ક્રમ (topic.testOrder) */
-let tmOpen = new Set(), mqGrpOpen = new Set();
+let tmOpen = new Set(), mqGrpOpen = new Set(), ddOpen = new Set();
+function ddTog(key){ if(ddOpen.has(key)) ddOpen.delete(key); else ddOpen.add(key); document.querySelectorAll('[data-dd="'+key+'"]').forEach(c=>c.classList.toggle('open', ddOpen.has(key))); }
 function tlOrdered(topicId){
   const tp = DB.topics.find(x=>x.id===topicId), ord = (tp && tp.testOrder) || [];
   return tlTestsOfTopic(topicId).sort((a,b)=>{ const ia = ord.indexOf(a.id), ib = ord.indexOf(b.id);
@@ -3141,28 +3170,26 @@ function tlMoveTest(topicId, testId, dir, where){
 function tmToggle(topicId){ if(tmOpen.has(topicId)) tmOpen.delete(topicId); else tmOpen.add(topicId); tmRefresh(topicId); }
 function tmRefresh(topicId){
   const tp = DB.topics.find(x=>x.id===topicId), el = document.getElementById('tmw-'+topicId); if(!tp || !el) return;
-  el.outerHTML = topicMetaHTML(tp);
+  el.outerHTML = topicDetHTML(tp);
 }
 function mqGrpToggle(topicId){ if(mqGrpOpen.has(topicId)) mqGrpOpen.delete(topicId); else mqGrpOpen.add(topicId); const w = document.getElementById('mqListWrap'); if(w) w.innerHTML = mqListHTML(); }
 function mvBtns(topicId, testId, i, n, where){
   return `<span class="mv-b"><button ${i===0?'disabled':''} onclick="event.stopPropagation();tlMoveTest('${topicId}','${testId}',-1,'${where||''}')" aria-label="ઉપર">${svgI('chevd',14)}</button><button ${i===n-1?'disabled':''} onclick="event.stopPropagation();tlMoveTest('${topicId}','${testId}',1,'${where||''}')" aria-label="નીચે">${svgI('chevd',14)}</button></span>`;
 }
-function topicMetaHTML(t){
-  const st = topicStudyInfo(t), rv = topicRevInfo(t);
+function topicSumHTML(t){
+  const st = topicStudyInfo(t), rv = topicRevInfo(t), parts = [];
+  if(st.n) parts.push(`<span class="tm-c tm-study">${svgI('book',13)} ${st.n} વાર${st.last?' · '+formatDateShort(st.last):''}</span>`);
+  if(rv.n) parts.push(`<span class="tm-c tm-rev">${svgI('reset',13)} ${rv.n} વાર${rv.last?' · '+formatDateShort(rv.last):''}</span>`);
+  return parts.join('');
+}
+function topicDetHTML(t){
   const parts = [];
-  if(st.n) parts.push(`<span class="tm-c tm-study">📖 ${st.n} વાર${st.last?' · '+formatDateShort(st.last):''}</span>`);
-  if(rv.n) parts.push(`<span class="tm-c tm-rev">🔁 ${rv.n} વાર${rv.last?' · '+formatDateShort(rv.last):''}</span>`);
   const nx = DB.revisions.filter(r=>r.topicId===t.id && r.status==='pending' && r.dueDate).sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0];
-  if(nx){ const od = nx.dueDate < todayStr(); parts.push(`<span class="tm-c tm-nx${od?' od':''}">આગલું રિવિઝન · ${formatDateShort(nx.dueDate)}${od?' · મોડું':''}</span>`); }
+  if(nx){ const od = nx.dueDate < todayStr(); parts.push(`<span class="tm-c tm-nx${od?' od':''}">${svgI('clock',13)} આગલું રિવિઝન · ${formatDateShort(nx.dueDate)}${od?' · મોડું':''}</span>`); }
   const ts = tlOrdered(t.id);
-  const tchip = (x,i,mv)=>{ const l = (x.attempts||[]).slice(-1)[0];
-    return `<span class="tm-c tm-test" onclick="tlGoTest('${x.id}')"><span style="flex:1;min-width:0;">${svgI('brain',13)} ${esc(x.name)} <span class="ink-dim">· ${(x.questions||[]).length} પ્રશ્નો</span>${l?` <b style="color:${heroRingColor(l.pct)}">${l.pct}%</b>`:''}</span>${mv?mvBtns(t.id,x.id,i,ts.length,'tm'):''}</span>`; };
-  if(ts.length>=2){
-    const open = tmOpen.has(t.id), q = ts.reduce((n,x)=>n+(x.questions||[]).length,0);
-    parts.push(`<span class="tm-c tm-test tm-grp" onclick="tmToggle('${t.id}')">${svgI('brain',14)} <b>ટેસ્ટ · ${ts.length}</b> <span class="ink-dim">· ${q} પ્રશ્નો</span><span class="tm-chev${open?' on':''}">${svgI('chevd',14)}</span></span>`);
-    if(open) ts.forEach((x,i)=>parts.push(tchip(x,i,true)));
-  } else ts.forEach((x,i)=>parts.push(tchip(x,i,false)));
-  return parts.length ? `<div class="tm-wrap" id="tmw-${t.id}">${parts.join('')}</div>` : '';
+  ts.forEach((x,i)=>{ const l = (x.attempts||[]).slice(-1)[0];
+    parts.push(`<span class="tm-c tm-test" onclick="tlGoTest('${x.id}')"><span style="flex:1;min-width:0;">${svgI('brain',13)} ${esc(x.name)} <span class="ink-dim">· ${(x.questions||[]).length} પ્રશ્નો</span>${l?` <b style="color:${heroRingColor(l.pct)}">${l.pct}%</b>`:''}</span>${ts.length>1?mvBtns(t.id,x.id,i,ts.length,'tm'):''}</span>`); });
+  return `<div class="tm-wrap" id="tmw-${t.id}">${parts.join('')}</div>`;
 }
 function moveTopic(id, dir){
   const t0 = DB.topics.find(x=>x.id===id); if(!t0) return;
@@ -5173,13 +5200,20 @@ function mqTestCardHTML(t, showPath, grp){
     else { if(l) txt += ` · છેલ્લી ${l.correct}/${l.total}${l.maxScore!=null?` · ગુણ ${fmtMark(l.score)}/${fmtMark(l.maxScore)}`:''} · શ્રેષ્ઠ ${x.best}%`; }
     chips.push(`<span class="${cls} ci">${txt}</span>`); };
   mline('test','clock','ટેસ્ટ','ch-test'); mline('practice','edit','પ્રેક્ટિસ','ch-prac'); mline('survive','flame','ચેલેન્જ','ch-fire');
-  return `<div class="card tr2 mt2${hl}" id="qtest-${t.id}" data-search="${esc(t.name.toLowerCase())}">
+  const open = ddOpen.has('q_'+t.id) || highlightQTestId===t.id;
+  const sumq = `<span class="sc sc-q">${svgI('help',13)} ${t.questions.length} પ્રશ્નો</span>`;
+  const sumt = ov.times ? `<span class="sc sc-t">${svgI('brain',13)} કુલ ${ov.times} વાર</span>` : '';
+  const sump = ov.pct!=null ? `<span class="sc sc-p ${ov.pct>=70?'g':(ov.pct>=40?'w':'d')}">${ov.pct}%</span>` : '';
+  return `<div class="card tr2 mt2 dd${open?' open':''}${hl}" data-dd="q_${t.id}" id="qtest-${t.id}" data-search="${esc(t.name.toLowerCase())}">
+    <div class="dd-head" onclick="ddTog('q_${t.id}')">
     <div class="mq-row">
       <div style="flex:1;min-width:0;"><div class="mq-name">${esc(t.name)}</div>
-      ${path?`<div class="mq-meta">📁 ${esc(path)}</div>`:''}</div>
-      ${grp?mvBtns(grp.tid,t.id,grp.i,grp.n,'mq'):''}
-      ${ov.pct!=null?`<div class="mq-side"><span class="badge ${ov.pct>=70?'badge-success':(ov.pct>=40?'badge-warning':'badge-danger')}">${ov.pct}%</span></div>`:''}</div>
-    <div class="mq-chips">${chips.join('')}</div>
+      ${path?`<div class="mq-meta">${esc(path)}</div>`:''}</div>
+      ${grp?mvBtns(grp.tid,t.id,grp.i,grp.n,'mq'):''}</div>
+    <div class="dd-sum">${sumq}${sumt}${sump}<span class="dd-chev">${svgI('chevd',18)}</span></div>
+    </div>
+    <div class="dd-body">
+    <div class="mq-chips">${chips.slice(1).join('')}</div>
     ${tlTopicChips(t)}
     ${mqRevLineHTML(t)}
     <div class="tr2-acts g4">
@@ -5191,7 +5225,7 @@ function mqTestCardHTML(t, showPath, grp){
       ${B('b-rv','🔁','રિવિઝન', `openQTestRevisionSheet('${t.id}')`, mqRevPend(t))}
       ${B('b-lk','🔗','ટોપિક', `tlOpenTest('${t.id}')`, nl)}
       ${B('b-edit','✎','એડિટ', `openQTestForm('${t.id}')`)}
-    </div></div>`;
+    </div></div></div>`;
 }
 function mqPickTestsUnder(fid){
   let out = mqTests(fid).slice();
@@ -5743,16 +5777,16 @@ function mqTestsGroupedHTML(tests){
 function mqTopicGroupHTML(topicId, g){
   const tp = DB.topics.find(x=>x.id===topicId); if(!tp) return g.map(t=>mqTestCardHTML(t,false)).join('');
   const ids = new Set(g.map(x=>x.id)), list = tlOrdered(topicId).filter(x=>ids.has(x.id));
-  const open = mqGrpOpen.has(topicId), nq = list.reduce((n,x)=>n+(x.questions||[]).length,0);
+  const open = ddOpen.has('g_'+topicId), nq = list.reduce((n,x)=>n+(x.questions||[]).length,0);
   const lasts = list.map(x=>(x.attempts||[]).slice(-1)[0]).filter(Boolean).map(a=>a.pct);
   const avg = lasts.length ? Math.round(lasts.reduce((a,b)=>a+b,0)/lasts.length) : null;
-  const done = lasts.length;
-  return `<div class="mq-grp${open?' open':''}"><div class="mq-grp-h" onclick="mqGrpToggle('${topicId}')">
-    <span class="mq-grp-ic">${svgI('folder',22)}</span>
-    <span class="mq-grp-t"><b>${esc(tp.name)}</b><small>${list.length} ટેસ્ટ · ${nq} પ્રશ્નો · ${done}/${list.length} આપેલી</small></span>
-    ${avg!=null?`<span class="badge ${avg>=70?'badge-success':(avg>=40?'badge-warning':'badge-danger')}">${avg}%</span>`:''}
-    <span class="tm-chev${open?' on':''}">${svgI('chevd',16)}</span></div>
-    ${open?`<div class="mq-grp-b">${list.map((x,i)=>mqTestCardHTML(x,false,{tid:topicId,i,n:list.length})).join('')}</div>`:''}</div>`;
+  const times = list.reduce((n,x)=>n+(mqOverall(x).times||0),0);
+  return `<div class="card tr2 mt2 mq-grpc dd${open?' open':''}" data-dd="g_${topicId}" data-search="${esc(tp.name.toLowerCase())}">
+    <div class="dd-head" onclick="ddTog('g_${topicId}')">
+      <div class="tr2-head"><span class="tr2-name">${esc(tp.name)}</span></div>
+      <div class="dd-sum"><span class="sc sc-t">${svgI('brain',13)} ${list.length} ટેસ્ટ</span><span class="sc sc-q">${svgI('help',13)} ${nq} પ્રશ્નો</span>${times?`<span class="sc sc-t">કુલ ${times} વાર</span>`:''}${avg!=null?`<span class="sc sc-p ${avg>=70?'g':(avg>=40?'w':'d')}">${avg}%</span>`:''}<span class="dd-chev">${svgI('chevd',18)}</span></div>
+    </div>
+    <div class="dd-body">${list.map((x,i)=>mqTestCardHTML(x,false,{tid:topicId,i,n:list.length})).join('')}</div></div>`;
 }
 function renderMockQuiz(seg){
   const exam = getActiveExam();
@@ -6869,7 +6903,7 @@ function mqGoToTest(testId){
   if(!mqNavReset()){ showTab('mock'); return; }
   mqFolderId = t.folderId || null; mqQuery = '';
   FL.f = {}; try{ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }catch(e){}
-  highlightQTestId = t.id; if(t.topicId) mqGrpOpen.add(t.topicId);
+  highlightQTestId = t.id; ddOpen.add('q_'+t.id); if(t.topicId) ddOpen.add('g_'+t.topicId);
   showTab('mock');
 }
 function qrevRowHTML(r, showDate, withPath){
